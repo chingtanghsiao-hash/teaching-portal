@@ -58,15 +58,44 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
   .formal-doc .formal-field,.formal-doc .formal-box{break-inside:auto;page-break-inside:auto;height:auto;overflow:visible}
   .formal-doc .formal-section h2,.formal-doc .formal-label{break-after:avoid;page-break-after:avoid}
 }
+
+.attach-drop{border:2px dashed #cbd5e1;border-radius:12px;padding:18px;text-align:center;background:#f8fafc;cursor:pointer;margin:10px 0}
+.attach-drop.drag{border-color:#1e3a5f;background:#eff6ff}
+.attach-drop strong{display:block;font-size:15px}
+.attach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.attach-item{border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#fff}
+.attach-thumb{width:100%;height:110px;object-fit:cover;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:32px}
+.attach-info{padding:8px 10px}
+.attach-name{font-size:13px;font-weight:700;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.attach-meta{font-size:12px;color:#64748b;margin-top:2px}
+.attach-actions{display:flex;gap:6px;margin-top:8px}
+.attach-actions button{flex:1;padding:6px 4px;border-radius:7px;border:1px solid #e2e8f0;background:#fff;cursor:pointer;font-size:12px;font-weight:700}
+.attach-actions button.del{color:#b91c1c;border-color:#fecaca;background:#fef2f2}
+.attach-empty{font-size:13px;color:#64748b;background:#f8fafc;border-radius:8px;padding:10px 12px;margin-top:10px}
+.sql-box{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;font-size:12px;white-space:pre-wrap;word-break:break-all;margin-top:8px}
+.formal-doc .formal-attach-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.formal-doc .formal-attach-item{width:31%;border:1px solid #94a3b8;padding:6px;text-align:center;font-size:10pt}
+.formal-doc .formal-attach-item img{width:100%;max-height:120px;object-fit:cover;display:block;margin-bottom:4px}
+.preview-img{width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:#0f172a}
+@media print{ .formal-doc .formal-attach-item{break-inside:avoid;page-break-inside:avoid} }
+
+.admin-note{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px 14px;font-size:13px}
+.teacher-row{border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:10px}
+.teacher-row strong{font-size:15px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#dcfce7;color:#166534}
+.pill.off{background:#fee2e2;color:#991b1b}
+.pill.admin{background:#dbeafe;color:#1e40af}
 </style>
 </head>
 <body>
-<div class="top"><h1>學生輔導紀錄表</h1><p>學生專用填寫連結 — 填完儲存，導師登入後就能看到</p></div>
-<div class="authbar"><div><strong id="authStatus">訪客瀏覽</strong> <span id="authEmail"></span><br><span>學生不用登入就能填表。歷史紀錄只有教師登入才看得到。</span></div><button class="btn btn-primary" id="authBtn" type="button" style="padding:9px 14px">教師登入</button></div>
+<div class="top"><h1 id="mainTitle">學生輔導紀錄表</h1><p id="topSubtitle">學生專用填寫連結 — 填完儲存，導師登入後就能看到</p><p id="ownerBanner" style="margin:8px 0 0;font-size:13px;background:rgba(255,255,255,.18);display:inline-block;padding:4px 12px;border-radius:999px"></p></div>
+<div class="authbar"><div><strong id="authStatus">訪客瀏覽</strong> <span id="roleBadge" class="pill" style="display:none"></span> <span id="authEmail"></span><br><span>學生不用登入就能填表。歷史紀錄只有教師登入才看得到。</span></div><button class="btn btn-primary" id="authBtn" type="button" style="padding:9px 14px">教師登入</button></div>
 <div class="wrap">
-<div class="tabs"><button class="tab active" id="tabFormBtn" type="button">填寫表單</button><button class="tab" id="tabListBtn" type="button">歷史紀錄（導師）</button></div>
+<div class="tabs"><button class="tab active" id="tabFormBtn" type="button">填寫表單</button><button class="tab" id="tabListBtn" type="button">歷史紀錄（導師）</button><button class="tab" id="tabAdminBtn" type="button" style="display:none">教師帳號管理（僅管理員）</button></div>
 
 <div id="tab-form">
+<div class="card" id="teacherPickCard"><h2>填寫對象：所屬導師</h2>
+<div class="grid"><div><label>選擇導師（學生請選自己的導師）</label><select id="teacherSelect"></select><div class="small" id="teacherPickHint">學生打開導師的專屬連結時，會自動鎖定該導師，不用再選。</div></div><div><label>導師專屬填寫連結</label><div style="display:flex;gap:8px"><input id="teacherLink" readonly style="flex:1"><button class="btn btn-light" id="copyTeacherLinkBtn" type="button" style="padding:11px 12px;white-space:nowrap">複製連結</button></div><div class="small">把這個連結給該班學生，學生打開就會直接填到這位老師的班級。</div></div></div></div>
 <div class="mode"><strong>填寫身分：</strong><button id="btn-student" class="active" type="button">我是學生</button><button id="btn-teacher" type="button">我是導師</button><span class="badge" id="modeLabel">學生模式：只能填上半部</span><span class="small">學生填完儲存 → 導師登入後開歷史紀錄 → 載入編輯補填</span></div>
 <div class="card"><h2>一、基本資料</h2><div class="grid">
 <div><label>學年度 <span>*</span></label><select id="year"><option selected>115</option><option>116</option><option>117</option><option>118</option></select></div>
@@ -94,24 +123,142 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 
 <div class="card"><h2>四、完成與保存</h2><div class="notice">資料會存到 Supabase，不同電腦都能看到。請勿輸入身分證、密碼等敏感個資。學生只能新增，無法修改已儲存的紀錄；要改請找導師。填完可按「列印 / 存成 PDF」保存紙本。</div>
 <div class="btnrow"><button class="btn btn-primary" id="saveBtn" type="button">✓ 儲存到 Supabase</button><button class="btn btn-green" id="printBtn" type="button">列印 / 存成 PDF（正式版面）</button><button class="btn btn-light" id="exampleBtn" type="button">載入範例</button><button class="btn btn-light" id="clearBtn" type="button">清空表單</button></div><div id="saveMsg" class="small" style="margin-top:10px"></div></div>
+
+<div class="card" id="attachCard"><h2>五、附件檔案及照片</h2>
+<p class="small">可上傳佐證照片、家長聯繫截圖、書面反省掃描或相關文件。附件會跟著這筆紀錄一起儲存，導師在另一台電腦開歷史紀錄也能看到與下載。</p>
+<div class="attach-drop" id="attachDrop"><strong>＋ 拖曳檔案或照片到這裡上傳</strong><span class="small">支援 JPG、PNG、HEIC、PDF、Word、Excel、PPT、TXT、ZIP，單檔建議 10MB 內，照片會自動壓縮方便儲存</span></div>
+<div class="btnrow" style="margin-top:0"><button class="btn btn-primary" id="pickPhotoBtn" type="button">📷 選擇照片</button><button class="btn btn-green" id="pickFileBtn" type="button">📎 選擇檔案</button><button class="btn btn-light" id="takePhotoBtn" type="button">📸 拍照上傳</button><button class="btn btn-red" id="clearAttachBtn" type="button">清空附件</button></div>
+<input type="file" id="photoInput" accept="image/*" multiple style="display:none"><input type="file" id="fileInput" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.heic,.heif" multiple style="display:none"><input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none">
+<div id="attachList"></div>
+<div id="attachMeta" class="small" style="margin-top:10px"></div>
+<div class="hint">提醒：請勿上傳身分證、密碼等敏感個資。學生上傳後，導師仍可在歷史紀錄看到附件；學生模式只能新增，無法修改已儲存紀錄的附件。</div>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;font-weight:700;color:#1e3a5f">第一次使用：需先執行一次 SQL 建立附件欄位（點開看）</summary><div class="sql-box">alter table counseling_records add column if not exists attachments jsonb default '[]'::jsonb;</div><p class="small" style="margin-top:6px">到 Supabase → SQL Editor 貼上上面這行 → 按 Run 即可，只需做一次。若還沒執行，儲存時會先存文字紀錄並提醒你，附件不會不見，執行完再按一次儲存即可。</p><button class="btn btn-light" id="copySqlBtn" type="button" style="padding:8px 12px;font-size:13px">複製 SQL</button></details>
+</div>
 </div>
 
 <div id="tab-list" style="display:none"><div class="card"><h2>歷史紀錄（僅教師）</h2>
 <div id="teacherGate"><p class="small">歷史紀錄只有教師登入才看得到，避免學生看到全班紀錄。請先按上方「教師登入」。</p><button class="btn btn-primary" id="gateLoginBtn" type="button">去教師登入</button></div>
-<div id="listArea" style="display:none"><input id="searchBox" placeholder="搜尋：姓名、班級、座號" style="margin-bottom:12px"><div id="listBox"></div><p class="small">點「載入編輯」可載回表單，導師補填後再按儲存即可更新。</p></div>
+<div id="listArea" style="display:none"><div id="adminFilterRow" style="display:none;margin-bottom:10px"><label>只看某位老師的紀錄（管理員）</label><select id="teacherFilter"></select></div><input id="searchBox" placeholder="搜尋：姓名、班級、座號" style="margin-bottom:12px"><div id="listBox"></div><p class="small">點「載入編輯」可載回表單，導師補填後再按儲存即可更新。</p></div>
+</div></div>
+<div id="tab-admin" style="display:none"><div class="card"><h2>教師帳號管理（僅管理員）</h2>
+<p class="small">只有你（管理員）可以幫其他老師建立帳號。其他老師登入後，只會看到自己班的輔導紀錄表與歷史紀錄，不會看到別班的。管理員可以看到全部老師的紀錄。</p>
+<div class="admin-note">建立前請先到 Supabase → Authentication → Providers → Email，把 <b>Confirm email</b> 關掉，否則新老師要先點驗證信才能登入。密碼請給至少 6 碼，建立後請老師自行登入，第一次登入後建議到 Supabase 改密碼或由你寄重設密碼信。</div>
+<h3>新增教師帳號</h3>
+<div class="grid"><div><label>老師 Email（登入帳號） <span>*</span></label><input id="newTeacherEmail" type="email" placeholder="例如：teacher@school.edu.tw"></div><div><label>初始密碼（至少 6 碼） <span>*</span></label><input id="newTeacherPassword" type="text" placeholder="例如：12345678，請建立後轉交老師"></div><div><label>老師姓名 <span>*</span></label><input id="newTeacherName" placeholder="例如：林老師"></div><div><label>任教班級 <span>*</span></label><input id="newTeacherClass" placeholder="例如：資處一甲"></div></div>
+<div class="btnrow"><button class="btn btn-primary" id="createTeacherBtn" type="button">＋ 建立教師帳號</button><button class="btn btn-light" id="refreshTeachersBtn" type="button">重新整理老師清單</button></div><div id="createTeacherMsg" class="small" style="margin-top:10px"></div>
+<h3>已建立的老師</h3><div id="teachersListBox"><p class="small">讀取中…</p></div>
+<details style="margin-top:14px"><summary style="cursor:pointer;font-size:13px;font-weight:700;color:#1e3a5f">第一次使用多老師版：需執行一次 SQL（點開看，含 teachers 表＋分班欄位＋權限）</summary><div class="sql-box" id="multiTeacherSql">-- 1) 老師資料表
+create table if not exists public.teachers (
+  id uuid primary key,
+  email text not null,
+  name text not null,
+  class_name text not null default '',
+  is_active boolean not null default true,
+  created_by uuid,
+  created_at timestamptz not null default now()
+);
+-- 2) 輔導紀錄加上所屬老師
+alter table public.counseling_records add column if not exists owner_id uuid;
+alter table public.counseling_records add column if not exists attachments jsonb default '[]'::jsonb;
+-- 3) 讓學生（未登入）能看到老師名單來選導師，只公開姓名與班級
+alter table public.teachers enable row level security;
+drop policy if exists "public read teachers" on public.teachers;
+create policy "public read teachers" on public.teachers for select using (true);
+drop policy if exists "admin manage teachers" on public.teachers;
+create policy "admin manage teachers" on public.teachers for all using (auth.uid() = '0ae5aab0-6d93-448a-a12d-871ce4125dcb');
+-- 4) 輔導紀錄：未登入可新增、登入老師只看自己、管理員看全部（若 RLS 造成讀不到，先在 Supabase 把 counseling_records 的 RLS 關掉也能用）
+alter table public.counseling_records enable row level security;
+drop policy if exists "public insert counseling" on public.counseling_records;
+create policy "public insert counseling" on public.counseling_records for insert with check (true);
+drop policy if exists "teacher read own counseling" on public.counseling_records;
+create policy "teacher read own counseling" on public.counseling_records for select using (auth.uid() = '0ae5aab0-6d93-448a-a12d-871ce4125dcb' or owner_id = auth.uid() or owner_id is null);
+drop policy if exists "teacher update own counseling" on public.counseling_records;
+create policy "teacher update own counseling" on public.counseling_records for update using (auth.uid() = '0ae5aab0-6d93-448a-a12d-871ce4125dcb' or owner_id = auth.uid()) with check (auth.uid() = '0ae5aab0-6d93-448a-a12d-871ce4125dcb' or owner_id = auth.uid());
+drop policy if exists "teacher delete own counseling" on public.counseling_records;
+create policy "teacher delete own counseling" on public.counseling_records for delete using (auth.uid() = '0ae5aab0-6d93-448a-a12d-871ce4125dcb' or owner_id = auth.uid());
+-- 5) 把舊資料歸給管理員
+update public.counseling_records set owner_id = '0ae5aab0-6d93-448a-a12d-871ce4125dcb' where owner_id is null;</div><p class="small" style="margin-top:6px">到 Supabase → SQL Editor 貼上 → Run，只需一次。若 teachers 表還沒建，學生選導師會只顯示管理員，不會壞掉。</p><button class="btn btn-light" id="copyMultiSqlBtn" type="button" style="padding:8px 12px;font-size:13px">複製上面 SQL</button></details>
 </div></div>
 </div>
 
 <div id="formalPrint" aria-hidden="true"></div>
+<div class="modal-backdrop" id="previewBackdrop"><div class="modal" style="max-width:640px"><h2 id="previewTitle">預覽附件</h2><div id="previewBody"></div><div class="modal-actions"><a id="previewDownload" href="#" download class="btn btn-primary" style="text-decoration:none">下載</a><button class="btn btn-light" id="closePreviewBtn" type="button">關閉</button></div></div></div>
 <div class="modal-backdrop" id="loginBackdrop"><div class="modal"><h2>教師登入</h2><p class="small">請用在 Supabase 建立的教師信箱與密碼登入。學生不用登入。</p><div class="field"><label for="loginEmail">教師 Email</label><input id="loginEmail" type="email" placeholder="你的教師登入信箱"></div><div class="field"><label for="loginPassword">密碼</label><input id="loginPassword" type="password" placeholder="網站登入密碼"></div><p id="loginError" class="small" style="display:none;color:#b91c1c"></p><div class="modal-actions"><button class="btn btn-light" id="cancelLogin" type="button">取消</button><button class="btn btn-primary" id="loginSubmitBtn" type="button">登入</button></div></div></div>
 
 <script>
 const SUPABASE_URL = "https://ethxjdihoqysmugygdta.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_vun13ZjidhA7UhxcjJm4GQ_ePFqVqUt";
-const TEACHER_UID = "0ae5aab0-6d93-448a-a12d-871ce4125dcb";
+const ADMIN_UID = "0ae5aab0-6d93-448a-a12d-871ce4125dcb";
+const TEACHER_UID = ADMIN_UID;
+const ADMIN_EMAIL = "";
 const supabaseClient = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
-let currentUser = null, isTeacher = false, mode = 'student', editingId = null, allRecords = [];
+let currentUser = null, isTeacher = false, isAdmin = false, myProfile = null, mode = 'student', editingId = null, allRecords = [];
+let allTeachers = [];
+let currentOwnerId = ADMIN_UID;
+let currentOwnerName = "蕭慶堂";
+let lockedTeacherFromLink = null;
+let attachments = [];
+function formatFileSize(n){ if(!n) return '—'; if(n<1024) return n+' B'; if(n<1024*1024) return (n/1024).toFixed(1)+' KB'; return (n/1024/1024).toFixed(2)+' MB'; }
+function fileIcon(name, type){ if((type||'').startsWith('image/')) return '🖼️'; if(/pdf/i.test(name||'')||/pdf/.test(type||'')) return '📄'; if(/word|doc/i.test(name||'')) return '📝'; if(/sheet|xls|excel/i.test(name||'')) return '📊'; if(/ppt|presentation/i.test(name||'')) return '📽️'; if(/zip|rar/i.test(name||'')) return '🗜️'; return '📎'; }
 function el(id){ return document.getElementById(id); }
+function getQueryParam(n){ try{ return new URLSearchParams(location.search).get(n); }catch(e){ return null; } }
+function memoryStorage(){ const m={}; return { getItem:k=> (k in m? m[k]: null), setItem:(k,v)=>{ m[k]=String(v); }, removeItem:k=>{ delete m[k]; } }; }
+async function loadTeachersPublic(){
+  if(!supabaseClient) return [];
+  try{
+    const {data, error} = await supabaseClient.from('teachers').select('id,email,name,class_name,is_active,created_at').eq('is_active', true).order('created_at',{ascending:true});
+    if(error) throw error;
+    allTeachers = data||[];
+  }catch(e){
+    // teachers 表還沒建時，只顯示管理員，表單仍可用
+    allTeachers = [{id:ADMIN_UID, email:'', name:'蕭慶堂', class_name:'', is_active:true}];
+  }
+  if(!allTeachers.find(x=>x.id===ADMIN_UID)) allTeachers.unshift({id:ADMIN_UID, email:'', name:'蕭慶堂', class_name:'', is_active:true});
+  renderTeacherSelect();
+  return allTeachers;
+}
+function renderTeacherSelect(){
+  const sel = el('teacherSelect'); if(!sel) return;
+  const linkParam = getQueryParam('teacher') || getQueryParam('t');
+  if(linkParam) lockedTeacherFromLink = linkParam;
+  // 教師本人登入時鎖定自己
+  let forcedId = null;
+  if(isTeacher && !isAdmin && currentUser) forcedId = currentUser.id;
+  else if(lockedTeacherFromLink) forcedId = lockedTeacherFromLink;
+  const opts = allTeachers.map(t=> '<option value="'+t.id+'">'+esc(t.name||'老師')+(t.class_name?'（'+esc(t.class_name)+'）':'')+'</option>').join('');
+  sel.innerHTML = opts || '<option value="'+ADMIN_UID+'">蕭慶堂</option>';
+  if(forcedId && allTeachers.find(x=>x.id===forcedId)) sel.value = forcedId;
+  else if(currentOwnerId && allTeachers.find(x=>x.id===currentOwnerId)) sel.value = currentOwnerId;
+  sel.disabled = !!forcedId;
+  updateOwnerFromSelect();
+}
+function updateOwnerFromSelect(){
+  const sel = el('teacherSelect'); if(!sel) return;
+  const id = sel.value || ADMIN_UID;
+  currentOwnerId = id;
+  const t = allTeachers.find(x=>x.id===id);
+  currentOwnerName = t ? (t.name||'老師') : '蕭慶堂';
+  const linkInput = el('teacherLink');
+  if(linkInput){
+    try{
+      const base = location.origin + location.pathname;
+      linkInput.value = base + '?teacher=' + id;
+    }catch(e){ linkInput.value = '?teacher=' + id; }
+  }
+  // 同步導師姓名欄位（學生填表時自動帶入，不覆蓋老師已手動改的內容除外：初次選取時帶入）
+  if(el('teacherName') && !isTeacher) el('teacherName').value = currentOwnerName;
+  const banner = el('ownerBanner');
+  if(banner){
+    if(isTeacher && !isAdmin) banner.textContent = '你現在是 ' + (myProfile?myProfile.name:currentOwnerName) + ' 老師，正在填寫自己班級的紀錄';
+    else if(isAdmin) banner.textContent = '管理員模式：你可以建立其他老師帳號，也能查看全部老師的紀錄';
+    else if(lockedTeacherFromLink) banner.textContent = '你正在填寫 ' + currentOwnerName + ' 老師班級的輔導紀錄表';
+    else banner.textContent = '請先選上方「所屬導師」，再填寫表單';
+  }
+  const title = el('mainTitle');
+  if(title) title.textContent = (isTeacher && !isAdmin && myProfile) ? (myProfile.name + ' 老師班級｜學生輔導紀錄表') : (currentOwnerName && lockedTeacherFromLink ? currentOwnerName + ' 老師班級｜學生輔導紀錄表' : '學生輔導紀錄表');
+  const sub = el('topSubtitle');
+  if(sub) sub.textContent = (isTeacher && !isAdmin) ? '你登入後只會看到自己班的紀錄' : (isAdmin ? '管理員：只有你可以建立其他老師的帳號' : '學生專用填寫連結 — 填完儲存，導師登入後就能看到');
+}
 function localDateStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function toast(msg){ alert(msg); }
@@ -122,11 +269,15 @@ buildChecks('eventTypes', eventOptions, 'eventType');
 buildChecks('counselWays', counselOptions, 'counselWay');
 (function(){ const t=localDateStr(); el('fillDate').value=t; el('eventDate').value=t; el('counselDate').value=t; })();
 function showTab(name){
+  if(name==='admin' && !isAdmin){ toast('只有管理員可以開啟教師帳號管理。'); return; }
   el('tabFormBtn').classList.toggle('active', name==='form');
   el('tabListBtn').classList.toggle('active', name==='list');
+  const ab = el('tabAdminBtn'); if(ab) ab.classList.toggle('active', name==='admin');
   el('tab-form').style.display = name==='form' ? 'block' : 'none';
   el('tab-list').style.display = name==='list' ? 'block' : 'none';
+  el('tab-admin').style.display = name==='admin' ? 'block' : 'none';
   if(name==='list') updateListVisibility();
+  if(name==='admin') loadTeachersForAdmin();
 }
 el('tabFormBtn').addEventListener('click', ()=>showTab('form'));
 el('tabListBtn').addEventListener('click', ()=>showTab('list'));
@@ -151,7 +302,8 @@ function getChecked(name){ return Array.from(document.querySelectorAll('input[na
 function setChecked(name, vals){ document.querySelectorAll('input[name="'+name+'"]').forEach(e=>{ e.checked = (vals||[]).includes(e.value); }); }
 function getForm(){
   const cls = el('className').value.trim();
-  return { year:el('year').value, semester:el('semester').value, class_name:cls, seat:el('seat').value.trim(), name:el('name').value.trim(), student_id:el('studentId').value.trim(), fill_date:el('fillDate').value||null, teacher_name:el('teacherName').value.trim(), event_date:el('eventDate').value||null, event_time:el('eventTime').value, place:el('place').value.trim(), filler:el('filler').value, event_types:getChecked('eventType'), event_desc:el('eventDesc').value.trim(), reflection:el('reflection').value.trim(), counsel_date:el('counselDate').value||null, parent_notify:el('parentNotify').value, counsel_ways:getChecked('counselWay'), counsel_content:el('counselContent').value.trim(), improve_plan:el('improvePlan').value.trim(), agreement:el('agreement').value.trim(), follow_date:el('followDate').value||null, result:el('result').value, need_follow:el('needFollow').value, parent_reply:el('parentReply').value.trim(), teacher_sign:el('teacherSign').value.trim(), updated_at:new Date().toISOString() };
+  const _ownerId = (isTeacher && !isAdmin && currentUser) ? currentUser.id : (currentOwnerId || ADMIN_UID);
+  return { year:el('year').value, semester:el('semester').value, owner_id:_ownerId, class_name:cls, seat:el('seat').value.trim(), name:el('name').value.trim(), student_id:el('studentId').value.trim(), fill_date:el('fillDate').value||null, teacher_name:el('teacherName').value.trim(), event_date:el('eventDate').value||null, event_time:el('eventTime').value, place:el('place').value.trim(), filler:el('filler').value, event_types:getChecked('eventType'), event_desc:el('eventDesc').value.trim(), reflection:el('reflection').value.trim(), counsel_date:el('counselDate').value||null, parent_notify:el('parentNotify').value, counsel_ways:getChecked('counselWay'), counsel_content:el('counselContent').value.trim(), improve_plan:el('improvePlan').value.trim(), agreement:el('agreement').value.trim(), follow_date:el('followDate').value||null, result:el('result').value, need_follow:el('needFollow').value, parent_reply:el('parentReply').value.trim(), teacher_sign:el('teacherSign').value.trim(), attachments:attachments, updated_at:new Date().toISOString() };
 }
 function setForm(d){
   el('year').value=d.year||'115'; el('semester').value=d.semester||'上學期';
@@ -160,8 +312,73 @@ function setForm(d){
   el('eventDate').value=d.event_date||''; el('eventTime').value=d.event_time||''; el('place').value=d.place||''; el('filler').value=d.filler||'學生本人';
   setChecked('eventType', d.event_types); el('eventDesc').value=d.event_desc||''; el('reflection').value=d.reflection||'';
   el('counselDate').value=d.counsel_date||''; el('parentNotify').value=d.parent_notify||'尚未通知'; setChecked('counselWay', d.counsel_ways);
+  if(d.owner_id){ currentOwnerId = d.owner_id; const _sel = el('teacherSelect'); if(_sel && allTeachers.find(x=>x.id===d.owner_id)) _sel.value = d.owner_id; updateOwnerFromSelect(); }
+  if(d.attachments!==undefined){ try{ let a=d.attachments; if(typeof a==='string') a=JSON.parse(a||'[]'); attachments=Array.isArray(a)?a.map(x=>({name:x.name||'附件', type:x.type||'', size:x.size||0, data:x.data||'', url:x.url||''})):[]; }catch(e){ attachments=[]; } renderAttachments(); }
   el('counselContent').value=d.counsel_content||''; el('improvePlan').value=d.improve_plan||''; el('agreement').value=d.agreement||''; el('followDate').value=d.follow_date||''; el('result').value=d.result||'口頭告誡'; el('needFollow').value=d.need_follow||'否'; el('parentReply').value=d.parent_reply||''; el('teacherSign').value=d.teacher_sign||'';
 }
+
+/* ===== 五、附件檔案及照片 ===== */
+function renderAttachments(){
+  const box=el('attachList'); const meta=el('attachMeta');
+  if(!attachments.length){ box.innerHTML='<div class="attach-empty">目前沒有附件。點上方按鈕或直接拖曳檔案到虛線框即可上傳。</div>'; meta.textContent=''; return; }
+  const total=attachments.reduce((s,x)=>s+(x.size||0),0);
+  meta.textContent='共 '+attachments.length+' 個附件，合計 '+formatFileSize(total)+'（照片已自動壓縮，方便跨電腦同步）';
+  box.innerHTML='<div class="attach-grid">'+attachments.map((a,i)=>{
+    const isImg=(a.type||'').startsWith('image/')||/\.(jpg|jpeg|png|gif|webp|heic|heif)$/i.test(a.name||'');
+    const src=a.data||a.url||'';
+    const thumb=isImg&&src?'<img class="attach-thumb" src="'+src+'" alt="">':'<div class="attach-thumb">'+fileIcon(a.name,a.type)+'</div>';
+    return '<div class="attach-item">'+thumb+'<div class="attach-info"><div class="attach-name">'+esc(a.name)+'</div><div class="attach-meta">'+esc(a.type||'檔案')+' · '+formatFileSize(a.size)+'</div><div class="attach-actions"><button type="button" onclick="previewAttachment('+i+')">預覽</button><button type="button" onclick="downloadAttachment('+i+')">下載</button><button type="button" class="del" onclick="removeAttachment('+i+')">刪除</button></div></div></div>';
+  }).join('')+'</div>';
+}
+function removeAttachment(i){ if(!confirm('確定刪除這個附件嗎？')) return; attachments.splice(i,1); renderAttachments(); }
+function downloadAttachment(i){ const a=attachments[i]; if(!a) return; const href=a.data||a.url; if(!href){ toast('這個附件沒有可下載的內容。'); return; } const link=document.createElement('a'); link.href=href; link.download=a.name||'附件'; document.body.appendChild(link); link.click(); link.remove(); }
+function previewAttachment(i){ const a=attachments[i]; if(!a) return; const src=a.data||a.url; el('previewTitle').textContent=a.name||'預覽附件'; const body=el('previewBody'); const isImg=(a.type||'').startsWith('image/')||/\.(jpg|jpeg|png|gif|webp)$/i.test(a.name||'');
+  if(isImg&&src){ body.innerHTML='<img class="preview-img" src="'+src+'">'; }
+  else if(/pdf/i.test(a.name||'')&&src){ body.innerHTML='<p class="small">PDF 會在新分頁開啟預覽。</p><a href="'+src+'" target="_blank" rel="noopener">在新分頁開啟 PDF</a>'; }
+  else { body.innerHTML='<p>檔案類型：'+esc(a.type||'檔案')+'<br>大小：'+formatFileSize(a.size)+'<br>此檔案不支援直接預覽，請按下方下載查看。</p>'; }
+  const dl=el('previewDownload'); if(src){ dl.href=src; dl.download=a.name||'附件'; dl.style.display='inline-block'; } else dl.style.display='none';
+  el('previewBackdrop').classList.add('open'); }
+function compressImageFile(file){ return new Promise((resolve)=>{
+  const reader=new FileReader(); reader.onload=()=>{ const img=new Image(); img.onload=()=>{ const max=1600; let w=img.width, h=img.height; if(w>max||h>max){ const r=Math.min(max/w, max/h); w=Math.round(w*r); h=Math.round(h*r); } const c=document.createElement('canvas'); c.width=w; c.height=h; const ctx=c.getContext('2d'); ctx.drawImage(img,0,0,w,h); try{ resolve({data:c.toDataURL('image/jpeg',0.82), size:Math.round(c.toDataURL('image/jpeg',0.82).length*0.75)}); }catch(e){ resolve({data:reader.result, size:file.size}); } }; img.onerror=()=>resolve({data:reader.result, size:file.size}); img.src=reader.result; }; reader.onerror=()=>resolve({data:'', size:file.size}); reader.readAsDataURL(file); }); }
+async function handleFiles(fileList){
+  const files=Array.from(fileList||[]);
+  if(!files.length) return;
+  for(const f of files){
+    if(f.size>10*1024*1024){ toast('「'+f.name+'」超過 10MB，請先壓縮或改用較小的檔案。'); continue; }
+    try{
+      if(f.type.startsWith('image/')){
+        const comp=await compressImageFile(f);
+        attachments.push({name:f.name, type:'image/jpeg', size:comp.size, data:comp.data, url:''});
+      } else {
+        const data=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(f); });
+        attachments.push({name:f.name, type:f.type||'application/octet-stream', size:f.size, data:data, url:''});
+      }
+    }catch(e){ toast('「'+f.name+'」讀取失敗，請再試一次。'); }
+  }
+  const total=attachments.reduce((s,x)=>s+(x.size||0),0);
+  if(total>20*1024*1024){ toast('附件總大小已超過 20MB，建議刪除部分附件再儲存，避免儲存失敗。'); }
+  renderAttachments();
+}
+function bindAttachEvents(){
+  if(!el('photoInput')) return;
+  el('pickPhotoBtn').addEventListener('click', ()=>el('photoInput').click());
+  el('pickFileBtn').addEventListener('click', ()=>el('fileInput').click());
+  el('takePhotoBtn').addEventListener('click', ()=>el('cameraInput').click());
+  el('photoInput').addEventListener('change', e=>{ handleFiles(e.target.files); e.target.value=''; });
+  el('fileInput').addEventListener('change', e=>{ handleFiles(e.target.files); e.target.value=''; });
+  el('cameraInput').addEventListener('change', e=>{ handleFiles(e.target.files); e.target.value=''; });
+  el('attachDrop').addEventListener('click', ()=>el('fileInput').click());
+  el('attachDrop').addEventListener('dragover', e=>{ e.preventDefault(); el('attachDrop').classList.add('drag'); });
+  el('attachDrop').addEventListener('dragleave', ()=>el('attachDrop').classList.remove('drag'));
+  el('attachDrop').addEventListener('drop', e=>{ e.preventDefault(); el('attachDrop').classList.remove('drag'); handleFiles(e.dataTransfer.files); });
+  el('clearAttachBtn').addEventListener('click', ()=>{ if(!attachments.length) return; if(!confirm('確定清空全部附件嗎？')) return; attachments=[]; renderAttachments(); });
+  el('closePreviewBtn').addEventListener('click', ()=>el('previewBackdrop').classList.remove('open'));
+  el('previewBackdrop').addEventListener('click', e=>{ if(e.target===el('previewBackdrop')) el('previewBackdrop').classList.remove('open'); });
+  const copyBtn=el('copySqlBtn'); if(copyBtn) copyBtn.addEventListener('click', async ()=>{ const sql="alter table counseling_records add column if not exists attachments jsonb default '[]'::jsonb;"; try{ await navigator.clipboard.writeText(sql); toast('SQL 已複製。'); }catch(e){ toast(sql); } });
+  renderAttachments();
+}
+bindAttachEvents();
+
 async function saveRecord(){
   if(!supabaseClient){ toast('尚未連接 Supabase，請確認網路。'); return; }
   const d=getForm();
@@ -170,11 +387,20 @@ async function saveRecord(){
   if(!d.name){ toast('請填寫姓名。'); return; }
   if(!d.event_desc || !d.reflection){ toast('請填寫：事件經過、學生自述與反省。'); return; }
   if(editingId && !isTeacher){ toast('學生只能新增，不能修改已儲存的紀錄，請找導師協助。'); return; }
+  if(editingId && isTeacher && !isAdmin){
+    const _orig = allRecords.find(x=>x.id===editingId);
+    if(_orig && _orig.owner_id && _orig.owner_id!==currentUser.id){ toast('這筆不是你班上的紀錄，不能修改。'); return; }
+  }
   let payload=d;
   if(!isTeacher){ payload=Object.assign({}, d, { counsel_date:null, parent_notify:'尚未通知', counsel_ways:[], counsel_content:'', improve_plan:'', agreement:'', follow_date:null, result:'口頭告誡', need_follow:'否', parent_reply:'', teacher_sign:'' }); }
   let res;
   if(editingId){ res=await supabaseClient.from('counseling_records').update(payload).eq('id', editingId); }
   else { res=await supabaseClient.from('counseling_records').insert([payload]); }
+  if(res.error && payload.attachments && (String(res.error.message||'').includes('attachments') || String(res.error.message||'').includes('column'))){
+    const retryPayload=Object.assign({}, payload); delete retryPayload.attachments;
+    const retry = editingId ? await supabaseClient.from('counseling_records').update(retryPayload).eq('id', editingId) : await supabaseClient.from('counseling_records').insert([retryPayload]);
+    if(!retry.error){ el('saveMsg').textContent='文字紀錄已儲存，但附件欄位尚未建立，附件還在表單上，請執行五、附件區的 SQL 後再按一次儲存即可補存附件。'; toast('文字已儲存，附件欄位尚未建立：請執行附件區的 SQL 後再按一次儲存。'); try{ localStorage.setItem('counseling_attachments_backup', JSON.stringify(attachments)); }catch(e){} return; }
+  }
   if(res.error){
     const msg=String(res.error.message||'')+String(res.error.code||'');
     if(msg.includes('does not exist')||msg.includes('PGRST205')||msg.includes('42P01')){ toast('尚未建立輔導紀錄表，請導師到 Supabase 執行 supabase_setup_counseling.sql 再儲存。'); }
@@ -190,6 +416,16 @@ function updateListVisibility(){
   const show=!!isTeacher;
   el('teacherGate').style.display=show?'none':'block';
   el('listArea').style.display=show?'block':'none';
+  const afr = el('adminFilterRow');
+  if(afr) afr.style.display = (show && isAdmin) ? 'block' : 'none';
+  if(show && isAdmin){
+    const tf = el('teacherFilter');
+    if(tf){
+      const cur = tf.value || 'all';
+      tf.innerHTML = '<option value="all">全部老師</option>' + allTeachers.map(t=>'<option value="'+t.id+'">'+esc(t.name)+(t.class_name?'（'+esc(t.class_name)+'）':'')+'</option>').join('');
+      tf.value = cur;
+    }
+  }
   if(show) loadRecords();
 }
 async function loadRecords(){
@@ -207,19 +443,28 @@ async function loadRecords(){
 function renderList(){
   const q=(el('searchBox').value||'').trim();
   let arr=allRecords;
+  // 非管理員老師只看自己班（含舊資料 owner_id 為空且導師姓名相同者）
+  if(isTeacher && !isAdmin && currentUser){
+    arr = arr.filter(x=> !x.owner_id ? ((x.teacher_name||'')===(myProfile?myProfile.name:'')) : (x.owner_id===currentUser.id));
+  }
+  // 管理員可用下拉篩選老師
+  const tf = el('teacherFilter');
+  if(isAdmin && tf && tf.value && tf.value!=='all'){ arr = arr.filter(x=> x.owner_id===tf.value || (!x.owner_id && tf.value===ADMIN_UID)); }
   if(q) arr=arr.filter(x=>((x.name||'')+(x.class_name||'')+String(x.seat||'')+(Array.isArray(x.event_types)?x.event_types.join(','):'')).includes(q));
   const box=el('listBox');
   if(!arr.length){ box.innerHTML='<p class="small">目前沒有紀錄。</p>'; return; }
-  box.innerHTML='<table><tr><th>日期 / 班級座號</th><th>姓名 / 事件</th><th>導師處理</th><th>操作</th></tr>'+arr.map(x=>'<tr><td>'+esc(x.fill_date||'')+'<br>'+esc(x.class_name||'')+' '+esc(x.seat||'')+'號</td><td><strong>'+esc(x.name||'')+'</strong><br>'+esc((Array.isArray(x.event_types)?x.event_types:[]).join('、'))+'<br><span class="small">'+esc((x.event_desc||'').slice(0,40))+'</span></td><td>'+esc(x.result||'尚未處理')+'<br>'+(x.need_follow==='是'?'需追蹤 ':'')+esc(x.parent_notify||'')+'</td><td><button onclick="editRecord(\''+x.id+'\')">載入編輯</button> <button onclick="delRecord(\''+x.id+'\')">刪除</button></td></tr>').join('')+'</table>';
+  box.innerHTML='<table><tr><th>日期 / 班級座號</th><th>姓名 / 事件</th><th>導師處理</th><th>操作</th></tr>'+arr.map(x=>'<tr><td>'+esc(x.fill_date||'')+'<br>'+esc(x.class_name||'')+' '+esc(x.seat||'')+'號</td><td><strong>'+esc(x.name||'')+'</strong><br>'+esc((Array.isArray(x.event_types)?x.event_types:[]).join('、'))+'<br><span class="small">'+esc((x.event_desc||'').slice(0,40))+'</span></td><td>'+esc(x.result||'尚未處理')+'<br>'+(x.need_follow==='是'?'需追蹤 ':'')+esc(x.parent_notify||'')+((Array.isArray(x.attachments)&&x.attachments.length)?'<br>📎 '+x.attachments.length+' 個附件':'')+'</td><td><button onclick="editRecord(\''+x.id+'\')">載入編輯</button> <button onclick="delRecord(\''+x.id+'\')">刪除</button></td></tr>').join('')+'</table>';
 }
 el('searchBox').addEventListener('input', renderList);
 function editRecord(id){
   if(!isTeacher){ openLoginModal(); toast('請先以教師帳號登入。'); return; }
   const rec=allRecords.find(x=>x.id===id); if(!rec) return;
-  editingId=id; setForm(rec); showTab('form'); applyMode('teacher'); toast('已載入，請補填導師輔導部分，填完再按儲存。');
+  if(!isAdmin && rec.owner_id && rec.owner_id!==currentUser.id){ toast('這筆不是你班上的紀錄，不能編輯。'); return; }
+  editingId=id; attachments=[]; renderAttachments(); setForm(rec); showTab('form'); applyMode('teacher'); toast('已載入，請補填導師輔導部分，填完再按儲存。');
 }
 async function delRecord(id){
   if(!isTeacher) return;
+  const _rec=allRecords.find(x=>x.id===id); if(_rec && !isAdmin && _rec.owner_id && _rec.owner_id!==currentUser.id){ toast('這筆不是你班上的紀錄，不能刪除。'); return; }
   if(!confirm('確定刪除這筆輔導紀錄嗎？')) return;
   const {error}=await supabaseClient.from('counseling_records').delete().eq('id', id);
   if(error){ toast('刪除失敗：'+error.message); return; }
@@ -230,6 +475,7 @@ el('clearBtn').addEventListener('click', ()=>{
   editingId=null;
   document.querySelectorAll('input:not([type=checkbox]):not([type=password]), textarea').forEach(e=>{ if(e.id!=='loginEmail'&&e.id!=='loginPassword'&&e.id!=='searchBox') e.value=''; });
   document.querySelectorAll('input[type=checkbox]').forEach(e=>e.checked=false);
+  attachments=[]; renderAttachments();
   const t=localDateStr(); el('fillDate').value=t; el('eventDate').value=t; el('counselDate').value=t; el('year').value='115'; el('className').value=''; el('place').value=''; el('saveMsg').textContent=''; applyMode('student');
 });
 el('exampleBtn').addEventListener('click', ()=>{
@@ -255,16 +501,139 @@ el('loginSubmitBtn').addEventListener('click', async ()=>{
 async function refreshAuth(){
   if(!supabaseClient) return;
   const {data}=await supabaseClient.auth.getSession();
-  currentUser=data.session?.user||null; isTeacher=!!(currentUser && currentUser.id===TEACHER_UID);
-  el('authStatus').textContent = !currentUser ? '訪客瀏覽' : isTeacher ? '教師已登入' : '已登入（非教師）';
+  currentUser=data.session?.user||null;
+  isAdmin = !!(currentUser && currentUser.id===ADMIN_UID);
+  isTeacher = false; myProfile = null;
+  if(currentUser){
+    if(isAdmin){
+      isTeacher = true;
+      myProfile = {id:ADMIN_UID, email:currentUser.email||'', name:'蕭慶堂', class_name:'', is_active:true};
+      // 管理員若還沒在 teachers 表，補一筆（失敗也沒關係）
+      try{ await supabaseClient.from('teachers').upsert([{id:ADMIN_UID, email:currentUser.email||'', name:'蕭慶堂', class_name:'', is_active:true, created_by:ADMIN_UID}], {onConflict:'id'}); }catch(e){}
+    } else {
+      try{
+        const {data:prof} = await supabaseClient.from('teachers').select('*').eq('id', currentUser.id).maybeSingle();
+        if(prof && prof.is_active!==false){ isTeacher = true; myProfile = prof; }
+      }catch(e){}
+    }
+  }
+  el('authStatus').textContent = !currentUser ? '訪客瀏覽' : isAdmin ? '管理員已登入（只有你可以建立老師帳號）' : isTeacher ? '教師已登入' : '已登入（此帳號尚未由管理員建立教師權限）';
+  const badge = el('roleBadge');
+  if(badge){
+    if(isAdmin){ badge.style.display='inline-block'; badge.textContent='管理員'; badge.className='pill admin'; }
+    else if(isTeacher){ badge.style.display='inline-block'; badge.textContent=(myProfile?myProfile.name:'教師')+' · 自己班'; badge.className='pill'; }
+    else { badge.style.display='none'; }
+  }
   el('authEmail').textContent = currentUser ? currentUser.email||'' : '';
   el('authBtn').textContent = currentUser ? '登出' : '教師登入';
+  const ab = el('tabAdminBtn'); if(ab) ab.style.display = isAdmin ? 'block' : 'none';
+  // 教師本人登入時，表單預設為自己
+  if(isTeacher && !isAdmin && myProfile){
+    currentOwnerId = currentUser.id; currentOwnerName = myProfile.name;
+    if(el('teacherName')) el('teacherName').value = myProfile.name;
+    if(el('className') && !el('className').value && myProfile.class_name) el('className').value = myProfile.class_name;
+  } else if(isAdmin){
+    currentOwnerId = currentOwnerId || ADMIN_UID;
+  }
+  await loadTeachersPublic();
   if(!isTeacher) applyMode('student');
+  else if(isTeacher && el('btn-teacher')) { /* 保持目前模式，教師可自行切換 */ }
+  renderTeacherSelect();
   if(el('tab-list').style.display==='block') updateListVisibility();
+  if(el('tab-admin').style.display==='block' && isAdmin) loadTeachersForAdmin();
 }
 if(supabaseClient) supabaseClient.auth.onAuthStateChange(()=>refreshAuth());
 refreshAuth();
 applyMode('student');
+/* ===== 教師帳號管理（僅管理員） ===== */
+async function loadTeachersForAdmin(){
+  if(!isAdmin) return;
+  const box = el('teachersListBox'); if(!box) return;
+  box.innerHTML = '<p class="small">讀取中…</p>';
+  try{
+    const {data, error} = await supabaseClient.from('teachers').select('*').order('created_at',{ascending:true});
+    if(error) throw error;
+    allTeachers = data||[];
+    if(!allTeachers.find(x=>x.id===ADMIN_UID)) allTeachers.unshift({id:ADMIN_UID, email:currentUser?currentUser.email:'', name:'蕭慶堂', class_name:'', is_active:true});
+  }catch(e){
+    box.innerHTML = '<p class="small">讀取失敗：'+esc(e.message||'')+'<br>請先執行上方 SQL 建立 teachers 表。</p>';
+    return;
+  }
+  renderTeacherSelect();
+  if(!allTeachers.length){ box.innerHTML = '<p class="small">還沒有其他老師，請用上方表單建立。</p>'; return; }
+  box.innerHTML = allTeachers.map(t=>{
+    const isMe = t.id===ADMIN_UID;
+    const link = location.origin + location.pathname + '?teacher=' + t.id;
+    return '<div class="teacher-row"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><strong>'+esc(t.name)+'</strong> '+(isMe?'<span class="pill admin">管理員（你）</span>':'')+' <span class="pill '+(t.is_active?'':'off')+'">'+(t.is_active?'啟用中':'已停用')+'</span><div class="small">'+esc(t.email||'')+' · 班級：'+esc(t.class_name||'未填')+' · 建立：'+esc((t.created_at||'').slice(0,10))+'</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-light" type="button" onclick="copyTextToClipboard(\''+link+'\')">複製學生連結</button>'+(isMe?'':'<button class="btn btn-light" type="button" onclick="toggleTeacherActive(\''+t.id+'\','+(t.is_active?'false':'true')+')">'+(t.is_active?'停用':'啟用')+'</button><button class="btn btn-light" type="button" onclick="sendResetEmail(\''+esc(t.email||'')+'\')">寄重設密碼信</button><button class="btn btn-red" type="button" onclick="deleteTeacher(\''+t.id+'\',\''+esc(t.name)+'\')">刪除</button>')+'</div></div></div>';
+  }).join('') + '<p class="small">停用後該老師就登入不了、也看不到自己班紀錄，但舊紀錄不會刪除。刪除老師只會刪除 teachers 名單，不會刪除他的輔導紀錄（紀錄仍歸管理員可見）。</p>';
+}
+async function copyTextToClipboard(txt){
+  try{ await navigator.clipboard.writeText(txt); toast('已複製連結，貼給該班學生即可。'); }catch(e){ prompt('請複製連結：', txt); }
+}
+async function createTeacherAccount(){
+  if(!isAdmin){ toast('只有管理員可以建立老師帳號。'); return; }
+  const email = el('newTeacherEmail').value.trim();
+  const pwd = el('newTeacherPassword').value.trim();
+  const name = el('newTeacherName').value.trim();
+  const cls = el('newTeacherClass').value.trim();
+  if(!email || !email.includes('@')){ toast('請輸入正確的老師 Email。'); return; }
+  if(!pwd || pwd.length<6){ toast('初始密碼至少 6 碼。'); return; }
+  if(!name){ toast('請輸入老師姓名。'); return; }
+  if(!cls){ toast('請輸入任教班級。'); return; }
+  const btn = el('createTeacherBtn'); btn.disabled = true; btn.textContent = '建立中…';
+  el('createTeacherMsg').textContent = '正在建立帳號…請稍候，不要關閉頁面。';
+  try{
+    // 用第二個 Supabase client 建立帳號，才不會把管理員登出
+    const tmpClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:false, autoRefreshToken:false, storage:memoryStorage(), storageKey:'teacher-create-temp'}});
+    const {data, error} = await tmpClient.auth.signUp({email:email, password:pwd});
+    if(error) throw error;
+    const newId = data.user ? data.user.id : null;
+    if(!newId) throw new Error('建立帳號後拿不到使用者 ID，請確認 Supabase 的 Confirm email 已關閉，再試一次。');
+    // 寫入 teachers 表
+    const {error:insErr} = await supabaseClient.from('teachers').insert([{id:newId, email:email, name:name, class_name:cls, is_active:true, created_by:currentUser.id}]);
+    if(insErr) throw new Error('帳號已建立（UID：'+newId+'），但寫入 teachers 表失敗：'+insErr.message+'。請先執行 SQL 建立 teachers 表，再到 Supabase Auth 複製該 UID 手動補一筆。');
+    try{ await tmpClient.auth.signOut(); }catch(e){}
+    el('createTeacherMsg').textContent = '已建立：'+name+'（'+email+'／'+cls+'）老師現在可以用這組 Email＋密碼登入，只會看到自己班的紀錄。專屬學生連結已可複製。';
+    toast('教師帳號已建立：'+name);
+    el('newTeacherEmail').value=''; el('newTeacherPassword').value=''; el('newTeacherName').value=''; el('newTeacherClass').value='';
+    await loadTeachersForAdmin(); await loadTeachersPublic();
+  }catch(e){
+    el('createTeacherMsg').textContent = '建立失敗：'+(e.message||e);
+    toast('建立失敗：'+(e.message||e));
+  }
+  btn.disabled = false; btn.textContent = '＋ 建立教師帳號';
+}
+async function toggleTeacherActive(id, toActive){
+  if(!isAdmin || id===ADMIN_UID) return;
+  if(!confirm(toActive?'確定啟用這位老師嗎？':'確定停用這位老師嗎？停用後他會登入不了。')) return;
+  const {error} = await supabaseClient.from('teachers').update({is_active:toActive}).eq('id', id);
+  if(error){ toast('更新失敗：'+error.message); return; }
+  toast(toActive?'已啟用。':'已停用。'); loadTeachersForAdmin();
+}
+async function deleteTeacher(id, name){
+  if(!isAdmin || id===ADMIN_UID) return;
+  if(!confirm('確定刪除 '+name+' 老師的教師權限嗎？\n他的輔導紀錄不會被刪除，管理員仍可查看。\n要讓他完全無法登入，請再到 Supabase → Authentication → Users 刪除該帳號。')) return;
+  const {error} = await supabaseClient.from('teachers').delete().eq('id', id);
+  if(error){ toast('刪除失敗：'+error.message); return; }
+  toast('已刪除教師權限。'); loadTeachersForAdmin(); loadTeachersPublic();
+}
+async function sendResetEmail(email){
+  if(!email){ toast('這位老師沒有 Email。'); return; }
+  const {error} = await supabaseClient.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+  if(error){ toast('寄送失敗：'+error.message); return; }
+  toast('已寄重設密碼信到 '+email+'，請老師到信箱點連結重設。');
+}
+function bindMultiTeacherEvents(){
+  const ct = el('teacherSelect'); if(ct) ct.addEventListener('change', ()=>{ updateOwnerFromSelect(); });
+  const cp = el('copyTeacherLinkBtn'); if(cp) cp.addEventListener('click', ()=>{ const v = el('teacherLink').value; copyTextToClipboard(v); });
+  const tl = el('teacherLink'); if(tl) tl.addEventListener('click', ()=>{ tl.select(); });
+  const tf = el('teacherFilter'); if(tf) tf.addEventListener('change', renderList);
+  const ab = el('tabAdminBtn'); if(ab) ab.addEventListener('click', ()=>showTab('admin'));
+  const cb = el('createTeacherBtn'); if(cb) cb.addEventListener('click', createTeacherAccount);
+  const rb = el('refreshTeachersBtn'); if(rb) rb.addEventListener('click', loadTeachersForAdmin);
+  const cs = el('copyMultiSqlBtn'); if(cs) cs.addEventListener('click', async ()=>{ const sql = el('multiTeacherSql').textContent; try{ await navigator.clipboard.writeText(sql); toast('SQL 已複製。'); }catch(e){ toast(sql); } });
+}
+bindMultiTeacherEvents();
 /* ===== 正式列印版面 ===== */
 function buildFormalPrint(){
   const d = getForm();
@@ -292,7 +661,8 @@ function buildFormalPrint(){
     + '<div class="formal-field"><div class="formal-label">輔導方式</div><div class="formal-checks">' + checks(counselOptions, d.counsel_ways) + '</div></div>'
     + '<div class="formal-field"><div class="formal-label">導師輔導內容</div><div class="formal-box tall">' + box(d.counsel_content) + '</div></div>'
     + '<div class="formal-field expandable"><div class="formal-label">學生回應與改善計畫</div><div class="formal-box expandable">' + box(d.improve_plan) + '</div></div>'
-    + '<div class="formal-field expandable"><div class="formal-label">家長聯繫與回應</div><div class="formal-box expandable">' + box(d.parent_reply) + '</div></div></div>'
+    + '<div class="formal-field expandable"><div class="formal-label">家長聯繫與回應</div><div class="formal-box expandable">' + box(d.parent_reply) + '</div></div>'
+    + (d.attachments && d.attachments.length ? '<div class="formal-field"><div class="formal-label">附件檔案及照片（共 '+d.attachments.length+' 個）</div><div class="formal-box">' + d.attachments.map(a=>esc(a.name)+'（'+formatFileSize(a.size)+'）').join('<br>') + '</div><div class="formal-attach-grid">' + d.attachments.filter(a=>((a.type||'').startsWith('image/')||/\.(jpg|jpeg|png|gif|webp)$/i.test(a.name||''))&&(a.data||a.url)).slice(0,6).map(a=>'<div class="formal-attach-item"><img src="'+esc(a.data||a.url)+'"><div>'+esc(a.name)+'</div></div>').join('') + '</div></div>' : '<div class="formal-field"><div class="formal-label">附件檔案及照片</div><div class="formal-box"><span class="formal-empty">（無附件）</span></div></div>') + '</div>'
     + '<div class="formal-sign"><div>填表人簽名<br><br>（學生本人）</div><div>導師簽名<br><br>' + (d.teacher_sign ? esc(d.teacher_sign) : '　　　　　') + '</div><div>日期<br><br>' + val(d.fill_date) + '</div></div>'
     + '<div class="formal-footer">本表由學生填寫事件紀錄，導師填寫輔導部分並留存。請勿於本表填寫身分證、密碼等敏感個資。</div>'
     + '</div>';
