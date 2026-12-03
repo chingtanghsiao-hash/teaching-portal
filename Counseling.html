@@ -150,17 +150,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 <div class="btnrow"><button class="btn btn-primary" id="createTeacherBtn" type="button">＋ 建立教師帳號</button><button class="btn btn-light" id="refreshTeachersBtn" type="button">重新整理老師清單</button></div><div id="createTeacherMsg" class="small" style="margin-top:10px"></div>
 <h3>驗證信點不開 / localhost 拒絕連線（已遇到時用）</h3>
 <div class="admin-note">不用點信裡的連結。信的連結會被導到 localhost，所以一定會顯示「無法連上這個網站 / ERR_CONNECTION_REFUSED」，這是 Site URL 設定問題，不是信壞掉。最快解法是直接在 Supabase 把該老師手動確認：</div>
-<p class="small">方法 A（不用 SQL）：Supabase → Authentication → Users → 找到該老師 Email → … → <b>Confirm email / 確認 Email</b>，確認完老師就能直接登入。<br>方法 B（用 SQL）：到 SQL Editor 跑下面這段，把 Email 換成該老師的即可，HSAIO 已經幫你填好了：</p>
-<div class="sql-box" id="confirmEmailSql">-- 手動確認老師 Email（免點驗證信），HSAIO 專用
-update auth.users set email_confirmed_at = now() where email = 'jerrytan_2002@msn.com';
--- 通用版：把 Email 換掉即可
--- update auth.users set email_confirmed_at = now() where email = '老師的Email';</div>
+<p class="small">方法 A（不用 SQL）：Supabase → Authentication → Users → 找到該老師 Email → … → <b>Confirm email / 確認 Email</b>，確認完老師就能直接登入。<br>方法 B（用 SQL）：到 SQL Editor 跑下面這段，把 Email 換成該老師的即可：</p>
+<div class="sql-box" id="confirmEmailSql">-- 手動確認老師 Email（免點驗證信），把 Email 換成該老師的
+update auth.users set email_confirmed_at = now() where email = '老師的Email';</div>
 <div class="btnrow"><button class="btn btn-light" id="copyConfirmSqlBtn" type="button">複製手動確認 SQL</button></div>
-<p class="small">注意：把 Confirm email 關掉只對「之後」新建的帳號有效，<b>已經寄出驗證信、還沒確認的 HSAIO，一定要用方法 A 或 B 手動確認一次</b>，否則還是登不進去。確認完再請老師用 Email＋密碼登入。</p>
-<h3>補建老師資料（帳號已建立、但 teachers 寫入失敗時用）</h3>
-<p class="small">例如截圖那種「帳號已建立（UID：…），但寫入 teachers 表失敗」時用。先跑上面修正 SQL，再在這裡填 UID＋資料按補建，不用再重建一次帳號，也不會把管理員登出。</p>
-<div class="grid"><div><label>老師 UID（Auth 裡那組）</label><input id="repairTeacherUid" placeholder="例如：eb340d56-64c8-4334-928d-359ec74aa627"></div><div><label>老師 Email</label><input id="repairTeacherEmail" type="email" placeholder="例如：jerrytan_2002@msn.com"></div><div><label>老師姓名</label><input id="repairTeacherName" placeholder="例如：HSAIO"></div><div><label>任教班級</label><input id="repairTeacherClass" placeholder="例如：資處二孝"></div></div>
-<div class="btnrow"><button class="btn btn-green" id="repairTeacherBtn" type="button">補建這位老師</button><button class="btn btn-light" id="fillRepairExampleBtn" type="button">填入截圖那位老師（HSAIO）</button></div><div id="repairTeacherMsg" class="small" style="margin-top:8px"></div>
+<p class="small">注意：把 Confirm email 關掉只對「之後」新建的帳號有效，<b>已經寄出驗證信、還沒確認的老師，一定要用方法 A 或 B 手動確認一次</b>，否則還是登不進去。確認完再請老師用 Email＋密碼登入。</p>
 <h3>已建立的老師</h3><div id="teachersListBox"><p class="small">讀取中…</p></div>
 <details style="margin-top:14px"><summary style="cursor:pointer;font-size:13px;font-weight:700;color:#1e3a5f">第一次使用多老師版：需執行一次 SQL（點開看，含 teachers 表＋分班欄位＋權限）</summary><div class="sql-box" id="multiTeacherSql">-- ★ 修正版 v2：已建表也能重跑，重點是 GRANT + WITH CHECK ★
 -- 1) 老師資料表
@@ -203,10 +197,7 @@ create policy "teacher delete own counseling" on public.counseling_records for d
   using (auth.uid() = '0ae5aab0-6d93-448a-a12d-871ce4125dcb' or owner_id = auth.uid());
 -- 5) 舊資料歸給管理員
 update public.counseling_records set owner_id = '0ae5aab0-6d93-448a-a12d-871ce4125dcb' where owner_id is null;
--- 6) 補建截圖裡那位已建立帳號、卻寫不進 teachers 的老師（直接跑這段也可）
-insert into public.teachers (id, email, name, class_name, is_active, created_by)
-values ('eb340d56-64c8-4334-928d-359ec74aa627', 'jerrytan_2002@msn.com', 'HSAIO', '資處二孝', true, '0ae5aab0-6d93-448a-a12d-871ce4125dcb')
-on conflict (id) do update set email = excluded.email, name = excluded.name, class_name = excluded.class_name, is_active = true;</div></div><p class="small" style="margin-top:6px">到 Supabase → SQL Editor 貼上 → Run。舊版 SQL 少了 GRANT 所以會 permission denied，<b>這個修正版 v2 就算表已建好，重跑一次就能修好權限</b>。跑完回到這個頁面按「重新整理老師清單」即可。</p><div class="admin-note" style="margin-top:10px"><b>已經遇到 permission denied？不用重建帳號：</b>先跑上面 SQL，再用下方「補建老師資料」把那位老師補進來就好，Auth 裡的帳號還在。</div><button class="btn btn-light" id="copyMultiSqlBtn" type="button" style="padding:8px 12px;font-size:13px">複製上面 SQL</button></details>
+</div></div><p class="small" style="margin-top:6px">到 Supabase → SQL Editor 貼上 → Run。舊版 SQL 少了 GRANT 所以會 permission denied，<b>這個修正版 v2 就算表已建好，重跑一次就能修好權限</b>。跑完回到這個頁面按「重新整理老師清單」即可。</p><div class="admin-note" style="margin-top:10px"><b>若之後又遇到 permission denied：</b>先跑上面 SQL 再重試一次即可。</div><button class="btn btn-light" id="copyMultiSqlBtn" type="button" style="padding:8px 12px;font-size:13px">複製上面 SQL</button></details>
 </div></div>
 </div>
 
@@ -621,8 +612,8 @@ async function createTeacherAccount(){
     // 寫入 teachers 表
     const {error:insErr} = await supabaseClient.from('teachers').insert([{id:newId, email:email, name:name, class_name:cls, is_active:true, created_by:currentUser.id}]);
     if(insErr){
-      try{ el('repairTeacherUid').value = newId; el('repairTeacherEmail').value = email; el('repairTeacherName').value = name; el('repairTeacherClass').value = cls; el('repairTeacherMsg').textContent = '已把這位老師填到下方補建區，請先執行修正版 SQL，再按補建這位老師。'; }catch(e){}
-      throw new Error('帳號已建立（UID：'+newId+'），但寫入 teachers 表失敗：'+insErr.message+'。原因通常是舊 SQL 少了 GRANT。請先執行下方修正版 v2 SQL，再按補建這位老師，不用重建帳號。');
+      
+      throw new Error('帳號已建立（UID：'+newId+'），但寫入 teachers 表失敗：'+insErr.message+'。請先執行下方修正版 SQL 再試一次，不用重建帳號。');
     };
     try{ await tmpClient.auth.signOut(); }catch(e){}
     el('createTeacherMsg').textContent = '已建立：'+name+'（'+email+'／'+cls+'）如果 Supabase 還開著 Confirm email，老師會收到驗證信但連結可能跳 localhost 打不開，請用上方「驗證信點不開」的手動確認 SQL 確認一次，老師就能直接登入，只會看到自己班的紀錄。專屬學生連結已可複製。';
@@ -655,22 +646,6 @@ async function sendResetEmail(email){
   if(error){ toast('寄送失敗：'+error.message); return; }
   toast('已寄重設密碼信到 '+email+'，請老師到信箱點連結重設。');
 }
-async function repairTeacherAccount(){
-  if(!isAdmin){ toast('只有管理員可以補建老師資料。'); return; }
-  const uid = el('repairTeacherUid').value.trim();
-  const email = el('repairTeacherEmail').value.trim();
-  const name = el('repairTeacherName').value.trim();
-  const cls = el('repairTeacherClass').value.trim();
-  if(!uid){ toast('請填老師 UID（就是錯誤訊息裡那組 eb340d…）。'); return; }
-  if(!email || !email.includes('@')){ toast('請輸入正確的老師 Email。'); return; }
-  if(!name){ toast('請輸入老師姓名。'); return; }
-  el('repairTeacherMsg').textContent = '補建中…';
-  const {error} = await supabaseClient.from('teachers').upsert([{id:uid, email:email, name:name, class_name:cls, is_active:true, created_by:currentUser.id}], {onConflict:'id'});
-  if(error){ el('repairTeacherMsg').textContent = '補建失敗：'+error.message+'。如果還是 permission denied，表示修正 SQL 還沒跑或還沒生效，請先到下方複製修正版 v2 SQL 到 Supabase Run 一次，再按一次補建。'; toast('補建失敗：'+error.message); return; }
-  el('repairTeacherMsg').textContent = '已補建：'+name+'（'+email+'／'+cls+'）老師現在可以登入了。';
-  toast('已補建老師：'+name);
-  await loadTeachersForAdmin(); await loadTeachersPublic();
-}
 function bindMultiTeacherEvents(){
   const ct = el('teacherSelect'); if(ct) ct.addEventListener('change', ()=>{ updateOwnerFromSelect(); });
   const cp = el('copyTeacherLinkBtn'); if(cp) cp.addEventListener('click', ()=>{ const v = el('teacherLink').value; copyTextToClipboard(v); });
@@ -680,8 +655,6 @@ function bindMultiTeacherEvents(){
   const cb = el('createTeacherBtn'); if(cb) cb.addEventListener('click', createTeacherAccount);
   const rb = el('refreshTeachersBtn'); if(rb) rb.addEventListener('click', loadTeachersForAdmin);
   const ccs = el('copyConfirmSqlBtn'); if(ccs) ccs.addEventListener('click', async ()=>{ const sql = el('confirmEmailSql').textContent; try{ await navigator.clipboard.writeText(sql); toast('已複製手動確認 SQL。'); }catch(e){ toast(sql); } });
-  const rp = el('repairTeacherBtn'); if(rp) rp.addEventListener('click', repairTeacherAccount);
-  const fe = el('fillRepairExampleBtn'); if(fe) fe.addEventListener('click', ()=>{ el('repairTeacherUid').value='eb340d56-64c8-4334-928d-359ec74aa627'; el('repairTeacherEmail').value='jerrytan_2002@msn.com'; el('repairTeacherName').value='HSAIO'; el('repairTeacherClass').value='資處二孝'; el('repairTeacherMsg').textContent='已填入截圖那位老師，先跑修正 SQL 再按補建這位老師。'; });
   const cs = el('copyMultiSqlBtn'); if(cs) cs.addEventListener('click', async ()=>{ const sql = el('multiTeacherSql').textContent; try{ await navigator.clipboard.writeText(sql); toast('SQL 已複製。'); }catch(e){ toast(sql); } });
 }
 bindMultiTeacherEvents();
