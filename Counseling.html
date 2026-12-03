@@ -303,6 +303,7 @@ function showTab(name){
   el('tab-form').style.display = name==='form' ? 'block' : 'none';
   el('tab-list').style.display = name==='list' ? 'block' : 'none';
   el('tab-admin').style.display = name==='admin' ? 'block' : 'none';
+  if(name==='form') setTimeout(()=>{ refreshSignatureCanvas(); }, 80);
   if(name==='list') updateListVisibility();
   if(name==='admin') loadTeachersForAdmin();
 }
@@ -360,16 +361,38 @@ function drawSignatureImage(dataUrl){
   const img = new Image();
   img.onload = ()=>{
     const r = canvas.getBoundingClientRect();
-    ctx.clearRect(0,0,r.width,180);
-    ctx.drawImage(img, 0, 0, r.width, 180);
+    const w = (r.width && r.width > 10) ? r.width : (canvas.clientWidth || 600);
+    const dpr = window.devicePixelRatio || 1;
+    // 確保 canvas 有正確尺寸（隱藏時 rect 會是 0，要用 clientWidth）
+    if(canvas.width !== Math.floor(w * dpr)){
+      canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(180 * dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111827';
+    }
+    ctx.clearRect(0,0,w,180);
+    ctx.drawImage(img, 0, 0, w, 180);
   };
   img.src = dataUrl;
+}
+function refreshSignatureCanvas(){
+  const canvas = el('signatureCanvas'); if(!canvas) return;
+  const r = canvas.getBoundingClientRect();
+  if(!r.width || r.width < 10) return;
+  const dpr = window.devicePixelRatio || 1;
+  const ctx = canvas.getContext('2d');
+  canvas.width = Math.max(300, Math.floor(r.width * dpr));
+  canvas.height = Math.floor(180 * dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111827';
+  ctx.clearRect(0,0,r.width,180);
+  if(studentSignatureData) drawSignatureImage(studentSignatureData);
 }
 function setupSignaturePad(){
   const canvas = el('signatureCanvas'); if(!canvas) return;
   const ctx = canvas.getContext('2d'); signatureCtx = ctx;
   function resize(){
     const r = canvas.getBoundingClientRect();
+    if(!r.width || r.width < 10) return;
     const dpr = window.devicePixelRatio || 1;
     const old = studentSignatureData;
     canvas.width = Math.max(300, Math.floor(r.width * dpr));
@@ -434,8 +457,13 @@ function setStudentSignature(dataUrl){
   if(canvas){
     const ctx = canvas.getContext('2d');
     const r = canvas.getBoundingClientRect();
-    ctx.clearRect(0,0,r.width,180);
-    if(dataUrl) drawSignatureImage(dataUrl);
+    if(r.width && r.width > 10) ctx.clearRect(0,0,r.width,180);
+    if(dataUrl){
+      drawSignatureImage(dataUrl);
+      // 表單剛從隱藏切回來時 rect 還是 0，延遲再畫一次，確保看得到
+      setTimeout(()=>{ if(studentSignatureData) drawSignatureImage(studentSignatureData); }, 150);
+      setTimeout(()=>{ refreshSignatureCanvas(); }, 350);
+    }
   }
   updateSignatureStatus();
 }
@@ -465,6 +493,13 @@ function renderAttachments(){
 }
 function removeAttachment(i){ if(!confirm('確定刪除這個附件嗎？')) return; attachments.splice(i,1); renderAttachments(); }
 function downloadAttachment(i){ const a=attachments[i]; if(!a) return; const href=a.data||a.url; if(!href){ toast('這個附件沒有可下載的內容。'); return; } const link=document.createElement('a'); link.href=href; link.download=a.name||'附件'; document.body.appendChild(link); link.click(); link.remove(); }
+function previewSignature(id){
+  const rec = allRecords.find(x=>x.id===id); if(!rec || !rec.student_signature) return;
+  el('previewTitle').textContent = '學生簽名 — ' + (rec.name||'') + '（' + (rec.class_name||'') + ' ' + (rec.seat||'') + '號）';
+  el('previewBody').innerHTML = '<img class="preview-img" src="' + esc(rec.student_signature) + '" style="background:#fff;border:1px solid #e2e8f0;border-radius:8px">';
+  const dl = el('previewDownload'); if(dl){ dl.href = rec.student_signature; dl.download = (rec.name||'學生') + '_簽名.png'; dl.style.display = 'inline-block'; }
+  el('previewBackdrop').classList.add('open');
+}
 function previewAttachment(i){ const a=attachments[i]; if(!a) return; const src=a.data||a.url; el('previewTitle').textContent=a.name||'預覽附件'; const body=el('previewBody'); const isImg=(a.type||'').startsWith('image/')||/\.(jpg|jpeg|png|gif|webp)$/i.test(a.name||'');
   if(isImg&&src){ body.innerHTML='<img class="preview-img" src="'+src+'">'; }
   else if(/pdf/i.test(a.name||'')&&src){ body.innerHTML='<p class="small">PDF 會在新分頁開啟預覽。</p><a href="'+src+'" target="_blank" rel="noopener">在新分頁開啟 PDF</a>'; }
@@ -587,14 +622,14 @@ function renderList(){
   if(q) arr=arr.filter(x=>((x.name||'')+(x.class_name||'')+String(x.seat||'')+(Array.isArray(x.event_types)?x.event_types.join(','):'')).includes(q));
   const box=el('listBox');
   if(!arr.length){ box.innerHTML='<p class="small">目前沒有紀錄。</p>'; return; }
-  box.innerHTML='<table><tr><th>日期 / 班級座號</th><th>姓名 / 事件</th><th>導師處理</th><th>操作</th></tr>'+arr.map(x=>'<tr><td>'+esc(x.fill_date||'')+'<br>'+esc(x.class_name||'')+' '+esc(x.seat||'')+'號</td><td><strong>'+esc(x.name||'')+'</strong><br>'+esc((Array.isArray(x.event_types)?x.event_types:[]).join('、'))+'<br><span class="small">'+esc((x.event_desc||'').slice(0,40))+'</span></td><td>'+esc(x.result||'尚未處理')+'<br>'+(x.need_follow==='是'?'需追蹤 ':'')+esc(x.parent_notify||'')+((Array.isArray(x.attachments)&&x.attachments.length)?'<br>📎 '+x.attachments.length+' 個附件':'')+(x.student_signature?'<br>✍️ 已簽名':'')+'</td><td><button onclick="editRecord(\''+x.id+'\')">載入編輯</button> <button onclick="delRecord(\''+x.id+'\')">刪除</button></td></tr>').join('')+'</table>';
+  box.innerHTML='<table><tr><th>日期 / 班級座號</th><th>姓名 / 事件</th><th>導師處理</th><th>學生簽名</th><th>操作</th></tr>'+arr.map(x=>'<tr><td>'+esc(x.fill_date||'')+'<br>'+esc(x.class_name||'')+' '+esc(x.seat||'')+'號</td><td><strong>'+esc(x.name||'')+'</strong><br>'+esc((Array.isArray(x.event_types)?x.event_types:[]).join('、'))+'<br><span class="small">'+esc((x.event_desc||'').slice(0,40))+'</span></td><td>'+esc(x.result||'尚未處理')+'<br>'+(x.need_follow==='是'?'需追蹤 ':'')+esc(x.parent_notify||'')+((Array.isArray(x.attachments)&&x.attachments.length)?'<br>📎 '+x.attachments.length+' 個附件':'')+'</td><td>'+(x.student_signature?'<img src="'+esc(x.student_signature)+'" style="max-width:140px;max-height:44px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;cursor:zoom-in" onclick="previewSignature(\''+x.id+'\')" title="點一下放大看簽名">':'<span class="small">未簽名</span>')+'</td><td><button onclick="editRecord(\''+x.id+'\')">載入編輯</button> <button onclick="delRecord(\''+x.id+'\')">刪除</button></td></tr>').join('')+'</table>';
 }
 el('searchBox').addEventListener('input', renderList);
 function editRecord(id){
   if(!isTeacher){ openLoginModal(); toast('請先以教師帳號登入。'); return; }
   const rec=allRecords.find(x=>x.id===id); if(!rec) return;
   if(!isAdmin && rec.owner_id && rec.owner_id!==currentUser.id){ toast('這筆不是你班上的紀錄，不能編輯。'); return; }
-  editingId=id; attachments=[]; renderAttachments(); clearSignature(); setForm(rec); showTab('form'); applyMode('teacher'); toast('已載入，請補填導師輔導部分，填完再按儲存。');
+  editingId=id; attachments=[]; renderAttachments(); clearSignature(); showTab('form'); setForm(rec); setTimeout(()=>{ if(rec.student_signature) drawSignatureImage(rec.student_signature); refreshSignatureCanvas(); }, 200); applyMode('teacher'); toast('已載入，請補填導師輔導部分，填完再按儲存。');
 }
 async function delRecord(id){
   if(!isTeacher) return;
