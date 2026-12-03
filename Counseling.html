@@ -602,29 +602,68 @@ async function createTeacherAccount(){
   if(!cls){ toast('請輸入任教班級。'); return; }
   const btn = el('createTeacherBtn'); btn.disabled = true; btn.textContent = '建立中…';
   el('createTeacherMsg').textContent = '正在建立帳號…請稍候，不要關閉頁面。';
+  const resetBtn = ()=>{ btn.disabled = false; btn.textContent = '＋ 建立教師帳號'; };
   try{
-    // 用第二個 Supabase client 建立帳號，才不會把管理員登出
     const tmpClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:false, autoRefreshToken:false, storage:memoryStorage(), storageKey:'teacher-create-temp'}});
     const {data, error} = await tmpClient.auth.signUp({email:email, password:pwd});
-    if(error) throw error;
+    if(error){
+      const msg = (error.message||'');
+      if(msg.toLowerCase().includes('already registered') || msg.includes('already exists') || msg.includes('already registered')){
+        // Email 已在 Auth 註冊過：改走「更新 teachers 名單」流程，不重建帳號
+        resetBtn();
+        el('createTeacherMsg').textContent = '此 Email 已經註冊過了，正在確認 teachers 名單…';
+        const {data:existed} = await supabaseClient.from('teachers').select('*').eq('email', email).maybeSingle();
+        if(existed){
+          if(!confirm('此 Email 已經註冊過了，不用重建。\n\n目前是：'+existed.name+' ／ '+(existed.class_name||'未填')+'\n要更新成：'+name+' ／ '+cls+' 嗎？\n密碼會保持原來的不變。')){
+            el('createTeacherMsg').textContent = '已取消，未變更。請用不同 Email 建立，或到下方已建立的老師確認。';
+            return;
+          }
+          const {error:updErr} = await supabaseClient.from('teachers').update({name:name, class_name:cls, is_active:true}).eq('id', existed.id);
+          if(updErr) throw updErr;
+          el('createTeacherMsg').textContent = '已更新：'+name+'（'+email+'／'+cls+'），密碼維持原來的不變，老師可直接用原密碼登入。';
+          toast('已更新老師資料：'+name);
+          el('newTeacherEmail').value=''; el('newTeacherPassword').value=''; el('newTeacherName').value=''; el('newTeacherClass').value='';
+          await loadTeachersForAdmin(); await loadTeachersPublic();
+          return;
+        }
+                // teachers 裡沒有 = 之前已被刪除：用填入的 Email + 密碼登入舊 Auth 帳號取回 UID，直接重新建立
+        el('createTeacherMsg').textContent = '此 Email 之前已刪除過，正在用你填的密碼重新連結舊帳號…';
+        const {data:loginData, error:loginErr} = await tmpClient.auth.signInWithPassword({email:email, password:pwd});
+        if(loginErr || !loginData.user){
+          el('createTeacherMsg').textContent = '此 Email 的舊帳號還在，但用你填的密碼登不進去（可能是老師改過密碼）。請用原本的密碼重建一次，或到 Supabase → Authentication → Users 把此 Email 刪除後，再用新密碼重建。';
+          toast('重建失敗：舊帳號還在，但密碼不對。請用原密碼重試，或到 Supabase 刪除該 Auth 帳號後再重建。');
+          try{ await tmpClient.auth.signOut(); }catch(e){}
+          return;
+        }
+        const oldId = loginData.user.id;
+        try{ await tmpClient.auth.signOut(); }catch(e){}
+        const {error:reInsErr} = await supabaseClient.from('teachers').insert([{id:oldId, email:email, name:name, class_name:cls, is_active:true, created_by:currentUser.id}]);
+        if(reInsErr) throw reInsErr;
+        el('createTeacherMsg').textContent = '已重新建立：'+name+'（'+email+'／'+cls+'），沿用原本的 Auth 帳號，老師用你填的密碼即可登入。';
+        toast('已重新建立教師帳號：'+name);
+        el('newTeacherEmail').value=''; el('newTeacherPassword').value=''; el('newTeacherName').value=''; el('newTeacherClass').value='';
+        await loadTeachersForAdmin(); await loadTeachersPublic();
+        return;
+      }
+      throw error;
+    }
     const newId = data.user ? data.user.id : null;
     if(!newId) throw new Error('建立帳號後拿不到使用者 ID，請確認 Supabase 的 Confirm email 已關閉，再試一次。');
-    // 寫入 teachers 表
     const {error:insErr} = await supabaseClient.from('teachers').insert([{id:newId, email:email, name:name, class_name:cls, is_active:true, created_by:currentUser.id}]);
     if(insErr){
-      
       throw new Error('帳號已建立（UID：'+newId+'），但寫入 teachers 表失敗：'+insErr.message+'。請先執行下方修正版 SQL 再試一次，不用重建帳號。');
     };
     try{ await tmpClient.auth.signOut(); }catch(e){}
     el('createTeacherMsg').textContent = '已建立：'+name+'（'+email+'／'+cls+'）如果 Supabase 還開著 Confirm email，老師會收到驗證信但連結可能跳 localhost 打不開，請用上方「驗證信點不開」的手動確認 SQL 確認一次，老師就能直接登入，只會看到自己班的紀錄。專屬學生連結已可複製。';
+    resetBtn();
     toast('教師帳號已建立：'+name);
     el('newTeacherEmail').value=''; el('newTeacherPassword').value=''; el('newTeacherName').value=''; el('newTeacherClass').value='';
     await loadTeachersForAdmin(); await loadTeachersPublic();
   }catch(e){
+    resetBtn();
     el('createTeacherMsg').textContent = '建立失敗：'+(e.message||e);
     toast('建立失敗：'+(e.message||e));
   }
-  btn.disabled = false; btn.textContent = '＋ 建立教師帳號';
 }
 async function toggleTeacherActive(id, toActive){
   if(!isAdmin || id===ADMIN_UID) return;
@@ -635,10 +674,10 @@ async function toggleTeacherActive(id, toActive){
 }
 async function deleteTeacher(id, name){
   if(!isAdmin || id===ADMIN_UID) return;
-  if(!confirm('確定刪除 '+name+' 老師的教師權限嗎？\n他的輔導紀錄不會被刪除，管理員仍可查看。\n要讓他完全無法登入，請再到 Supabase → Authentication → Users 刪除該帳號。')) return;
+  if(!confirm('確定刪除 '+name+' 老師嗎？\n他的輔導紀錄不會被刪除，管理員仍可查看。\n刪除後，用同一個 Email + 原密碼就能直接重新建立，不用去 Supabase 刪帳號。\n若想用新密碼重建，請先到 Supabase → Authentication → Users 刪除該帳號，再重建。')) return;
   const {error} = await supabaseClient.from('teachers').delete().eq('id', id);
   if(error){ toast('刪除失敗：'+error.message); return; }
-  toast('已刪除教師權限。'); loadTeachersForAdmin(); loadTeachersPublic();
+  toast('已刪除。之後用同 Email + 原密碼即可重新建立。'); loadTeachersForAdmin(); loadTeachersPublic();
 }
 async function sendResetEmail(email){
   if(!email){ toast('這位老師沒有 Email。'); return; }
