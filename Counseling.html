@@ -89,7 +89,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 </style>
 </head>
 <body>
-<div class="top"><h1 id="mainTitle">學生輔導紀錄表</h1><div style="font-size:12px;opacity:.85;margin-top:6px" id="versionLabel">版本：2026-12-03 簽名顯示修正 v3（歷史紀錄有「學生簽名」欄）</div><p id="topSubtitle">學生專用填寫連結 — 填完儲存，導師登入後就能看到</p><p id="ownerBanner" style="margin:8px 0 0;font-size:13px;background:rgba(255,255,255,.18);display:inline-block;padding:4px 12px;border-radius:999px"></p></div>
+<div class="top"><h1 id="mainTitle">學生輔導紀錄表</h1><div style="font-size:12px;opacity:.85;margin-top:6px" id="versionLabel">版本：2026-12-03 手機存 PDF 修正 v4（歷史紀錄有「學生簽名」欄）</div><p id="topSubtitle">學生專用填寫連結 — 填完儲存，導師登入後就能看到</p><p id="ownerBanner" style="margin:8px 0 0;font-size:13px;background:rgba(255,255,255,.18);display:inline-block;padding:4px 12px;border-radius:999px"></p></div>
 <div class="authbar"><div><strong id="authStatus">訪客瀏覽</strong> <span id="roleBadge" class="pill" style="display:none"></span> <span id="authEmail"></span><br><span>學生不用登入就能填表。歷史紀錄只有教師登入才看得到。</span></div><button class="btn btn-primary" id="authBtn" type="button" style="padding:9px 14px">教師登入</button></div>
 <div class="wrap">
 <div class="tabs"><button class="tab active" id="tabFormBtn" type="button">填寫表單</button><button class="tab" id="tabListBtn" type="button">歷史紀錄（導師）</button><button class="tab" id="tabAdminBtn" type="button" style="display:none">教師帳號管理（僅管理員）</button></div>
@@ -140,7 +140,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 </div>
 
 <div class="card"><h2>五、完成與保存</h2><div class="notice">資料會存到 Supabase，不同電腦都能看到。請勿輸入身分證、密碼等敏感個資。學生只能新增，無法修改已儲存的紀錄；要改請找導師。填完可按「列印 / 存成 PDF」保存紙本。</div>
-<div class="btnrow"><button class="btn btn-primary" id="saveBtn" type="button">✓ 儲存到 Supabase</button><button class="btn btn-green" id="printBtn" type="button">列印 / 存成 PDF（正式版面）</button><button class="btn btn-light" id="exampleBtn" type="button">載入範例</button><button class="btn btn-light" id="clearBtn" type="button">清空表單</button></div><div id="saveMsg" class="small" style="margin-top:10px"></div></div>
+<div class="btnrow"><button class="btn btn-primary" id="saveBtn" type="button">✓ 儲存到 Supabase</button><button class="btn btn-green" id="printBtn" type="button">列印 / 存成 PDF（正式版面）</button><button class="btn btn-primary" id="downloadPdfBtn" type="button" style="background:#0f766e">📱 手機存成 PDF（不用印表機）</button><button class="btn btn-light" id="exampleBtn" type="button">載入範例</button><button class="btn btn-light" id="clearBtn" type="button">清空表單</button></div><div id="saveMsg" class="small" style="margin-top:10px"></div><div class="hint" style="margin-top:8px">📱 手機看不到「另存為 PDF」時：不要用上面那顆「列印」，直接按「📱 手機存成 PDF」就會直接下載 PDF，不用選印表機。<br>如果堅持用系統列印：Android 在印表機那排點開下拉選「另存為 PDF」；iPhone 在列印預覽用兩指放大，再按分享 → 儲存到檔案。</div></div>
 
 
 </div>
@@ -896,6 +896,59 @@ function buildFormalPrint(){
     + '<div class="formal-footer">本表由學生填寫事件紀錄，導師填寫輔導部分並留存。請勿於本表填寫身分證、密碼等敏感個資。</div>'
     + '</div>';
 }
+
+function loadScriptOnce(src){
+  return new Promise((resolve, reject)=>{
+    if(document.querySelector('script[src="'+src+'"]')) return resolve();
+    const s = document.createElement('script'); s.src = src; s.onload = ()=>resolve(); s.onerror = ()=>reject(new Error('載入失敗：'+src));
+    document.head.appendChild(s);
+  });
+}
+async function downloadFormalPdfMobile(){
+  try{
+    buildFormalPrint();
+    const name = (el('name').value||'學生').trim() || '學生';
+    const cls = (el('className').value||'').trim();
+    const fileName = (cls?cls+'_':'') + name + '_輔導紀錄.pdf';
+    toast('正在產生 PDF，請稍候…');
+    const fp = document.getElementById('formalPrint');
+    const docEl = fp.querySelector('.formal-doc');
+    if(!docEl){ toast('找不到正式版面，請先填一點資料再試。'); return; }
+    const oldDisplay = fp.style.display;
+    const oldPosition = fp.style.position;
+    fp.style.display = 'block'; fp.style.position = 'static';
+    await new Promise(r=>setTimeout(r, 350));
+    await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    const canvas = await html2canvas(docEl, {scale: 2, backgroundColor: '#ffffff', useCORS: true});
+    fp.style.display = oldDisplay; fp.style.position = oldPosition;
+    const imgData = canvas.toDataURL('image/png');
+    try{
+      await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({orientation: 'p', unit: 'mm', format: 'a4'});
+      const pageW = 210, pageH = 297, margin = 8;
+      const imgW = pageW - margin*2;
+      const imgH = canvas.height * imgW / canvas.width;
+      if(imgH <= pageH - margin*2){
+        pdf.addImage(imgData, 'PNG', margin, margin, imgW, imgH);
+        pdf.save(fileName);
+      } else {
+        const pdf2 = new jsPDF({orientation: 'p', unit: 'mm', format: 'a4'});
+        const fitH = pageH - margin*2;
+        const fitW = Math.min(imgW, canvas.width * fitH / canvas.height);
+        pdf2.addImage(imgData, 'PNG', (pageW - fitW)/2, margin, fitW, fitH);
+        pdf2.save(fileName);
+      }
+      toast('PDF 已下載：' + fileName);
+    }catch(e){
+      const a = document.createElement('a'); a.href = imgData; a.download = fileName.replace('.pdf', '.png'); document.body.appendChild(a); a.click(); a.remove();
+      toast('PDF 元件載入失敗，已改存成圖片（PNG），一樣可以交。');
+    }
+  }catch(e){
+    toast('手機存 PDF 失敗：' + (e.message||e) + '。請改用電腦開，或用手機分享 → 列印 → 另存為 PDF。');
+  }
+}
+document.getElementById('downloadPdfBtn')?.addEventListener('click', downloadFormalPdfMobile);
 document.getElementById('printBtn')?.addEventListener('click', ()=>{ buildFormalPrint(); setTimeout(()=>window.print(), 60); });
 window.addEventListener('beforeprint', ()=>{ try{ buildFormalPrint(); }catch(e){} });
 </script>
