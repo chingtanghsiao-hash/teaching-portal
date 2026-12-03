@@ -89,7 +89,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 </style>
 </head>
 <body>
-<div class="top"><h1 id="mainTitle">學生輔導紀錄表</h1><p id="topSubtitle">學生專用填寫連結 — 填完儲存，導師登入後就能看到</p><p id="ownerBanner" style="margin:8px 0 0;font-size:13px;background:rgba(255,255,255,.18);display:inline-block;padding:4px 12px;border-radius:999px"></p></div>
+<div class="top"><h1 id="mainTitle">學生輔導紀錄表</h1><div style="font-size:12px;opacity:.85;margin-top:6px" id="versionLabel">版本：2026-12-03 簽名顯示修正 v3（歷史紀錄有「學生簽名」欄）</div><p id="topSubtitle">學生專用填寫連結 — 填完儲存，導師登入後就能看到</p><p id="ownerBanner" style="margin:8px 0 0;font-size:13px;background:rgba(255,255,255,.18);display:inline-block;padding:4px 12px;border-radius:999px"></p></div>
 <div class="authbar"><div><strong id="authStatus">訪客瀏覽</strong> <span id="roleBadge" class="pill" style="display:none"></span> <span id="authEmail"></span><br><span>學生不用登入就能填表。歷史紀錄只有教師登入才看得到。</span></div><button class="btn btn-primary" id="authBtn" type="button" style="padding:9px 14px">教師登入</button></div>
 <div class="wrap">
 <div class="tabs"><button class="tab active" id="tabFormBtn" type="button">填寫表單</button><button class="tab" id="tabListBtn" type="button">歷史紀錄（導師）</button><button class="tab" id="tabAdminBtn" type="button" style="display:none">教師帳號管理（僅管理員）</button></div>
@@ -349,6 +349,7 @@ function setForm(d){
 /* ===== 學生手寫簽名 ===== */
 let studentSignatureData = '';
 let signatureHasStroke = false;
+let signatureDirty = false; // true = 使用者這次有新畫，false = 從資料庫載回來的舊簽名，不要用畫布重抓
 let signatureCtx = null;
 function updateSignatureStatus(){
   const s = el('signatureStatus'); if(!s) return;
@@ -421,7 +422,7 @@ function setupSignaturePad(){
     const p = pos(e);
     ctx.lineTo(p.x, p.y); ctx.stroke();
     lastX = p.x; lastY = p.y;
-    signatureHasStroke = true; updateSignatureStatus();
+    signatureHasStroke = true; signatureDirty = true; updateSignatureStatus();
   });
   function endStroke(){
     if(!drawing) return;
@@ -442,7 +443,10 @@ function setupSignaturePad(){
 }
 function getStudentSignature(){
   if(!signatureHasStroke && !studentSignatureData) return '';
-  if(signatureHasStroke){
+  // 關鍵修正：從資料庫載回來的舊簽名，直接回傳原本的 dataURL，不要用畫布重抓。
+  // 畫布在切換分頁 / 剛載入時常常是空白的，重抓會把好好的簽名蓋成空白圖，存檔後就真的不見了。
+  // 只有使用者這次真的有新畫（signatureDirty），才從畫布抓。
+  if(signatureDirty){
     try{
       const canvas = el('signatureCanvas');
       if(canvas) studentSignatureData = canvas.toDataURL('image/png');
@@ -453,6 +457,7 @@ function getStudentSignature(){
 function setStudentSignature(dataUrl){
   studentSignatureData = dataUrl || '';
   signatureHasStroke = !!dataUrl;
+  signatureDirty = false;
   const canvas = el('signatureCanvas');
   if(canvas){
     const ctx = canvas.getContext('2d');
@@ -468,7 +473,7 @@ function setStudentSignature(dataUrl){
   updateSignatureStatus();
 }
 function clearSignature(){
-  studentSignatureData = ''; signatureHasStroke = false;
+  studentSignatureData = ''; signatureHasStroke = false; signatureDirty = false;
   const canvas = el('signatureCanvas');
   if(canvas){
     const ctx = canvas.getContext('2d');
@@ -493,6 +498,14 @@ function renderAttachments(){
 }
 function removeAttachment(i){ if(!confirm('確定刪除這個附件嗎？')) return; attachments.splice(i,1); renderAttachments(); }
 function downloadAttachment(i){ const a=attachments[i]; if(!a) return; const href=a.data||a.url; if(!href){ toast('這個附件沒有可下載的內容。'); return; } const link=document.createElement('a'); link.href=href; link.download=a.name||'附件'; document.body.appendChild(link); link.click(); link.remove(); }
+function checkSignatureColumn(){
+  const res = el('sigCheckResult'); if(res) res.textContent = '檢查中…';
+  // 用一筆資料測試欄位：若資料庫還沒有 student_signature 欄位，select * 不會帶回簽名，這裡直接顯示每筆的簽名長度，方便判斷是「沒跑 SQL」還是「沒簽到」
+  const lines = allRecords.map((x,i)=> (i+1)+'. '+(x.name||'')+' '+(x.class_name||'')+'：簽名長度 '+(x.student_signature?String(x.student_signature).length:0)+' '+(x.student_signature?'✓ 有':'✗ 無'));
+  const msg = '共 '+allRecords.length+' 筆：\n' + lines.slice(0,10).join('\n') + (allRecords.length>10?'\n…還有 '+(allRecords.length-10)+' 筆':'') + '\n\n若全部都是 0，代表 SQL 還沒跑，或這批是舊資料，請跑 SQL 後重簽。';
+  if(res) res.textContent = '已檢查，結果已跳出提示。';
+  alert(msg);
+}
 function previewSignature(id){
   const rec = allRecords.find(x=>x.id===id); if(!rec || !rec.student_signature) return;
   el('previewTitle').textContent = '學生簽名 — ' + (rec.name||'') + '（' + (rec.class_name||'') + ' ' + (rec.seat||'') + '號）';
@@ -622,7 +635,11 @@ function renderList(){
   if(q) arr=arr.filter(x=>((x.name||'')+(x.class_name||'')+String(x.seat||'')+(Array.isArray(x.event_types)?x.event_types.join(','):'')).includes(q));
   const box=el('listBox');
   if(!arr.length){ box.innerHTML='<p class="small">目前沒有紀錄。</p>'; return; }
-  box.innerHTML='<table><tr><th>日期 / 班級座號</th><th>姓名 / 事件</th><th>導師處理</th><th>學生簽名</th><th>操作</th></tr>'+arr.map(x=>'<tr><td>'+esc(x.fill_date||'')+'<br>'+esc(x.class_name||'')+' '+esc(x.seat||'')+'號</td><td><strong>'+esc(x.name||'')+'</strong><br>'+esc((Array.isArray(x.event_types)?x.event_types:[]).join('、'))+'<br><span class="small">'+esc((x.event_desc||'').slice(0,40))+'</span></td><td>'+esc(x.result||'尚未處理')+'<br>'+(x.need_follow==='是'?'需追蹤 ':'')+esc(x.parent_notify||'')+((Array.isArray(x.attachments)&&x.attachments.length)?'<br>📎 '+x.attachments.length+' 個附件':'')+'</td><td>'+(x.student_signature?'<img src="'+esc(x.student_signature)+'" style="max-width:140px;max-height:44px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;cursor:zoom-in" onclick="previewSignature(\''+x.id+'\')" title="點一下放大看簽名">':'<span class="small">未簽名</span>')+'</td><td><button onclick="editRecord(\''+x.id+'\')">載入編輯</button> <button onclick="delRecord(\''+x.id+'\')">刪除</button></td></tr>').join('')+'</table>';
+  const sigCount = arr.filter(x=>x.student_signature && String(x.student_signature).length > 100).length;
+  const diagBanner = sigCount===0
+    ? '<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px">⚠️ 這批紀錄 <b>全部都沒有簽名</b>（共 '+arr.length+' 筆）。代表這批是「跑簽名 SQL 之前」存的，或還沒跑 SQL，簽名根本沒存進資料庫。請先到四、附件區把兩行 SQL 跑一次，再點「載入編輯」重簽一次、按儲存，就會出現。<br><button type="button" class="btn btn-light" style="padding:6px 12px;font-size:12px;margin-top:6px" onclick="checkSignatureColumn()">點我檢查簽名欄位</button> <span id="sigCheckResult" class="small"></span></div>'
+    : '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px">✓ 已有 '+sigCount+' / '+arr.length+' 筆有簽名。若某筆顯示「未簽名」，就是那筆存檔時沒簽到，需載入重簽。</div>';
+  box.innerHTML=diagBanner+'<table><tr><th>日期 / 班級座號</th><th>姓名 / 事件</th><th>導師處理</th><th>學生簽名</th><th>操作</th></tr>'+arr.map(x=>'<tr><td>'+esc(x.fill_date||'')+'<br>'+esc(x.class_name||'')+' '+esc(x.seat||'')+'號</td><td><strong>'+esc(x.name||'')+'</strong><br>'+esc((Array.isArray(x.event_types)?x.event_types:[]).join('、'))+'<br><span class="small">'+esc((x.event_desc||'').slice(0,40))+'</span></td><td>'+esc(x.result||'尚未處理')+'<br>'+(x.need_follow==='是'?'需追蹤 ':'')+esc(x.parent_notify||'')+((Array.isArray(x.attachments)&&x.attachments.length)?'<br>📎 '+x.attachments.length+' 個附件':'')+'</td><td>'+(x.student_signature?'<img src="'+esc(x.student_signature)+'" style="max-width:140px;max-height:44px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;cursor:zoom-in" onclick="previewSignature(\''+x.id+'\')" title="點一下放大看簽名">':'<span class="small" style="color:#b91c1c">未簽名<br>需載入重簽</span>')+'</td><td><button onclick="editRecord(\''+x.id+'\')">載入編輯</button> <button onclick="delRecord(\''+x.id+'\')">刪除</button></td></tr>').join('')+'</table>';
 }
 el('searchBox').addEventListener('input', renderList);
 function editRecord(id){
