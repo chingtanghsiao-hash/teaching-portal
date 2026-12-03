@@ -22,6 +22,7 @@ input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;bord
 input:disabled,select:disabled,textarea:disabled{background:#f1f5f9;color:#64748b}
 .resizable-box{min-height:140px;height:140px;resize:both;overflow-y:scroll;overflow-x:hidden;max-width:100%}
 .hint{font-size:13px;color:#64748b;background:#f8fafc;border-radius:8px;padding:10px 12px;margin:8px 0}
+.signature-wrap{border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#fff}.signature-canvas{width:100%;height:180px;display:block;border:1px dashed #94a3b8;border-radius:8px;background:#fff;touch-action:none;cursor:crosshair}.signature-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}.signature-img{max-width:320px;max-height:90px;display:block}
 .checks{display:flex;flex-wrap:wrap;gap:8px}.checks label{font-weight:400;background:#f1f5f9;border:1px solid #e2e8f0;padding:7px 11px;border-radius:999px;display:flex;gap:6px;align-items:center;cursor:pointer}.checks input{width:auto}
 .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.btn{padding:12px 18px;border-radius:10px;border:0;cursor:pointer;font-size:15px;font-weight:700}.btn-primary{background:#1e3a5f;color:#fff}.btn-green{background:#0f766e;color:#fff}.btn-light{background:#e2e8f0}.btn-red{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #e2e8f0;padding:9px;text-align:left;vertical-align:top}th{background:#f8fafc}.small{font-size:13px;color:#64748b}.notice{background:#fefce8;border:1px solid #fde68a;border-radius:10px;padding:12px 14px;font-size:13px}
@@ -112,7 +113,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 <div class="grid"><div><label>發生日期</label><input id="eventDate" type="date"></div><div><label>發生時間</label><input id="eventTime" type="time"></div><div><label>發生地點</label><input id="place" placeholder="請輸入發生地點" autocomplete="off" value=""></div><div><label>填表人</label><select id="filler"><option>學生本人</option><option>導師代填</option></select></div></div>
 <h3>事件類別（可複選）</h3><div class="checks" id="eventTypes"></div>
 <h3>事件經過描述 <span style="color:#dc2626">*</span></h3><textarea id="eventDesc" placeholder="請具體寫出人、事、時、地"></textarea>
-<h3>學生自述與反省 <span style="color:#dc2626">*</span></h3><div class="hint">引導思考：1. 發生了什麼事？ 2. 為什麼會這樣做？ 3. 造成什麼影響？ 4. 下次會怎麼做？</div><textarea id="reflection" placeholder="請用自己的話寫反省"></textarea></div>
+<h3>學生自述與反省 <span style="color:#dc2626">*</span></h3><div class="hint">引導思考：1. 發生了什麼事？ 2. 為什麼會這樣做？ 3. 造成什麼影響？ 4. 下次會怎麼做？</div><textarea id="reflection" placeholder="請用自己的話寫反省"></textarea>
+<h3 style="margin-top:14px">學生簽名 <span style="color:#dc2626">*</span></h3>
+<div class="hint">請學生本人在下方空白處親自手寫簽名，可用滑鼠、觸控筆或手指直接簽。簽完會跟著這筆紀錄一起儲存、列印。</div>
+<div class="signature-wrap">
+<canvas id="signatureCanvas" class="signature-canvas" width="600" height="180"></canvas>
+<div class="signature-actions"><span id="signatureStatus" class="small">尚未簽名</span><button type="button" class="btn btn-light" id="clearSignatureBtn" style="padding:8px 14px;font-size:13px">清除簽名重簽</button></div>
+</div></div>
 
 <div class="card"><h2>三、導師輔導（導師填寫） <span class="badge lock" id="teacherLock">學生模式：已鎖定</span></h2>
 <div class="grid"><div><label>輔導日期</label><input id="counselDate" type="date" class="teacher-field"></div><div><label>是否通知家長</label><select id="parentNotify" class="teacher-field"><option>尚未通知</option><option>已電話通知</option><option>已LINE連繫家長</option><option>已家長到校面談</option><option>不需通知</option></select></div></div>
@@ -129,7 +136,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 <div id="attachList"></div>
 <div id="attachMeta" class="small" style="margin-top:10px"></div>
 <div class="hint">提醒：請勿上傳身分證、密碼等敏感個資。學生上傳後，導師仍可在歷史紀錄看到附件；學生模式只能新增，無法修改已儲存紀錄的附件。</div>
-<details style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;font-weight:700;color:#1e3a5f">第一次使用：需先執行一次 SQL 建立附件欄位（點開看）</summary><div class="sql-box">alter table counseling_records add column if not exists attachments jsonb default '[]'::jsonb;</div><p class="small" style="margin-top:6px">到 Supabase → SQL Editor 貼上上面這行 → 按 Run 即可，只需做一次。若還沒執行，儲存時會先存文字紀錄並提醒你，附件不會不見，執行完再按一次儲存即可。</p><button class="btn btn-light" id="copySqlBtn" type="button" style="padding:8px 12px;font-size:13px">複製 SQL</button></details>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;font-weight:700;color:#1e3a5f">第一次使用：需先執行一次 SQL 建立附件與簽名欄位（點開看）</summary><div class="sql-box">alter table counseling_records add column if not exists attachments jsonb default '[]'::jsonb;<br>alter table counseling_records add column if not exists student_signature text;</div><p class="small" style="margin-top:6px">到 Supabase → SQL Editor 貼上上面這行 → 按 Run 即可，只需做一次。若還沒執行，儲存時會先存文字紀錄並提醒你，附件不會不見，執行完再按一次儲存即可。</p><button class="btn btn-light" id="copySqlBtn" type="button" style="padding:8px 12px;font-size:13px">複製 SQL</button></details>
 </div>
 
 <div class="card"><h2>五、完成與保存</h2><div class="notice">資料會存到 Supabase，不同電腦都能看到。請勿輸入身分證、密碼等敏感個資。學生只能新增，無法修改已儲存的紀錄；要改請找導師。填完可按「列印 / 存成 PDF」保存紙本。</div>
@@ -323,18 +330,124 @@ function setChecked(name, vals){ document.querySelectorAll('input[name="'+name+'
 function getForm(){
   const cls = el('className').value.trim();
   const _ownerId = (isTeacher && !isAdmin && currentUser) ? currentUser.id : (currentOwnerId || ADMIN_UID);
-  return { year:el('year').value, semester:el('semester').value, owner_id:_ownerId, class_name:cls, seat:el('seat').value.trim(), name:el('name').value.trim(), student_id:el('studentId').value.trim(), fill_date:el('fillDate').value||null, teacher_name:el('teacherName').value.trim(), event_date:el('eventDate').value||null, event_time:el('eventTime').value, place:el('place').value.trim(), filler:el('filler').value, event_types:getChecked('eventType'), event_desc:el('eventDesc').value.trim(), reflection:el('reflection').value.trim(), counsel_date:el('counselDate').value||null, parent_notify:el('parentNotify').value, counsel_ways:getChecked('counselWay'), counsel_content:el('counselContent').value.trim(), improve_plan:el('improvePlan').value.trim(), agreement:el('agreement').value.trim(), follow_date:el('followDate').value||null, result:el('result').value, need_follow:el('needFollow').value, parent_reply:el('parentReply').value.trim(), teacher_sign:el('teacherSign').value.trim(), attachments:attachments, updated_at:new Date().toISOString() };
+  return { year:el('year').value, semester:el('semester').value, owner_id:_ownerId, class_name:cls, seat:el('seat').value.trim(), name:el('name').value.trim(), student_id:el('studentId').value.trim(), fill_date:el('fillDate').value||null, teacher_name:el('teacherName').value.trim(), event_date:el('eventDate').value||null, event_time:el('eventTime').value, place:el('place').value.trim(), filler:el('filler').value, event_types:getChecked('eventType'), event_desc:el('eventDesc').value.trim(), reflection:el('reflection').value.trim(), counsel_date:el('counselDate').value||null, parent_notify:el('parentNotify').value, counsel_ways:getChecked('counselWay'), counsel_content:el('counselContent').value.trim(), improve_plan:el('improvePlan').value.trim(), agreement:el('agreement').value.trim(), follow_date:el('followDate').value||null, result:el('result').value, need_follow:el('needFollow').value, parent_reply:el('parentReply').value.trim(), teacher_sign:el('teacherSign').value.trim(), student_signature:getStudentSignature(), attachments:attachments, updated_at:new Date().toISOString() };
 }
 function setForm(d){
   el('year').value=d.year||'115'; el('semester').value=d.semester||'上學期';
   el('className').value=d.class_name||'';
   el('seat').value=d.seat||''; el('name').value=d.name||''; el('studentId').value=d.student_id||''; el('fillDate').value=d.fill_date||''; el('teacherName').value=d.teacher_name||'';
   el('eventDate').value=d.event_date||''; el('eventTime').value=d.event_time||''; el('place').value=d.place||''; el('filler').value=d.filler||'學生本人';
-  setChecked('eventType', d.event_types); el('eventDesc').value=d.event_desc||''; el('reflection').value=d.reflection||'';
+  setChecked('eventType', d.event_types); el('eventDesc').value=d.event_desc||''; el('reflection').value=d.reflection||''; setStudentSignature(d.student_signature||'');
   el('counselDate').value=d.counsel_date||''; el('parentNotify').value=d.parent_notify||'尚未通知'; setChecked('counselWay', d.counsel_ways);
   if(d.owner_id){ currentOwnerId = d.owner_id; const _sel = el('teacherSelect'); if(_sel && allTeachers.find(x=>x.id===d.owner_id)) _sel.value = d.owner_id; updateOwnerFromSelect(); }
   if(d.attachments!==undefined){ try{ let a=d.attachments; if(typeof a==='string') a=JSON.parse(a||'[]'); attachments=Array.isArray(a)?a.map(x=>({name:x.name||'附件', type:x.type||'', size:x.size||0, data:x.data||'', url:x.url||''})):[]; }catch(e){ attachments=[]; } renderAttachments(); }
   el('counselContent').value=d.counsel_content||''; el('improvePlan').value=d.improve_plan||''; el('agreement').value=d.agreement||''; el('followDate').value=d.follow_date||''; el('result').value=d.result||'口頭告誡'; el('needFollow').value=d.need_follow||'否'; el('parentReply').value=d.parent_reply||''; el('teacherSign').value=d.teacher_sign||'';
+}
+
+
+/* ===== 學生手寫簽名 ===== */
+let studentSignatureData = '';
+let signatureHasStroke = false;
+let signatureCtx = null;
+function updateSignatureStatus(){
+  const s = el('signatureStatus'); if(!s) return;
+  s.textContent = (signatureHasStroke || studentSignatureData) ? '已簽名 ✓' : '尚未簽名';
+  s.style.color = (signatureHasStroke || studentSignatureData) ? '#166534' : '';
+}
+function drawSignatureImage(dataUrl){
+  const canvas = el('signatureCanvas'); if(!canvas || !dataUrl) return;
+  const ctx = canvas.getContext('2d');
+  const img = new Image();
+  img.onload = ()=>{
+    const r = canvas.getBoundingClientRect();
+    ctx.clearRect(0,0,r.width,180);
+    ctx.drawImage(img, 0, 0, r.width, 180);
+  };
+  img.src = dataUrl;
+}
+function setupSignaturePad(){
+  const canvas = el('signatureCanvas'); if(!canvas) return;
+  const ctx = canvas.getContext('2d'); signatureCtx = ctx;
+  function resize(){
+    const r = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const old = studentSignatureData;
+    canvas.width = Math.max(300, Math.floor(r.width * dpr));
+    canvas.height = Math.floor(180 * dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111827';
+    ctx.clearRect(0,0,r.width,180);
+    if(old) drawSignatureImage(old);
+  }
+  let drawing = false, lastX = 0, lastY = 0;
+  function pos(e){
+    const r = canvas.getBoundingClientRect();
+    const p = (e.touches && e.touches[0]) ? e.touches[0] : e;
+    return {x: p.clientX - r.left, y: p.clientY - r.top};
+  }
+  canvas.addEventListener('pointerdown', (e)=>{
+    e.preventDefault();
+    try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+    drawing = true;
+    const p = pos(e); lastX = p.x; lastY = p.y;
+    ctx.beginPath(); ctx.moveTo(lastX, lastY);
+  });
+  canvas.addEventListener('pointermove', (e)=>{
+    if(!drawing) return;
+    e.preventDefault();
+    const p = pos(e);
+    ctx.lineTo(p.x, p.y); ctx.stroke();
+    lastX = p.x; lastY = p.y;
+    signatureHasStroke = true; updateSignatureStatus();
+  });
+  function endStroke(){
+    if(!drawing) return;
+    drawing = false;
+    try{ ctx.closePath(); }catch(err){}
+    if(signatureHasStroke){
+      try{ studentSignatureData = canvas.toDataURL('image/png'); }catch(err){}
+      updateSignatureStatus();
+    }
+  }
+  canvas.addEventListener('pointerup', endStroke);
+  canvas.addEventListener('pointercancel', endStroke);
+  canvas.addEventListener('pointerleave', endStroke);
+  window.addEventListener('resize', resize);
+  setTimeout(resize, 80);
+  const clearBtn = el('clearSignatureBtn');
+  if(clearBtn) clearBtn.addEventListener('click', ()=>{ clearSignature(); });
+}
+function getStudentSignature(){
+  if(!signatureHasStroke && !studentSignatureData) return '';
+  if(signatureHasStroke){
+    try{
+      const canvas = el('signatureCanvas');
+      if(canvas) studentSignatureData = canvas.toDataURL('image/png');
+    }catch(err){}
+  }
+  return studentSignatureData || '';
+}
+function setStudentSignature(dataUrl){
+  studentSignatureData = dataUrl || '';
+  signatureHasStroke = !!dataUrl;
+  const canvas = el('signatureCanvas');
+  if(canvas){
+    const ctx = canvas.getContext('2d');
+    const r = canvas.getBoundingClientRect();
+    ctx.clearRect(0,0,r.width,180);
+    if(dataUrl) drawSignatureImage(dataUrl);
+  }
+  updateSignatureStatus();
+}
+function clearSignature(){
+  studentSignatureData = ''; signatureHasStroke = false;
+  const canvas = el('signatureCanvas');
+  if(canvas){
+    const ctx = canvas.getContext('2d');
+    const r = canvas.getBoundingClientRect();
+    ctx.clearRect(0,0,r.width,180);
+  }
+  updateSignatureStatus();
 }
 
 /* ===== 四、附件檔案及照片 ===== */
@@ -394,10 +507,10 @@ function bindAttachEvents(){
   el('clearAttachBtn').addEventListener('click', ()=>{ if(!attachments.length) return; if(!confirm('確定清空全部附件嗎？')) return; attachments=[]; renderAttachments(); });
   el('closePreviewBtn').addEventListener('click', ()=>el('previewBackdrop').classList.remove('open'));
   el('previewBackdrop').addEventListener('click', e=>{ if(e.target===el('previewBackdrop')) el('previewBackdrop').classList.remove('open'); });
-  const copyBtn=el('copySqlBtn'); if(copyBtn) copyBtn.addEventListener('click', async ()=>{ const sql="alter table counseling_records add column if not exists attachments jsonb default '[]'::jsonb;"; try{ await navigator.clipboard.writeText(sql); toast('SQL 已複製。'); }catch(e){ toast(sql); } });
+  const copyBtn=el('copySqlBtn'); if(copyBtn) copyBtn.addEventListener('click', async ()=>{ const sql="alter table counseling_records add column if not exists attachments jsonb default '[]'::jsonb;\nalter table counseling_records add column if not exists student_signature text;"; try{ await navigator.clipboard.writeText(sql); toast('SQL 已複製。'); }catch(e){ toast(sql); } });
   renderAttachments();
 }
-bindAttachEvents();
+bindAttachEvents(); setupSignaturePad();
 
 async function saveRecord(){
   if(!supabaseClient){ toast('尚未連接 Supabase，請確認網路。'); return; }
@@ -406,6 +519,7 @@ async function saveRecord(){
   if(!d.seat || !/^\d{1,3}$/.test(d.seat)){ toast('座號請填 1 到 3 位數字。'); return; }
   if(!d.name){ toast('請填寫姓名。'); return; }
   if(!d.event_desc || !d.reflection){ toast('請填寫：事件經過、學生自述與反省。'); return; }
+  if(!d.student_signature){ toast('請學生在「學生簽名」欄位親自手寫簽名後再儲存。'); return; }
   if(editingId && !isTeacher){ toast('學生只能新增，不能修改已儲存的紀錄，請找導師協助。'); return; }
   if(editingId && isTeacher && !isAdmin){
     const _orig = allRecords.find(x=>x.id===editingId);
@@ -416,8 +530,8 @@ async function saveRecord(){
   let res;
   if(editingId){ res=await supabaseClient.from('counseling_records').update(payload).eq('id', editingId); }
   else { res=await supabaseClient.from('counseling_records').insert([payload]); }
-  if(res.error && payload.attachments && (String(res.error.message||'').includes('attachments') || String(res.error.message||'').includes('column'))){
-    const retryPayload=Object.assign({}, payload); delete retryPayload.attachments;
+  if(res.error && (String(res.error.message||'').includes('student_signature') || String(res.error.message||'').includes('attachments') || String(res.error.message||'').includes('column'))){
+    const retryPayload=Object.assign({}, payload); delete retryPayload.attachments; delete retryPayload.student_signature;
     const retry = editingId ? await supabaseClient.from('counseling_records').update(retryPayload).eq('id', editingId) : await supabaseClient.from('counseling_records').insert([retryPayload]);
     if(!retry.error){ el('saveMsg').textContent='文字紀錄已儲存，但附件欄位尚未建立，附件還在表單上，請執行四、附件區的 SQL 後再按一次儲存即可補存附件。'; toast('文字已儲存，附件欄位尚未建立：請執行四、附件區的 SQL 後再按一次儲存。'); try{ localStorage.setItem('counseling_attachments_backup', JSON.stringify(attachments)); }catch(e){} return; }
   }
@@ -473,14 +587,14 @@ function renderList(){
   if(q) arr=arr.filter(x=>((x.name||'')+(x.class_name||'')+String(x.seat||'')+(Array.isArray(x.event_types)?x.event_types.join(','):'')).includes(q));
   const box=el('listBox');
   if(!arr.length){ box.innerHTML='<p class="small">目前沒有紀錄。</p>'; return; }
-  box.innerHTML='<table><tr><th>日期 / 班級座號</th><th>姓名 / 事件</th><th>導師處理</th><th>操作</th></tr>'+arr.map(x=>'<tr><td>'+esc(x.fill_date||'')+'<br>'+esc(x.class_name||'')+' '+esc(x.seat||'')+'號</td><td><strong>'+esc(x.name||'')+'</strong><br>'+esc((Array.isArray(x.event_types)?x.event_types:[]).join('、'))+'<br><span class="small">'+esc((x.event_desc||'').slice(0,40))+'</span></td><td>'+esc(x.result||'尚未處理')+'<br>'+(x.need_follow==='是'?'需追蹤 ':'')+esc(x.parent_notify||'')+((Array.isArray(x.attachments)&&x.attachments.length)?'<br>📎 '+x.attachments.length+' 個附件':'')+'</td><td><button onclick="editRecord(\''+x.id+'\')">載入編輯</button> <button onclick="delRecord(\''+x.id+'\')">刪除</button></td></tr>').join('')+'</table>';
+  box.innerHTML='<table><tr><th>日期 / 班級座號</th><th>姓名 / 事件</th><th>導師處理</th><th>操作</th></tr>'+arr.map(x=>'<tr><td>'+esc(x.fill_date||'')+'<br>'+esc(x.class_name||'')+' '+esc(x.seat||'')+'號</td><td><strong>'+esc(x.name||'')+'</strong><br>'+esc((Array.isArray(x.event_types)?x.event_types:[]).join('、'))+'<br><span class="small">'+esc((x.event_desc||'').slice(0,40))+'</span></td><td>'+esc(x.result||'尚未處理')+'<br>'+(x.need_follow==='是'?'需追蹤 ':'')+esc(x.parent_notify||'')+((Array.isArray(x.attachments)&&x.attachments.length)?'<br>📎 '+x.attachments.length+' 個附件':'')+(x.student_signature?'<br>✍️ 已簽名':'')+'</td><td><button onclick="editRecord(\''+x.id+'\')">載入編輯</button> <button onclick="delRecord(\''+x.id+'\')">刪除</button></td></tr>').join('')+'</table>';
 }
 el('searchBox').addEventListener('input', renderList);
 function editRecord(id){
   if(!isTeacher){ openLoginModal(); toast('請先以教師帳號登入。'); return; }
   const rec=allRecords.find(x=>x.id===id); if(!rec) return;
   if(!isAdmin && rec.owner_id && rec.owner_id!==currentUser.id){ toast('這筆不是你班上的紀錄，不能編輯。'); return; }
-  editingId=id; attachments=[]; renderAttachments(); setForm(rec); showTab('form'); applyMode('teacher'); toast('已載入，請補填導師輔導部分，填完再按儲存。');
+  editingId=id; attachments=[]; renderAttachments(); clearSignature(); setForm(rec); showTab('form'); applyMode('teacher'); toast('已載入，請補填導師輔導部分，填完再按儲存。');
 }
 async function delRecord(id){
   if(!isTeacher) return;
@@ -495,7 +609,7 @@ el('clearBtn').addEventListener('click', ()=>{
   editingId=null;
   document.querySelectorAll('input:not([type=checkbox]):not([type=password]), textarea').forEach(e=>{ if(e.id!=='loginEmail'&&e.id!=='loginPassword'&&e.id!=='searchBox') e.value=''; });
   document.querySelectorAll('input[type=checkbox]').forEach(e=>e.checked=false);
-  attachments=[]; renderAttachments();
+  attachments=[]; renderAttachments(); clearSignature();
   const t=localDateStr(); el('fillDate').value=t; el('eventDate').value=t; el('counselDate').value=t; el('year').value='115'; el('className').value=''; el('place').value=''; el('saveMsg').textContent=''; applyMode('student');
 });
 el('exampleBtn').addEventListener('click', ()=>{
@@ -716,7 +830,7 @@ function buildFormalPrint(){
     + '<tr><th>發生地點</th><td colspan="3">' + val(d.place) + '</td></tr></table>'
     + '<div class="formal-field"><div class="formal-label">事件類別</div><div class="formal-checks">' + checks(eventOptions, d.event_types) + '</div></div>'
     + '<div class="formal-field"><div class="formal-label">事件經過描述</div><div class="formal-box tall">' + box(d.event_desc) + '</div></div>'
-    + '<div class="formal-field"><div class="formal-label">學生自述與反省</div><div class="formal-box tall">' + box(d.reflection) + '</div></div></div>'
+    + '<div class="formal-field"><div class="formal-label">學生自述與反省</div><div class="formal-box tall">' + box(d.reflection) + '</div></div>' + '<div class="formal-field"><div class="formal-label">學生簽名（手寫）</div><div class="formal-box">' + (d.student_signature ? '<img class="signature-img" src="' + d.student_signature + '">' : '<span class="formal-empty">（未簽名）</span>') + '</div></div></div>'
     + '<div class="formal-section"><h2>二、導師輔導（導師填寫）</h2>' + counselNote
     + '<table class="formal-table"><tr><th>輔導日期</th><td>' + val(d.counsel_date) + '</td><th>是否通知家長</th><td>' + val(d.parent_notify) + '</td></tr>'
     + '<tr><th>處理結果</th><td>' + val(d.result) + '</td><th>是否需持續追蹤</th><td>' + val(d.need_follow) + '</td></tr>'
@@ -726,7 +840,7 @@ function buildFormalPrint(){
     + '<div class="formal-field expandable"><div class="formal-label">學生回應與改善計畫</div><div class="formal-box expandable">' + box(d.improve_plan) + '</div></div>'
     + '<div class="formal-field expandable"><div class="formal-label">家長聯繫與回應</div><div class="formal-box expandable">' + box(d.parent_reply) + '</div></div>'
     + (d.attachments && d.attachments.length ? '<div class="formal-field"><div class="formal-label">附件檔案及照片（共 '+d.attachments.length+' 個）</div><div class="formal-box">' + d.attachments.map(a=>esc(a.name)+'（'+formatFileSize(a.size)+'）').join('<br>') + '</div><div class="formal-attach-grid">' + d.attachments.filter(a=>((a.type||'').startsWith('image/')||/\.(jpg|jpeg|png|gif|webp)$/i.test(a.name||''))&&(a.data||a.url)).slice(0,6).map(a=>'<div class="formal-attach-item"><img src="'+esc(a.data||a.url)+'"><div>'+esc(a.name)+'</div></div>').join('') + '</div></div>' : '<div class="formal-field"><div class="formal-label">附件檔案及照片</div><div class="formal-box"><span class="formal-empty">（無附件）</span></div></div>') + '</div>'
-    + '<div class="formal-sign"><div>填表人簽名<br><br>（學生本人）</div><div>導師簽名<br><br>' + (d.teacher_sign ? esc(d.teacher_sign) : '　　　　　') + '</div><div>日期<br><br>' + val(d.fill_date) + '</div></div>'
+    + '<div class="formal-sign"><div>填表人簽名（學生本人）<br>' + (d.student_signature ? '<img class="signature-img" src="' + d.student_signature + '">' : '<br>　　　　　') + '</div><div>導師簽名<br><br>' + (d.teacher_sign ? esc(d.teacher_sign) : '　　　　　') + '</div><div>日期<br><br>' + val(d.fill_date) + '</div></div>'
     + '<div class="formal-footer">本表由學生填寫事件紀錄，導師填寫輔導部分並留存。請勿於本表填寫身分證、密碼等敏感個資。</div>'
     + '</div>';
 }
