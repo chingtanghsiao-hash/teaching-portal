@@ -54,6 +54,19 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1p
 .group-select{font-weight:700}
 .group-hint{font-size:12px;color:#475569;background:#f1f5f9;border:1px dashed #cbd5e1;border-radius:8px;padding:7px 10px;margin-top:6px;line-height:1.6}
 @media(max-width:640px){ .wish .row{grid-template-columns:1fr!important} }
+
+/* ===== 手機版學校／科系下拉箭頭：datalist 在 LINE／iOS Safari 不會顯示箭頭，所以用自己的 ▼ 按鈕 ===== */
+.combo-wrap{position:relative}
+.combo-wrap>input{padding-right:46px!important}
+.combo-btn{position:absolute;right:2px;top:2px;bottom:2px;width:42px;border:0;border-left:1.5px solid #cbd5e1;background:#f1f5f9;border-radius:0 9px 9px 0;font-size:15px;color:#1e40af;cursor:pointer;font-weight:900;line-height:1}
+.combo-btn:active{background:#dbeafe}
+.combo-panel{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1.5px solid #cbd5e1;border-radius:12px;box-shadow:0 12px 28px rgba(15,23,42,.20);z-index:80;overflow:hidden}
+.combo-search-wrap{padding:8px;border-bottom:1px solid #e2e8f0}
+.combo-search{width:100%;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:14px;font-family:inherit}
+.combo-list{max-height:290px;overflow-y:auto;padding:6px}
+.combo-item{padding:12px 12px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;line-height:1.4}
+.combo-item:hover,.combo-item:active{background:#eff6ff}
+.combo-empty{padding:14px 12px;color:#64748b;font-size:13px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -157,7 +170,7 @@ delete from public.wish_survey where id = '__test__';</pre>
 
 <!-- HELP -->
 <div id="pageHelp" style="display:none">
-<div class="card"><h3>❓ 使用說明</h3><p><b>學生怎麼填？</b><br>1. 填班級、座號、姓名<br>2. <b>每個志願先選「學校」</b>：科系只會出現那間學校真的有開的 09群科系（已核對版）<br>3. 若學校顯示「尚未核對」，請直接打字輸入科系並對照當年度簡章，不要只靠系統清單<br>4. 想跨群（例如 07 設計、17 餐旅），把「群」換掉，科系會變成跨群清單，但要自行確認該校有開<br>5. 志願 1 填最想去的，依序填到志願 6（不用填滿）<br>4. 按送出，填錯了再用同一個座號＋姓名重新送出，會自動覆蓋</p><p><b>老師怎麼看？</b><br>1. 點「教師後台」→ 輸入帳號密碼（預設 teacher / 123456，第一次用請立刻改掉）<br>2. 看填寫率、熱門學校／科系、管道分佈<br>3. 搜尋特定學生、匯出 Excel、列印<br>4. 想換電腦也看得到：到後台「雲端設定」填 Supabase URL + Anon Key，學生端就會自動同步到雲端</p><p><b>常見問題</b><br>・學生說送出後不見了？請他用同一個座號＋姓名按「找回我填過的」。<br>・要給家長看統計但不給明細？用「複製統計摘要」只貼統計，不貼姓名。<br>・同一個學生填了兩次？系統以座號＋姓名為唯一鍵，會覆蓋，不會重複。</p></div>
+<div class="card"><h3>❓ 使用說明</h3><p><b>學生怎麼填？</b><br>1. 填班級、座號、姓名<br>2. <b>每個志願先點學校右邊的「▼」選「學校」</b>：科系只會出現那間學校真的有開的 09群科系（已核對版）<br>3. 若學校顯示「尚未核對」，請直接打字輸入科系並對照當年度簡章，不要只靠系統清單<br>4. 想跨群（例如 07 設計、17 餐旅），把「群」換掉，科系會變成跨群清單，但要自行確認該校有開<br>5. 志願 1 填最想去的，依序填到志願 6（不用填滿）<br>4. 按送出，填錯了再用同一個座號＋姓名重新送出，會自動覆蓋</p><p><b>老師怎麼看？</b><br>1. 點「教師後台」→ 輸入帳號密碼（預設 teacher / 123456，第一次用請立刻改掉）<br>2. 看填寫率、熱門學校／科系、管道分佈<br>3. 搜尋特定學生、匯出 Excel、列印<br>4. 想換電腦也看得到：到後台「雲端設定」填 Supabase URL + Anon Key，學生端就會自動同步到雲端</p><p><b>常見問題</b><br>・學生說送出後不見了？請他用同一個座號＋姓名按「找回我填過的」。<br>・要給家長看統計但不給明細？用「複製統計摘要」只貼統計，不貼姓名。<br>・同一個學生填了兩次？系統以座號＋姓名為唯一鍵，會覆蓋，不會重複。</p></div>
 </div>
 
 <div class="card no-print" style="margin-top:16px;text-align:center"><b>班上同學大學志願調查</b><div class="mini">樹人家商 資處科・學生資料僅供班級輔導使用，請勿外流・實際招生資訊以各校簡章為準</div></div>
@@ -214,7 +227,54 @@ function doLogout(){ teacherLogged=false; localStorage.removeItem('shuren_teache
 function checkSavedLogin(){ const tok=localStorage.getItem('shuren_teacher_token'); if(tok){ teacherLogged=true; } }
 function openSettings(){ document.getElementById('settingsCard').scrollIntoView({behavior:'smooth'}); }
 function toggleCompact(){ compact=!compact; renderTeacher(); }
-function renderWishes(){ const wrap=document.getElementById('wishList'); wrap.innerHTML=''; for(let i=0;i<6;i++){ const div=document.createElement('div'); div.className='wish'; div.id='wish'+i; div.innerHTML=`<div style="display:flex;gap:12px"><div class="badge-no">${i+1}</div><div style="flex:1"><div style="display:flex;justify-content:space-between;align-items:center"><b>志願 ${i+1} ${i===0?'<span class="pill pill-amber">最想去</span>':''}</b><span class="mini">${i===0?'必填':'選填'}</span></div><div class="row" style="grid-template-columns:1.35fr 1fr"><div><label>① 學校 ${i===0?'*':''} <span class="mini">先選學校，科系才會準</span></label><input list="schoolList" data-f="school" placeholder="例：國立臺灣科技大學" oninput="onSchoolChange(${i})" onchange="onSchoolChange(${i})"></div><div><label>② 群（四技二專群別）</label><select data-f="grp" class="group-select" onchange="onGroupChange(${i},this.value)">${groupOptionsHTML('09')}</select></div></div><div class="row" style="grid-template-columns:1.35fr 1fr"><div><label>③ 科系（只顯示該校真的有開的） ${i===0?'*':''}</label><input list="deptList-${i}" data-f="dept" placeholder="先選學校，再選科系" oninput="onDeptChange(${i})" onchange="onDeptChange(${i})"></div><div><label>升學管道</label><select data-f="pipe"><option value="甄選入學">甄選入學</option><option value="技優甄審">技優甄審</option><option value="獨立招生">獨立招生</option><option value="還在考慮">還在考慮</option><option value="其他">其他</option></select></div></div><datalist id="deptList-${i}"></datalist><div class="group-hint" data-school-hint style="background:#eff6ff;border-color:#bfdbfe">👆 先選學校，科系才會只出現「那間學校真的有開的」科系。</div><div class="group-hint" data-group-hint style="display:none"></div><div style="font-size:12px;line-height:1.6;margin-top:6px" data-dept-warn></div><div class="mini-guide" data-guide-hint>💡 填科系後，這裡會即時出現該系的備審重點</div><label>為什麼想選這間？（選填，一句話就好）</label><input data-f="reason" placeholder="例：喜歡它的資管課程，有產學合作"></div></div>`; wrap.appendChild(div); } }
+
+/* ===== 手機版 ▼ 下拉：學校／科系 =====
+   原因：<input list=datalist> 在 LINE 內建瀏覽器／iPhone Safari 不會顯示下拉箭頭，
+   學生看不到可以選。這裡用自己的 ▼ 按鈕開面板，點選後寫回原本的 input，
+   再呼叫原本的 onSchoolChange / onDeptChange，所以 111 間核對、114 註記、跨群邏輯全部不變。 */
+function closeAllComboPanels(){ document.querySelectorAll('.combo-panel').forEach(p=>{ p.style.display='none'; }); }
+function filterComboPanel(inp){
+  const q=(inp.value||'').trim();
+  const list=inp.closest('.combo-panel').querySelector('.combo-list');
+  if(!list) return;
+  list.querySelectorAll('.combo-item').forEach(it=>{ it.style.display=(!q||it.textContent.includes(q))?'':'none'; });
+}
+function selectComboOption(i, field, val){
+  const el=document.getElementById('wish'+i); if(!el) return;
+  const inp=el.querySelector('[data-f="'+field+'"]'); if(inp) inp.value=val;
+  closeAllComboPanels();
+  if(field==='school') onSchoolChange(i); else onDeptChange(i);
+}
+function toggleSchoolPanel(i, ev){
+  if(ev) ev.stopPropagation();
+  const panel=document.getElementById('schoolPanel-'+i); if(!panel) return;
+  const wasOpen=panel.style.display!=='none'; closeAllComboPanels(); if(wasOpen) return;
+  const list=panel.querySelector('.combo-list');
+  const schools=[...document.querySelectorAll('#schoolList option')].map(o=>o.value).filter(Boolean);
+  list.innerHTML=schools.map(s=>`<div class="combo-item" onclick="selectComboOption(${i},'school',this.textContent)">${s}</div>`).join('');
+  const search=panel.querySelector('.combo-search'); if(search) search.value='';
+  panel.style.display='block';
+}
+function toggleDeptPanel(i, ev){
+  if(ev) ev.stopPropagation();
+  const panel=document.getElementById('deptPanel-'+i); if(!panel) return;
+  const wasOpen=panel.style.display!=='none'; closeAllComboPanels(); if(wasOpen) return;
+  const el=document.getElementById('wish'+i);
+  const school=el? el.querySelector('[data-f="school"]').value.trim() : '';
+  const dl=document.getElementById('deptList-'+i);
+  const opts=dl? [...dl.querySelectorAll('option')].map(o=>o.value).filter(Boolean) : [];
+  const list=panel.querySelector('.combo-list');
+  if(!opts.length){
+    list.innerHTML=`<div class="combo-empty">${school? '這間學校在目前這個「群」沒有可選的科系清單，請改回 09 群、或直接在上面打字輸入科系。' : '先選學校，科系才會出現。'}<br>不在清單裡也沒關係，上面那格可以直接打字。</div>`;
+  } else {
+    list.innerHTML=opts.map(s=>`<div class="combo-item" onclick="selectComboOption(${i},'dept',this.textContent)">${s}</div>`).join('');
+  }
+  const search=panel.querySelector('.combo-search'); if(search) search.value='';
+  panel.style.display='block';
+}
+document.addEventListener('click', e=>{ if(!e.target.closest('.combo-wrap')) closeAllComboPanels(); });
+
+function renderWishes(){ const wrap=document.getElementById('wishList'); wrap.innerHTML=''; for(let i=0;i<6;i++){ const div=document.createElement('div'); div.className='wish'; div.id='wish'+i; div.innerHTML=`<div style="display:flex;gap:12px"><div class="badge-no">${i+1}</div><div style="flex:1"><div style="display:flex;justify-content:space-between;align-items:center"><b>志願 ${i+1} ${i===0?'<span class="pill pill-amber">最想去</span>':''}</b><span class="mini">${i===0?'必填':'選填'}</span></div><div class="row" style="grid-template-columns:1.35fr 1fr"><div><label>① 學校 ${i===0?'*':''} <span class="mini">先選學校，科系才會準</span></label><div class="combo-wrap"><input list="schoolList" data-f="school" placeholder="點右邊 ▼ 選學校，也可直接打字" oninput="onSchoolChange(${i})" onchange="onSchoolChange(${i})" onfocus="closeAllComboPanels()"><button type="button" class="combo-btn" onclick="toggleSchoolPanel(${i},event)" aria-label="選擇學校">▼</button><div class="combo-panel" id="schoolPanel-${i}" style="display:none"><div class="combo-search-wrap"><input class="combo-search" placeholder="搜尋學校（例：台科大、淡江、長榮）" oninput="filterComboPanel(this)" onclick="event.stopPropagation()"></div><div class="combo-list"></div></div></div></div><div><label>② 群（四技二專群別）</label><select data-f="grp" class="group-select" onchange="onGroupChange(${i},this.value)">${groupOptionsHTML('09')}</select></div></div><div class="row" style="grid-template-columns:1.35fr 1fr"><div><label>③ 科系（只顯示該校真的有開的） ${i===0?'*':''}</label><div class="combo-wrap"><input list="deptList-${i}" data-f="dept" placeholder="點右邊 ▼ 選科系，也可直接打字" oninput="onDeptChange(${i})" onchange="onDeptChange(${i})" onfocus="closeAllComboPanels()"><button type="button" class="combo-btn" onclick="toggleDeptPanel(${i},event)" aria-label="選擇科系">▼</button><div class="combo-panel" id="deptPanel-${i}" style="display:none"><div class="combo-search-wrap"><input class="combo-search" placeholder="搜尋科系（例：資管、企管、會計）" oninput="filterComboPanel(this)" onclick="event.stopPropagation()"></div><div class="combo-list"></div></div></div></div><div><label>升學管道</label><select data-f="pipe"><option value="甄選入學">甄選入學</option><option value="技優甄審">技優甄審</option><option value="獨立招生">獨立招生</option><option value="還在考慮">還在考慮</option><option value="其他">其他</option></select></div></div><datalist id="deptList-${i}"></datalist><div class="group-hint" data-school-hint style="background:#eff6ff;border-color:#bfdbfe">👆 點學校右邊的「▼」選學校，科系才會只出現「那間學校真的有開的」科系。</div><div class="group-hint" data-group-hint style="display:none"></div><div style="font-size:12px;line-height:1.6;margin-top:6px" data-dept-warn></div><div class="mini-guide" data-guide-hint>💡 填科系後，這裡會即時出現該系的備審重點</div><label>為什麼想選這間？（選填，一句話就好）</label><input data-f="reason" placeholder="例：喜歡它的資管課程，有產學合作"></div></div>`; wrap.appendChild(div); } }
 function getWishesFromForm(){ const out=[]; for(let i=0;i<6;i++){ const el=document.getElementById('wish'+i); const grpEl=el.querySelector('[data-f="grp"]'); const grp=grpEl? grpEl.value : guessGroupFromDept(el.querySelector('[data-f="dept"]').value.trim()); const school=el.querySelector('[data-f="school"]').value.trim(); const dept=el.querySelector('[data-f="dept"]').value.trim(); const pipe=el.querySelector('[data-f="pipe"]').value; const reason=el.querySelector('[data-f="reason"]').value.trim(); out.push({grp: grp||'09', group: grp||'09', school,dept,pipe,reason}); } return out; }
 function setWishesToForm(wishes){ for(let i=0;i<6;i++){ const el=document.getElementById('wish'+i); const w=wishes[i]||{school:'',dept:'',pipe:'甄選入學',reason:''}; const grp = w.grp || w.group || (w.dept? guessGroupFromDept(w.dept) : '09'); const sel=el.querySelector('[data-f="grp"]'); if(sel){ sel.innerHTML=groupOptionsHTML(grp); sel.value=grp; } const dl=document.getElementById('deptList-'+i); if(dl) dl.innerHTML=deptsForGroup(grp).map(d=>`<option value="${d}">`).join(''); el.querySelector('[data-f="school"]').value=w.school||''; el.querySelector('[data-f="dept"]').value=w.dept||''; el.querySelector('[data-f="pipe"]').value=w.pipe||'甄選入學'; el.querySelector('[data-f="reason"]').value=w.reason||''; onSchoolChange(i); } updateWishStyle(); }
 function updateWishStyle(){ for(let i=0;i<6;i++){ const el=document.getElementById('wish'+i); const s=el.querySelector('[data-f="school"]').value.trim(); const d=el.querySelector('[data-f="dept"]').value.trim(); el.classList.toggle('filled',!!(s||d)); } }
@@ -513,7 +573,7 @@ function onSchoolChange(i){
   const verified=getEffectiveDeptsForSchool(school);
   if(!school){
     if(dl) dl.innerHTML='';
-    if(hint) hint.innerHTML='👆 先選學校，科系才會只出現「那間學校真的有開的」科系。';
+    if(hint) hint.innerHTML='👆 點學校右邊的「▼」選學校，科系才會只出現「那間學校真的有開的」科系。';
     if(deptInput) deptInput.placeholder='先選學校，再選科系';
     return;
   }
