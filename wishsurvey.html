@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>班上同學大學志願調查｜樹人家商 資處科</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:#f6f9ff;color:#1e293b;line-height:1.65}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 40px}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.97);border-bottom:1px solid #dbeafe}
+.hd{max-width:1120px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.logo{width:44px;height:44px;border-radius:12px;background:#1e40af;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900}
+h1{font-size:19px;margin:0} .sub{font-size:12px;color:#2563eb;font-weight:700}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:18px;box-shadow:0 4px 14px rgba(15,23,42,.04)}
+label{font-size:13px;font-weight:700;display:block;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:14px;font-family:inherit;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px #dbeafe}
+textarea{min-height:70px;resize:vertical}
+.btn{border:0;border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer;font-size:14px}
+.btn-blue{background:#2563eb;color:#fff} .btn-teal{background:#0f766e;color:#fff} .btn-light{background:#e2e8f0;color:#334155} .btn-amber{background:#f59e0b;color:#fff} .btn-red{background:#dc2626;color:#fff} .btn-ghost{background:#fff;border:1.5px solid #cbd5e1;color:#334155}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0} .tab{padding:10px 16px;border-radius:999px;border:1.5px solid #cbd5e1;background:#fff;font-weight:800;cursor:pointer;font-size:14px} .tab.on{background:#1e40af;color:#fff;border-color:#1e40af}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media(max-width:640px){.row{grid-template-columns:1fr}}
+.row3{display:grid;grid-template-columns:1.2fr 1.2fr 1fr;gap:10px} @media(max-width:640px){.row3{grid-template-columns:1fr}}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800} .pill-blue{background:#dbeafe;color:#1e40af} .pill-teal{background:#ccfbf1;color:#0f766e} .pill-amber{background:#fef3c7;color:#92400e} .pill-green{background:#dcfce7;color:#166534}
+.mini{font-size:12px;color:#64748b} .muted{color:#64748b;font-size:13px}
+.wish{border:1.5px solid #e2e8f0;border-radius:14px;padding:14px;background:#fff;position:relative}
+.wish.filled{border-color:#93c5fd;background:#f8fbff}
+.badge-no{width:36px;height:36px;border-radius:50%;background:#1e40af;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;flex-shrink:0}
+table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1px solid #e2e8f0;padding:8px 6px;text-align:left;vertical-align:top} th{background:#f1f5f9;position:sticky;top:0} .table-wrap{overflow:auto;max-height:560px;border:1px solid #e2e8f0;border-radius:12px}
+.bar-row{display:grid;grid-template-columns:110px 1fr 40px;gap:8px;align-items:center;font-size:13px;margin:6px 0} .bar{height:14px;background:#e2e8f0;border-radius:999px;overflow:hidden} .bar i{display:block;height:100%;background:#2563eb}
+.stat{border:1px solid #e2e8f0;border-radius:14px;padding:14px;text-align:center;background:#fff} .stat b{font-size:28px;display:block}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px} .modal.show{display:flex} .modal-box{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:420px}
+.hero{background:linear-gradient(135deg,#dbeafe,#fff 55%,#fef9c3);border:1px solid #dbeafe;border-radius:20px;padding:20px;margin:16px 0}
+@media print{header,.no-print{display:none!important} .wrap{max-width:none} .table-wrap{max-height:none;overflow:visible}}
+
+/* --- 備審指引 --- */
+.guide{border:1.5px solid #bfdbfe;border-radius:16px;padding:16px;background:linear-gradient(180deg,#eff6ff,#fff);margin-bottom:12px}
+.guide h4{margin:0 0 6px;font-size:16px}
+.guide ul{margin:6px 0;padding-left:18px;font-size:13px}
+.guide li{margin:3px 0}
+.guide .ex{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px;font-size:13px;margin-top:8px}
+.guide .ex.good{background:#f0fdf4;border-color:#bbf7d0}
+.guide .avoid{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px;font-size:13px;margin-top:8px}
+.check-item{display:flex;gap:8px;align-items:flex-start;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:9px 10px;margin:5px 0;font-size:13px;cursor:pointer}
+.check-item.done{background:#f0fdf4;border-color:#bbf7d0}
+.check-item input{width:18px;height:18px;margin-top:2px;flex-shrink:0}
+.mini-guide{font-size:12px;color:#1e40af;background:#dbeafe;padding:6px 9px;border-radius:8px;margin-top:6px;line-height:1.5}
+@media(max-width:640px){ input,select,textarea{font-size:16px!important} .btn{min-height:48px} .row,.row3,.grid2{grid-template-columns:1fr!important} .table-wrap{overflow:auto} }
+</style>
+</head>
+<body>
+<header><div class="hd"><div style="display:flex;gap:10px;align-items:center"><div class="logo">志願</div><div><h1>班上同學大學志願調查</h1><div class="sub">樹人家商・資處科・最多填 6 個志願</div></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-light" onclick="showTab('student')">🧑‍🎓 學生填寫</button><button class="btn btn-blue" onclick="openTeacher()">👩‍🏫 教師後台</button></div></div></header>
+<div class="wrap">
+
+<div class="hero no-print">
+<div><span class="pill pill-blue">學生免登入</span> <span class="pill pill-amber">教師登入才能看全班</span> <span class="pill pill-teal">最多 6 個志願・可只填 1 個</span></div>
+<h2 style="margin:8px 0 4px;font-size:24px">想讀哪間大學？先填志願，老師才好幫你對照備審與輔導</h2>
+<p class="muted" style="margin:0">學生：填班級、座號、姓名 + 最多 6 個志願，送出後可以再回來修改（用同一個座號＋姓名）。老師：登入後台看全班統計、搜尋、匯出 Excel、列印。</p>
+<div id="saveStatus" class="mini" style="margin-top:8px">💾 資料保存在這台裝置；若老師有開啟雲端同步，會同時同步到雲端，換電腦也能看。</div>
+</div>
+
+<div class="tabs no-print">
+<button class="tab on" id="tabBtnStudent" onclick="showTab('student')">🧑‍🎓 學生填寫志願</button>
+<button class="tab" id="tabBtnTeacher" onclick="openTeacher()">👩‍🏫 教師後台（需登入）</button>
+<button class="tab" onclick="showTab('help')">❓ 使用說明 / 雲端設定</button>
+</div>
+
+<!-- STUDENT -->
+<div id="pageStudent">
+<div class="card"><h3 style="margin:0">① 先填基本資料</h3>
+<div class="row">
+<div><label>班級 *</label><input id="stuClass" value="資處三忠" placeholder="例：資處三忠"></div>
+<div><label>座號 * <span class="mini">用座號＋姓名來辨認同一人修改</span></label><input id="stuSeat" type="number" min="1" max="50" placeholder="例：12"></div>
+</div>
+<label>姓名 *</label><input id="stuName" placeholder="例：王小明">
+<p class="mini" id="myStatus" style="margin-top:10px"></p>
+</div>
+
+<div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">② 填寫大學志願 <span class="pill pill-blue">最多 6 個</span></h3><div><button class="btn btn-ghost" onclick="fillExample()">載入範例看看</button> <button class="btn btn-light" onclick="clearWishes()">全部清空</button></div></div>
+<p class="muted">志願 1 是最想去的，依序往下填。不一定要填滿 6 個，只填 1 個也可以。學校、科系都可以自己打字，不在清單裡也沒關係。</p>
+<div id="wishList" style="display:grid;gap:10px;margin-top:10px"></div>
+<div id="guideSection" class="card" style="margin-top:14px;border-color:#93c5fd;background:#f8fbff">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">③ 你的志願 → 備審準備指引 <span class="pill pill-blue">填完科系自動出現</span></h3><button class="btn btn-ghost" onclick="printGuideTodo()">🖨️ 列印我的備審待辦</button></div>
+<p class="muted" style="margin:6px 0 0">不用自己猜教授想看什麼。上面每填一個科系，下面就會自動出現「該系要看的素材、STAR 怎麼寫、P 動機怎麼寫、要避開什麼」。打勾的待辦會存在這台手機／電腦。</p>
+<div id="guideHint" class="mini" style="margin-top:10px">👆 先在上面填「學校＋科系」，例如：志願 1 填「國立臺灣科技大學 資訊管理系」，指引就會出現。</div>
+<div id="guideList" style="margin-top:10px"></div>
+<div id="guideProgress" style="margin-top:10px"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-teal" onclick="copyGuideTodo()">📋 複製我的備審待辦清單</button><button class="btn btn-light" onclick="copyStarExample()">✨ 複製志願 1 的 STAR 範例句</button></div>
+</div>
+<label>給老師的話（選填：例如還在猶豫什麼、想問什麼）</label><textarea id="stuNote" placeholder="例：還在猶豫要選資管還是企管，想跟老師聊聊"></textarea>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn btn-blue" style="flex:1" onclick="submitWish()">✅ 送出志願調查</button><button class="btn btn-teal" onclick="loadMyWish()">🔍 用座號＋姓名找回我填過的</button></div>
+<p class="mini" style="margin-top:8px">送出後，同座號＋姓名再送出會直接覆蓋上一筆，不會重複計算。</p>
+</div>
+
+<div class="card" style="margin-top:14px"><h3 style="margin:0">📋 我剛剛填的內容預覽</h3><div id="myPreview" class="mini" style="margin-top:8px">尚未填寫。</div></div>
+</div>
+
+<!-- TEACHER -->
+<div id="pageTeacher" style="display:none">
+<div class="grid2">
+<div class="card"><h3 style="margin:0">全班填寫概況</h3><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px"><div class="stat"><span class="mini">已填寫人數</span><b id="statTotal">0</b><span class="mini" id="statRate"></span></div><div class="stat"><span class="mini">志願總數</span><b id="statWish">0</b><span class="mini">平均每人</span></div><div class="stat"><span class="mini">最熱門學校</span><b id="statTop" style="font-size:18px;line-height:1.3">—</b><span class="mini" id="statTopSub"></span></div></div>
+<div class="row" style="margin-top:12px"><div><label>全班總人數（用來算填寫率）</label><input id="totalStudents" type="number" value="35" onchange="saveSettings();renderTeacher()"></div><div><label>篩選班級</label><select id="filterClass" onchange="renderTeacher()"><option value="">全部班級</option></select></div></div>
+<label>搜尋（姓名 / 座號 / 學校 / 科系）</label><input id="searchKw" placeholder="例：王小明 或 12 或 台科大" oninput="renderTeacher()">
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-blue" onclick="exportCSV()">⬇ 匯出 Excel (CSV)</button><button class="btn btn-teal" onclick="exportJSON()">⬇ 備份 JSON</button><button class="btn btn-light" onclick="window.print()">🖨️ 列印</button><button class="btn btn-ghost" onclick="copySummary()">📋 複製統計摘要</button></div>
+</div>
+<div class="card"><h3 style="margin:0">🏆 熱門統計</h3><div class="row"><div><b style="font-size:13px">學校排行</b><div id="rankSchool"></div></div><div><b style="font-size:13px">科系排行</b><div id="rankDept"></div></div></div><div style="margin-top:10px"><b style="font-size:13px">升學管道分佈</b><div id="rankPipe"></div></div><p class="mini" style="margin-top:8px">統計以「志願 1」為主計算最熱門學校；學校／科系排行以全部志願計算。</p></div>
+</div>
+
+<div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">全班志願明細 <span id="listCount" class="pill pill-blue"></span></h3><div><button class="btn btn-ghost" onclick="toggleCompact()">切換 簡潔 / 詳細</button> <button class="btn btn-light" onclick="if(confirm('確定登出教師後台？')){teacherLogged=false;showTab('student')}">登出</button></div></div>
+<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>座號</th><th>姓名</th><th>班級</th><th>志願1</th><th>志願2</th><th>志願3</th><th>志願4</th><th>志願5</th><th>志願6</th><th>給老師的話</th><th>更新時間</th><th>操作</th></tr></thead><tbody id="teacherTable"></tbody></table></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-ghost" onclick="document.getElementById('importFile').click()">📂 匯入備份 JSON</button><input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)"><button class="btn btn-red" onclick="clearAllData()">🗑️ 清空全部資料（需再次確認）</button><button class="btn btn-light" onclick="openSettings()">⚙️ 教師帳號 / 雲端設定</button></div>
+</div>
+
+<div class="card" style="margin-top:14px" id="settingsCard"><h3 style="margin:0">⚙️ 教師帳號與雲端設定</h3>
+<div class="row"><div><label>教師登入帳號</label><input id="cfgUser" value="teacher"></div><div><label>教師登入密碼（請改成只有你知道的）</label><input id="cfgPass" type="password" value="123456"></div></div>
+<div class="row"><div><label>Supabase URL（選填，啟用跨電腦同步才需要）</label><input id="cfgSupabaseUrl" placeholder="https://xxx.supabase.co"></div><div><label>Supabase Anon Key（選填）</label><input id="cfgSupabaseKey" placeholder="貼上 anon public key"></div></div>
+<p class="mini">☁️ GitHub 部署提示：若你已把 Supabase URL / Key 寫在檔案最上方的 EMBEDDED_ 設定裡，這裡會自動帶入，學生手機不用再設。還沒填的話，在這裡填完按儲存也一樣有效（只存在這台裝置）。</p>
+<button class="btn btn-blue" onclick="saveSettings()">💾 儲存設定</button> <button class="btn btn-ghost" onclick="testSupabase()">測試雲端連線</button> <span class="mini" id="supaStatus"></span>
+<pre style="background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:10px;font-size:11px;white-space:pre-wrap;overflow:auto">-- Supabase SQL：在 SQL Editor 貼上執行一次即可
+create table if not exists wish_survey (
+  id text primary key,
+  class_name text,
+  seat_no int,
+  student_name text,
+  note text,
+  wishes jsonb,
+  updated_at timestamptz default now()
+);
+alter table wish_survey disable row level security;
+-- 若你有開 RLS，請改用 policy 允許 anon insert/select/update</pre>
+</div>
+</div>
+
+<!-- HELP -->
+<div id="pageHelp" style="display:none">
+<div class="card"><h3>❓ 使用說明</h3><p><b>學生怎麼填？</b><br>1. 填班級、座號、姓名<br>2. 志願 1 填最想去的，依序填到志願 6（不用填滿）<br>3. 學校、科系可以直接打字，也可以點選下拉建議<br>4. 按送出，填錯了再用同一個座號＋姓名重新送出，會自動覆蓋</p><p><b>老師怎麼看？</b><br>1. 點「教師後台」→ 輸入帳號密碼（預設 teacher / 123456，第一次用請立刻改掉）<br>2. 看填寫率、熱門學校／科系、管道分佈<br>3. 搜尋特定學生、匯出 Excel、列印<br>4. 想換電腦也看得到：到後台「雲端設定」填 Supabase URL + Anon Key，學生端就會自動同步到雲端</p><p><b>常見問題</b><br>・學生說送出後不見了？請他用同一個座號＋姓名按「找回我填過的」。<br>・要給家長看統計但不給明細？用「複製統計摘要」只貼統計，不貼姓名。<br>・同一個學生填了兩次？系統以座號＋姓名為唯一鍵，會覆蓋，不會重複。</p></div>
+</div>
+
+<div class="card no-print" style="margin-top:16px;text-align:center"><b>班上同學大學志願調查</b><div class="mini">樹人家商 資處科・學生資料僅供班級輔導使用，請勿外流・實際招生資訊以各校簡章為準</div></div>
+</div>
+
+<datalist id="schoolList">
+<option value="國立臺灣科技大學"><option value="國立臺北科技大學"><option value="國立雲林科技大學"><option value="國立高雄科技大學"><option value="國立屏東科技大學"><option value="國立虎尾科技大學"><option value="國立勤益科技大學"><option value="龍華科技大學"><option value="明志科技大學"><option value="致理科技大學"><option value="德明財經科技大學"><option value="景文科技大學"><option value="中國科技大學"><option value="醒吾科技大學"><option value="台北商業大學"><option value="台中科技大學"><option value="高雄餐旅大學"><option value="國立臺北大學"><option value="輔仁大學"><option value="淡江大學"><option value="銘傳大學"><option value="實踐大學"><option value="世新大學">
+</datalist>
+<datalist id="deptList">
+<option value="資訊管理系"><option value="資訊工程系"><option value="企業管理系"><option value="財務金融系"><option value="會計系"><option value="數位多媒體設計系"><option value="多媒體設計系"><option value="行銷與流通管理系"><option value="國際貿易系"><option value="應用外語系"><option value="觀光休閒系"><option value="餐飲管理系"><option value="電機工程系"><option value="電子工程系"><option value="機械工程系"><option value="工業管理系"><option value="商業設計系"><option value="視覺傳達設計系">
+</datalist>
+
+<div class="modal" id="loginModal"><div class="modal-box"><h3 style="margin:0">👩‍🏫 教師登入</h3><p class="mini">預設帳號 teacher / 密碼 123456，第一次登入後請到後台設定改掉。</p><label>帳號</label><input id="loginUser" value="teacher"><label>密碼</label><input id="loginPass" type="password" value=""><div style="display:flex;gap:8px;margin-top:14px"><button class="btn btn-blue" style="flex:1" onclick="doLogin()">登入後台</button><button class="btn btn-ghost" onclick="closeLogin()">取消</button></div><p class="mini" id="loginMsg" style="color:#dc2626"></p></div></div>
+<div class="modal" id="detailModal"><div class="modal-box" style="max-width:560px"><h3 id="detailTitle" style="margin:0">學生志願詳情</h3><div id="detailBody" style="margin-top:10px"></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn btn-ghost" style="flex:1" onclick="closeDetail()">關閉</button></div></div></div>
+
+<script>
+/* ===== GitHub + Supabase 部署設定：老師上架前填這裡 =====
+   1. 去 Supabase 拿到 URL 與 anon key，貼到下面兩個引號裡
+   2. 存檔後把這個檔案改名成 index.html，上傳到 GitHub 就完成
+   3. 學生手機開 GitHub Pages 連結，設定會自動跟著檔案走，不用每台手機再設一次
+   範例：
+   const EMBEDDED_SUPABASE_URL = "https://abcdefg.supabase.co";
+   const EMBEDDED_SUPABASE_KEY = "eyJhbGciOi...你的 anon key";
+   注意：只貼 anon key（公開用），絕對不要貼 service_role key！
+*/
+const EMBEDDED_SUPABASE_URL = "";
+const EMBEDDED_SUPABASE_KEY = "";
+function getSupaUrl(){ return (cfg.supaUrl||'').trim() || EMBEDDED_SUPABASE_URL; }
+function getSupaKey(){ return (cfg.supaKey||'').trim() || EMBEDDED_SUPABASE_KEY; }
+const KEY='shuren_wish_survey_v1'; const CFG_KEY='shuren_wish_cfg_v1';
+let data=[]; let teacherLogged=false; let compact=false;
+let cfg={user:'teacher',pass:'123456',total:35,supaUrl:'',supaKey:''};
+function loadCfg(){ try{const c=JSON.parse(localStorage.getItem(CFG_KEY)||'null'); if(c) cfg={...cfg,...c};}catch(e){} if(!cfg.supaUrl && EMBEDDED_SUPABASE_URL) cfg.supaUrl=EMBEDDED_SUPABASE_URL; if(!cfg.supaKey && EMBEDDED_SUPABASE_KEY) cfg.supaKey=EMBEDDED_SUPABASE_KEY; document.getElementById('cfgUser').value=cfg.user; document.getElementById('cfgPass').value=cfg.pass; document.getElementById('totalStudents').value=cfg.total||35; document.getElementById('cfgSupabaseUrl').value=cfg.supaUrl||''; document.getElementById('cfgSupabaseKey').value=cfg.supaKey||''; }
+function saveSettings(){ cfg.user=document.getElementById('cfgUser').value.trim()||'teacher'; cfg.pass=document.getElementById('cfgPass').value||'123456'; cfg.total=parseInt(document.getElementById('totalStudents').value)||35; cfg.supaUrl=document.getElementById('cfgSupabaseUrl').value.trim(); cfg.supaKey=document.getElementById('cfgSupabaseKey').value.trim(); localStorage.setItem(CFG_KEY,JSON.stringify(cfg)); alert('設定已儲存'); renderTeacher(); }
+function loadData(){ try{data=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){data=[]} }
+function saveData(){ localStorage.setItem(KEY,JSON.stringify(data)); }
+function showTab(name){ document.getElementById('pageStudent').style.display=name==='student'?'block':'none'; document.getElementById('pageTeacher').style.display=name==='teacher'?'block':'none'; document.getElementById('pageHelp').style.display=name==='help'?'block':'none'; document.getElementById('tabBtnStudent').classList.toggle('on',name==='student'); document.getElementById('tabBtnTeacher').classList.toggle('on',name==='teacher'); window.scrollTo({top:0,behavior:'smooth'}); if(name==='teacher') renderTeacher(); }
+function openTeacher(){ if(teacherLogged){ showTab('teacher'); return; } document.getElementById('loginModal').classList.add('show'); document.getElementById('loginUser').value=cfg.user; document.getElementById('loginPass').value=''; document.getElementById('loginMsg').textContent=''; }
+function closeLogin(){ document.getElementById('loginModal').classList.remove('show'); }
+function doLogin(){ const u=document.getElementById('loginUser').value.trim(); const p=document.getElementById('loginPass').value; if(u===cfg.user && p===cfg.pass){ teacherLogged=true; closeLogin(); showTab('teacher'); fetchFromSupabase(); } else { document.getElementById('loginMsg').textContent='帳號或密碼錯誤'; } }
+function openSettings(){ document.getElementById('settingsCard').scrollIntoView({behavior:'smooth'}); }
+function toggleCompact(){ compact=!compact; renderTeacher(); }
+function renderWishes(){ const wrap=document.getElementById('wishList'); wrap.innerHTML=''; for(let i=0;i<6;i++){ const div=document.createElement('div'); div.className='wish'; div.id='wish'+i; div.innerHTML=`<div style="display:flex;gap:12px"><div class="badge-no">${i+1}</div><div style="flex:1"><div style="display:flex;justify-content:space-between;align-items:center"><b>志願 ${i+1} ${i===0?'<span class="pill pill-amber">最想去</span>':''}</b><span class="mini">${i===0?'必填':'選填'}</span></div><div class="row3"><div><label>學校 ${i===0?'*':''}</label><input list="schoolList" data-f="school" placeholder="例：國立臺灣科技大學"></div><div><label>科系 ${i===0?'*':''}</label><input list="deptList" data-f="dept" placeholder="例：資訊管理系"></div><div><label>升學管道</label><select data-f="pipe"><option value="甄選入學">甄選入學</option><option value="技優甄審">技優甄審</option><option value="獨立招生">獨立招生</option><option value="還在考慮">還在考慮</option><option value="其他">其他</option></select></div></div><div class="mini-guide" data-guide-hint>💡 填科系後，這裡會即時出現該系的備審重點</div>
+<label>為什麼想選這間？（選填，一句話就好）</label><input data-f="reason" placeholder="例：喜歡它的資管課程，有產學合作"></div></div>`; wrap.appendChild(div); } }
+function getWishesFromForm(){ const out=[]; for(let i=0;i<6;i++){ const el=document.getElementById('wish'+i); const school=el.querySelector('[data-f="school"]').value.trim(); const dept=el.querySelector('[data-f="dept"]').value.trim(); const pipe=el.querySelector('[data-f="pipe"]').value; const reason=el.querySelector('[data-f="reason"]').value.trim(); out.push({school,dept,pipe,reason}); } return out; }
+function setWishesToForm(wishes){ for(let i=0;i<6;i++){ const el=document.getElementById('wish'+i); const w=wishes[i]||{school:'',dept:'',pipe:'甄選入學',reason:''}; el.querySelector('[data-f="school"]').value=w.school||''; el.querySelector('[data-f="dept"]').value=w.dept||''; el.querySelector('[data-f="pipe"]').value=w.pipe||'甄選入學'; el.querySelector('[data-f="reason"]').value=w.reason||''; } updateWishStyle(); }
+function updateWishStyle(){ for(let i=0;i<6;i++){ const el=document.getElementById('wish'+i); const s=el.querySelector('[data-f="school"]').value.trim(); const d=el.querySelector('[data-f="dept"]').value.trim(); el.classList.toggle('filled',!!(s||d)); } }
+function fillExample(){ document.getElementById('stuClass').value='資處三忠'; document.getElementById('stuSeat').value='12'; document.getElementById('stuName').value='王小明'; setWishesToForm([{school:'國立臺灣科技大學',dept:'資訊管理系',pipe:'甄選入學',reason:'喜歡資管課程'},{school:'國立臺北科技大學',dept:'資訊管理系',pipe:'甄選入學',reason:'離家近'},{school:'國立雲林科技大學',dept:'資訊管理系',pipe:'甄選入學',reason:''},{school:'龍華科技大學',dept:'資訊管理系',pipe:'技優甄審',reason:'有乙級證照'},{school:'',dept:'',pipe:'還在考慮',reason:''},{school:'',dept:'',pipe:'還在考慮',reason:''}]); document.getElementById('stuNote').value='還在猶豫資管跟企管'; updatePreview(); }
+function clearWishes(){ setWishesToForm([]); document.getElementById('stuNote').value=''; updatePreview(); }
+function updatePreview(){ const cls=document.getElementById('stuClass').value; const seat=document.getElementById('stuSeat').value; const name=document.getElementById('stuName').value; const wishes=getWishesFromForm(); const filled=wishes.filter(w=>w.school||w.dept); let html=`<b>${cls} ${seat}號 ${name}</b>　共填 ${filled.length} 個志願<br>`; wishes.forEach((w,i)=>{ if(w.school||w.dept) html+=`志願${i+1}：${w.school} ${w.dept}（${w.pipe}）${w.reason?'・'+w.reason:''}<br>`; }); document.getElementById('myPreview').innerHTML=filled.length?html:'尚未填寫。'; try{renderGuides();}catch(e){}
+  document.getElementById('myStatus').innerHTML = data.some(d=>String(d.seat)===String(seat)&&d.name===name&&name) ? '✅ 這組座號＋姓名之前已填過，重新送出會覆蓋舊資料。' : ''; }
+function loadMyWish(){ const cls=document.getElementById('stuClass').value.trim(); const seat=document.getElementById('stuSeat').value.trim(); const name=document.getElementById('stuName').value.trim(); if(!seat||!name){alert('請先填座號與姓名');return;} const found=data.find(d=>String(d.seat)===String(seat)&&d.name===name); if(!found){alert('找不到這組座號＋姓名的資料，可能還沒填過');return;} document.getElementById('stuClass').value=found.className||cls; setWishesToForm(found.wishes||[]); document.getElementById('stuNote').value=found.note||''; updatePreview(); alert('已找回你填過的資料，可以直接修改再送出'); }
+async function submitWish(){ const cls=document.getElementById('stuClass').value.trim(); const seat=document.getElementById('stuSeat').value.trim(); const name=document.getElementById('stuName').value.trim(); if(!cls||!seat||!name){alert('請先填班級、座號、姓名');return;} const wishes=getWishesFromForm(); if(!wishes[0].school||!wishes[0].dept){ if(!confirm('志願 1 還沒填完整，確定只先送出這樣嗎？')) return; } const rec={id:cls+'-'+seat+'-'+name, className:cls, seat:parseInt(seat), name, note:document.getElementById('stuNote').value.trim(), wishes, updatedAt:new Date().toLocaleString('zh-TW')}; const idx=data.findIndex(d=>d.id===rec.id); if(idx>=0) data[idx]=rec; else data.push(rec); data.sort((a,b)=>a.seat-b.seat); saveData(); updatePreview(); const ok=await saveToSupabase(rec); alert(ok?'✅ 已送出志願調查！老師後台看得到。':'✅ 已送出（存在這台裝置）。若老師有開雲端同步，請提醒老師檢查雲端設定。'); }
+async function saveToSupabase(rec){ const _u=getSupaUrl(); const _k=getSupaKey(); if(!_u||!_k) return false; try{ const url=_u.replace(/\/$/,'')+'/rest/v1/wish_survey'; const res=await fetch(url+'?on_conflict=id',{method:'POST',headers:{'apikey':_k,'Authorization':'Bearer '+_k,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body:JSON.stringify({id:rec.id,class_name:rec.className,seat_no:rec.seat,student_name:rec.name,note:rec.note,wishes:rec.wishes,updated_at:new Date().toISOString()})}); return res.ok; }catch(e){ return false; } }
+async function fetchFromSupabase(){ const _u=getSupaUrl(); const _k=getSupaKey(); if(!_u||!_k) return; try{ const url=_u.replace(/\/$/,'')+'/rest/v1/wish_survey?select=*&order=seat_no.asc'; const res=await fetch(url,{headers:{'apikey':_k,'Authorization':'Bearer '+_k}}); if(!res.ok) return; const rows=await res.json(); if(Array.isArray(rows)&&rows.length){ const mapped=rows.map(r=>({id:r.id,className:r.class_name,seat:r.seat_no,name:r.student_name,note:r.note||'',wishes:r.wishes||[],updatedAt:r.updated_at?new Date(r.updated_at).toLocaleString('zh-TW'):''})); // merge: supabase wins if newer
+ const map=new Map(data.map(d=>[d.id,d])); mapped.forEach(m=>map.set(m.id,m)); data=[...map.values()].sort((a,b)=>a.seat-b.seat); saveData(); renderTeacher(); } }catch(e){} }
+async function testSupabase(){ if(!getSupaUrl()||!getSupaKey()){ document.getElementById('supaStatus').textContent='請先填 URL 與 Anon Key'; return; } document.getElementById('supaStatus').textContent='測試中…'; const ok=await saveToSupabase({id:'__test__',className:'測試',seat:0,name:'測試',note:'',wishes:[],updatedAt:''}); document.getElementById('supaStatus').textContent=ok?'✅ 雲端連線成功':'❌ 連線失敗，請檢查 URL / Key / 資料表是否已建立'; }
+function renderTeacher(){ if(!teacherLogged) return; const clsFilter=document.getElementById('filterClass').value; const kw=(document.getElementById('searchKw').value||'').trim(); const classes=[...new Set(data.map(d=>d.className))]; const sel=document.getElementById('filterClass'); const cur=sel.value; sel.innerHTML='<option value="">全部班級</option>'+classes.map(c=>`<option ${c===cur?'selected':''}>${c}</option>`).join(''); let list=data.filter(d=> (!clsFilter||d.className===clsFilter) && (!kw || (d.name.includes(kw)||String(d.seat).includes(kw)||JSON.stringify(d.wishes).includes(kw))) ); list.sort((a,b)=>a.seat-b.seat);
+ document.getElementById('statTotal').textContent=data.length; const total=cfg.total||35; document.getElementById('statRate').textContent=`填寫率 ${Math.round(data.length/total*100)}%（全班 ${total} 人）`; const allWishes=data.flatMap(d=>d.wishes.filter(w=>w.school||w.dept)); document.getElementById('statWish').textContent=allWishes.length; const firstCount={}; data.forEach(d=>{ const f=d.wishes[0]; if(f&&f.school) firstCount[f.school]=(firstCount[f.school]||0)+1; }); const top=Object.entries(firstCount).sort((a,b)=>b[1]-a[1])[0]; document.getElementById('statTop').textContent=top?top[0]:'—'; document.getElementById('statTopSub').textContent=top?`志願1 共 ${top[1]} 人`:'';
+ // ranks
+ function rank(key){ const c={}; allWishes.forEach(w=>{ const v=w[key]; if(v) c[v]=(c[v]||0)+1; }); return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,8); }
+ function barHTML(arr, max){ if(!arr.length) return '<div class="mini">尚無資料</div>'; const m=max||arr[0][1]; return arr.map(([k,v])=>`<div class="bar-row"><span>${k}</span><div class="bar"><i style="width:${Math.round(v/m*100)}%"></i></div><span>${v}</span></div>`).join(''); }
+ document.getElementById('rankSchool').innerHTML=barHTML(rank('school')); document.getElementById('rankDept').innerHTML=barHTML(rank('dept')); document.getElementById('rankPipe').innerHTML=barHTML(rank('pipe'));
+ document.getElementById('listCount').textContent=`共 ${list.length} 人`;
+ const tbody=document.getElementById('teacherTable'); tbody.innerHTML=list.map(d=>{ const cells=[]; for(let i=0;i<6;i++){ const w=d.wishes[i]||{}; cells.push(`<td>${w.school?`${w.school}<br><span class="mini">${w.dept||''}・${w.pipe||''}</span>${compact?'':(w.reason?`<br><span class="mini">💬 ${w.reason}</span>`:'')}`:'<span class="mini" style="color:#cbd5e1">—</span>'}</td>`); } return `<tr><td><b>${d.seat}</b></td><td><b>${d.name}</b></td><td>${d.className}</td>${cells.join('')}<td>${d.note||''}</td><td class="mini">${d.updatedAt||''}</td><td><button class="btn btn-ghost" onclick="viewDetail('${d.id}')">查看</button><br><button class="btn btn-ghost" onclick="delOne('${d.id}')" style="margin-top:4px;color:#dc2626">刪除</button></td></tr>`; }).join('') || '<tr><td colspan="13" style="text-align:center;padding:20px">尚無資料，請學生先填寫</td></tr>';
+}
+function viewDetail(id){ const d=data.find(x=>x.id===id); if(!d) return; document.getElementById('detailTitle').textContent=`${d.className} ${d.seat}號 ${d.name}`; const _g1 = getGuideForDept((d.wishes[0]&&d.wishes[0].dept)||'')||DEPT_GUIDE['通用']; const _guideHtml = d.wishes[0]&&d.wishes[0].dept ? `<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px;margin-top:6px"><b>📘 志願1備審指引（${d.wishes[0].dept}）</b><br><span style="font-size:13px">教授想看：${_g1.focus.join('、')}<br>必備：${_g1.must.join('；')}<br><span style="color:#b91c1c">避雷：${_g1.avoid}</span></span></div>` : ''; document.getElementById('detailBody').innerHTML=d.wishes.map((w,i)=> w.school||w.dept? `<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px"><b>志願 ${i+1}：${w.school} ${w.dept}</b>（${w.pipe}）<br><span class="mini">${w.reason||'未填原因'}</span></div>`:'').join('')+_guideHtml+`<p class="mini">給老師的話：${d.note||'（無）'}<br>更新：${d.updatedAt||''}</p>`; document.getElementById('detailModal').classList.add('show'); }
+function closeDetail(){ document.getElementById('detailModal').classList.remove('show'); }
+function delOne(id){ if(!confirm('確定刪除這位學生的志願資料？')) return; data=data.filter(d=>d.id!==id); saveData(); renderTeacher(); }
+function clearAllData(){ if(!confirm('確定清空全部學生的志願資料？此動作無法復原，建議先匯出備份。')) return; if(!confirm('再次確認：真的要全部清空嗎？')) return; data=[]; saveData(); renderTeacher(); }
+function exportCSV(){ if(!data.length){alert('尚無資料');return;} let csv='\uFEFF班級,座號,姓名,志願1學校,志願1科系,志願1管道,志願1原因,志願2學校,志願2科系,志願2管道,志願2原因,志願3學校,志願3科系,志願3管道,志願3原因,志願4學校,志願4科系,志願4管道,志願4原因,志願5學校,志願5科系,志願5管道,志願5原因,志願6學校,志願6科系,志願6管道,志願6原因,給老師的話,更新時間\n'; data.forEach(d=>{ const cells=[d.className,d.seat,d.name]; for(let i=0;i<6;i++){ const w=d.wishes[i]||{}; cells.push(w.school||'',w.dept||'',w.pipe||'',w.reason||''); } cells.push(d.note||'',d.updatedAt||''); csv+=cells.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')+'\n'; }); const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='大學志願調查.csv'; a.click(); }
+function exportJSON(){ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='大學志願調查備份.json'; a.click(); }
+function importJSON(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const arr=JSON.parse(r.result); if(Array.isArray(arr)){ data=arr; saveData(); renderTeacher(); alert('已匯入 '+arr.length+' 筆'); } }catch(err){ alert('檔案格式錯誤'); } }; r.readAsText(f); }
+function copySummary(){ const all=data.flatMap(d=>d.wishes.filter(w=>w.school)); const c={}; all.forEach(w=>c[w.school]=(c[w.school]||0)+1); const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>`${k} ${v}人次`).join('、'); const txt=`【大學志願調查統計】共 ${data.length} 人填寫，填寫率 ${Math.round(data.length/(cfg.total||35)*100)}%。熱門學校：${top||'尚無資料'}`; navigator.clipboard.writeText(txt).then(()=>alert('已複製統計摘要')).catch(()=>{ const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); alert('已複製'); }); }
+document.addEventListener('input',e=>{ if(e.target.closest('#wishList')||['stuClass','stuSeat','stuName','stuNote'].includes(e.target.id)){ updateWishStyle(); updatePreview(); renderGuides(); } });
+
+/* ===== 志願科系 → 備審指引 ===== */
+const DEPT_GUIDE = {
+  '資訊管理': {focus:['程式邏輯與資料庫','系統分析與專題開發','問題解決與除錯能力'], must:['高三專題實作（寫清楚個人分工＋負責模組）','程式設計 / 資料庫作業（Python、Access、SQL）','電腦軟體應用乙級／丙級證照＋STAR反思','Excel 樞紐分析或商業數據作業 1 份'], star:'準備【專題／乙級】時，我在【Access 資料庫關聯／程式除錯】遇到【正規化錯誤而超時】。我【自製除錯檢核表、拆解步驟計時】，把【每題從 90 分縮短到 55 分】。這培養了我系統化排錯與資料庫邏輯能力，正是貴系資訊管理課程所需的基礎。', p:'我選擇貴系資訊管理系，是因為貴系在大二有「資料庫管理與系統分析」課程，並與企業有產學合作，這正好能延續我在高三專題做的【你的專題名稱】…', q:'大一打好程式與會計基礎、大二深入資料庫與系統分析並考取證照、大三參與專題與實習、大四完成畢業專題。', avoid:'不要只寫「我對電腦很有興趣」；要寫出你做過什麼系統、用什麼技術、解決什麼問題。'},
+  '資訊工程': {focus:['程式邏輯與演算法思維','專題實作與除錯能力','自主學習與持續練習'], must:['程式設計作業（Python / VB / C）精選 2 份','高三專題（系統／網頁／APP）＋個人負責模組','電腦軟體應用或網頁設計證照','競賽或自主練習紀錄（有的話一定要放）'], star:'在【專題／程式作業】中，我負責【後端邏輯／資料庫】。一開始程式【一直跑不動／邏輯錯誤】，我【逐段測試、記錄錯誤、查資料修正】，最後【讓功能正常運作、查詢變快】。這讓我學會先想清楚流程再動手。', p:'我選擇貴系資訊工程系，是因為貴系重視程式實作與專題開發，這與我在高中專題中喜歡動手解決問題的經驗相符…', q:'大一練好程式基礎與數學邏輯、大二深入資料結構與專題、大三爭取實習或競賽、大四完成畢業專題。', avoid:'不要只貼程式碼截圖沒有說明；每段程式要寫「我解決了什麼問題」。'},
+  '企業管理': {focus:['會計基礎與 Excel 數據分析','商業企劃與簡報溝通','團隊合作與領導力'], must:['會計實務／Excel 樞紐分析作業 2 份','商業簡報或企劃作業（有數據、有結論）','幹部經驗（總務／學藝／資訊股長）＋具體事蹟','專題實作（商業企劃組更要寫分工）'], star:'在【專題／Excel 作業】中，我負責【數據整理與簡報】。一開始【數據雜亂、圖表看不懂】，我【用樞紐分析分類、重新設計圖表與結論】，讓【報告從流水帳變成有建議的企劃】。這培養了我用數據說話的能力。', p:'我選擇貴系企業管理系，是因為貴系重視商業企劃與數據分析，這正好能延續我在高中會計與 Excel 作業中學到的…', q:'大一打好會計與管理基礎、大二學行銷與數據分析並考證照、大三參與商業競賽與實習、大四完成畢業專題。', avoid:'不要寫「我以後想當老闆」這種空泛句；要寫你做過什麼企劃、分析出什麼結論。'},
+  '財務金融': {focus:['會計基礎與細心度','Excel 試算與數據分析','對數字與風險的敏感度'], must:['會計事務乙／丙級證照＋考照 STAR','Excel 試算／樞紐分析作業','商業／財金相關專題或報告','幹部（總務最加分）＋金錢管理事蹟'], star:'準備【會計事務證照】時，我在【分錄／試算表】常【因細節錯誤而整題錯】。我【建立檢查清單、逐筆核對】，把【錯誤率明顯降低、速度提升】。這培養了我細心與系統化檢查的習慣。', p:'我選擇貴系財務金融系，是因為貴系有會計、財務管理與數據分析課程，能把我高中的會計基礎延伸到更完整的財金專業…', q:'大一打好會計與經濟基礎、大二學財務管理與 Excel 進階、大三考取相關證照與實習、大四完成專題。', avoid:'不要寫「我對錢很有興趣」；要寫你怎麼處理帳、怎麼用 Excel 算出結論。'},
+  '會計': {focus:['會計事務專業與細心度','Excel 應用與帳務處理','責任感與檢查習慣'], must:['會計事務乙／丙級證照（一定要放第一）','會計實務作業精選 2 份','Excel 試算與樞紐分析作業','總務股長／幹部經驗＋管帳事蹟'], star:'在【會計作業／證照】準備中，我負責【分錄與試算】。一開始【常因小錯誤導致試算不平衡】，我【逐筆核對、建立檢查表】，最後【能獨立完成整套試算】。這讓我學會細心與負責。', p:'我選擇貴系會計系，是因為貴系重視會計實務與證照，這與我在高中考取會計事務證照、擔任總務的經驗最直接相關…', q:'大一打好會計基礎、大二深入成本與稅務、大三考取更高階證照與實習、大四完成專題。', avoid:'不要只說「我很細心」；要舉例你怎麼發現錯誤、怎麼修正。'},
+  '設計': {focus:['網頁／視覺設計與排版','作品集完整度與創意','專題作品的呈現能力'], must:['網頁設計丙級或設計相關作品','專題實作（網頁／視覺／多媒體）＋作品截圖','文書處理排版／商業簡報設計作業','競賽或自主作品（有的話一定要放）'], star:'在【專題／網頁設計】中，我負責【版面設計與前端】。一開始【版面雜亂、使用者找不到按鈕】，我【重新規劃動線、簡化配色與排版】，讓【作品更清楚、更好用】。這讓我學會從使用者角度思考。', p:'我選擇貴系設計相關科系，是因為貴系重視作品實作與視覺表達，這與我在高中網頁設計與專題中喜歡動手做作品的經驗相符…', q:'大一打好設計基礎與軟體、大二參與專題與競賽、大三爭取實習與作品集、大四完成畢業製作。', avoid:'不要只放成品圖沒有過程；要寫你怎麼發想、怎麼修改、為什麼這樣設計。'},
+  '通用': {focus:['專題實作的個人貢獻','證照與實作作業的證據','真實反思（含失敗與修正）'], must:['高三專題實作＋個人分工表','最強的一張證照＋STAR 反思','精選 2～3 份課程作業（不要只放活動照片）','幹部／志工／競賽 1～2 件＋具體事蹟'], star:'在【你的專題／證照／作業】中，我負責【你的負責模組】。一開始遇到【你的困難】，我【你的解決方法】，最後【量化成果】。這段經驗培養了我【能力】，也是我想往本科系發展的原因。', p:'我選擇貴系【科系名稱】，是因為貴系的【特色課程／實驗室／產學合作】，能延續我在高中【專題／證照／作業】的經驗…', q:'大一打好專業基礎、大二深入核心課程並考證照、大三參與專題與實習、大四完成畢業專題。', avoid:'不要寫「貴校風景優美、師資優良」；要寫出該系的具體課程或特色。'}
+};
+function getGuideForDept(dept){
+  dept = (dept||'').trim();
+  if(!dept) return null;
+  if(/資訊管理|資管/.test(dept)) return DEPT_GUIDE['資訊管理'];
+  if(/資訊工程|資工|電子|電機|機械/.test(dept)) return DEPT_GUIDE['資訊工程'];
+  if(/企業管理|企管/.test(dept)) return DEPT_GUIDE['企業管理'];
+  if(/財務金融|財金/.test(dept)) return DEPT_GUIDE['財務金融'];
+  if(/會計/.test(dept)) return DEPT_GUIDE['會計'];
+  if(/數位|多媒體|設計|視覺|傳播|動畫/.test(dept)) return DEPT_GUIDE['設計'];
+  if(/行銷|流通|國貿|貿易|觀光|餐飲|休閒/.test(dept)) return DEPT_GUIDE['企業管理'];
+  return DEPT_GUIDE['通用'];
+}
+function guideCheckKey(wishIdx, itemIdx){ return 'wish'+wishIdx+'_item'+itemIdx; }
+function loadGuideChecks(){ try{ return JSON.parse(localStorage.getItem('shuren_wish_guide_checks')||'{}'); }catch(e){ return {}; } }
+function saveGuideChecks(o){ localStorage.setItem('shuren_wish_guide_checks', JSON.stringify(o)); }
+function toggleGuideCheck(wishIdx, itemIdx, el){ const o=loadGuideChecks(); const k=guideCheckKey(wishIdx,itemIdx); o[k]=el.checked; saveGuideChecks(o); renderGuides(); }
+function renderGuides(){
+  const wishes = getWishesFromForm();
+  const filled = wishes.map((w,i)=>({w,i})).filter(x=> x.w.school||x.w.dept);
+  const listEl = document.getElementById('guideList');
+  const hintEl = document.getElementById('guideHint');
+  if(!listEl) return;
+  if(!filled.length){ listEl.innerHTML=''; if(hintEl) hintEl.style.display='block'; document.getElementById('guideProgress').innerHTML=''; return; }
+  if(hintEl) hintEl.style.display='none';
+  const checks = loadGuideChecks();
+  let total=0, done=0;
+  listEl.innerHTML = filled.map(({w,i})=>{
+    const g = getGuideForDept(w.dept) || DEPT_GUIDE['通用'];
+    const itemsHtml = g.must.map((item,idx)=>{
+      const k=guideCheckKey(i,idx); const isDone=!!checks[k]; total++; if(isDone) done++;
+      return `<label class="check-item ${isDone?'done':''}"><input type="checkbox" ${isDone?'checked':''} onchange="toggleGuideCheck(${i},${idx},this)"><span><b>${item}</b></span></label>`;
+    }).join('');
+    return `<div class="guide"><h4>🎯 志願 ${i+1}：${w.school||'（未填學校）'} ${w.dept||''} <span class="pill pill-teal">${w.pipe||''}</span></h4>
+    <div><b>👀 教授想看什麼</b><ul>${g.focus.map(f=>`<li>${f}</li>`).join('')}</ul></div>
+    <div><b>✅ 必備素材待辦（點一下打勾）</b>${itemsHtml}</div>
+    <div class="ex good"><b>✍️ STAR 範例句（把【】換成你自己的事實）</b><br>${g.star}</div>
+    <div class="ex"><b>💌 P 就讀動機開頭</b><br>${g.p}</div>
+    <div style="font-size:13px;margin-top:8px"><b>📅 Q 未來計畫提示：</b>${g.q}</div>
+    <div class="avoid"><b>🚫 避雷：</b>${g.avoid}</div>
+    </div>`;
+  }).join('');
+  const pct = total? Math.round(done/total*100):0;
+  document.getElementById('guideProgress').innerHTML = `<b>備審待辦完成度：${pct}%（${done} / ${total}）</b><div style="height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:6px"><i style="display:block;height:100%;width:${pct}%;background:linear-gradient(90deg,#2563eb,#0ea5e9)"></i></div><div class="mini" style="margin-top:4px">打勾會自動存在這台裝置，下次打開還在。建議先把志願 1 的 4 項做完，再做志願 2。</div>`;
+  // 更新每個志願卡片下方的小提示
+  for(let idx=0; idx<6; idx++){
+    const el=document.getElementById('wish'+idx);
+    if(!el) continue;
+    const hint = el.querySelector('[data-guide-hint]');
+    if(!hint) continue;
+    const ww = wishes[idx];
+    if(ww && ww.dept){
+      const gg = getGuideForDept(ww.dept);
+      hint.textContent = '💡 投「'+ww.dept+'」：重點看 '+gg.focus.slice(0,2).join('、')+'。P 要寫 '+gg.p.slice(0,28)+'…';
+      hint.style.display='block';
+    } else if(ww && ww.school){
+      hint.textContent='💡 再填「科系」，就會出現該系的備審重點';
+      hint.style.display='block';
+    } else {
+      hint.textContent='💡 填科系後，這裡會即時出現該系的備審重點';
+    }
+  }
+}
+function copyGuideTodo(){
+  const wishes=getWishesFromForm().filter(w=>w.school||w.dept);
+  if(!wishes.length){ alert('請先填至少一個志願的學校＋科系'); return; }
+  let txt='【我的備審待辦清單】\n';
+  wishes.forEach((w,i)=>{
+    const g=getGuideForDept(w.dept)||DEPT_GUIDE['通用'];
+    txt+=`\n志願${i+1}：${w.school} ${w.dept}\n教授想看：${g.focus.join('、')}\n必備素材：\n`+g.must.map(m=>'□ '+m).join('\n')+`\nSTAR 範例：${g.star}\nP 開頭：${g.p}\n`;
+  });
+  txt+='\n提醒：把【】換成你真的做過的事實，數字、負責模組、校名系名要再檢查一次。';
+  navigator.clipboard.writeText(txt).then(()=>alert('已複製備審待辦清單')).catch(()=>{ const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); alert('已複製'); });
+}
+function copyStarExample(){
+  const wishes=getWishesFromForm().filter(w=>w.school||w.dept);
+  if(!wishes.length){ alert('請先填志願 1 的科系'); return; }
+  const g=getGuideForDept(wishes[0].dept)||DEPT_GUIDE['通用'];
+  navigator.clipboard.writeText(g.star).then(()=>alert('已複製志願 1 的 STAR 範例句，記得把【】換成自己的事實')).catch(()=>alert(g.star));
+}
+function printGuideTodo(){
+  copyGuideTodo();
+  // 同時開列印：先把指引區捲到畫面
+  document.getElementById('guideSection').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>window.print(), 600);
+}
+
+loadCfg(); loadData(); renderWishes(); updatePreview();
+</script>
+</body>
+</html>
