@@ -107,13 +107,13 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1p
 <div class="card"><h3 style="margin:0">🏆 熱門統計</h3><div class="row"><div><b style="font-size:13px">學校排行</b><div id="rankSchool"></div></div><div><b style="font-size:13px">科系排行</b><div id="rankDept"></div></div></div><div style="margin-top:10px"><b style="font-size:13px">升學管道分佈</b><div id="rankPipe"></div></div><p class="mini" style="margin-top:8px">統計以「志願 1」為主計算最熱門學校；學校／科系排行以全部志願計算。</p></div>
 </div>
 
-<div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">全班志願明細 <span id="listCount" class="pill pill-blue"></span></h3><div><button class="btn btn-ghost" onclick="toggleCompact()">切換 簡潔 / 詳細</button> <button class="btn btn-light" onclick="if(confirm('確定登出教師後台？')){teacherLogged=false;showTab('student')}">登出</button></div></div>
+<div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">全班志願明細 <span id="listCount" class="pill pill-blue"></span></h3><div><button class="btn btn-ghost" onclick="toggleCompact()">切換 簡潔 / 詳細</button> <button class="btn btn-light" onclick="if(confirm('確定登出教師後台？')){doLogout()}">登出</button></div></div>
 <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>座號</th><th>姓名</th><th>班級</th><th>志願1</th><th>志願2</th><th>志願3</th><th>志願4</th><th>志願5</th><th>志願6</th><th>給老師的話</th><th>更新時間</th><th>操作</th></tr></thead><tbody id="teacherTable"></tbody></table></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-ghost" onclick="document.getElementById('importFile').click()">📂 匯入備份 JSON</button><input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)"><button class="btn btn-red" onclick="clearAllData()">🗑️ 清空全部資料（需再次確認）</button><button class="btn btn-light" onclick="openSettings()">⚙️ 教師帳號 / 雲端設定</button></div>
 </div>
 
 <div class="card" style="margin-top:14px" id="settingsCard"><h3 style="margin:0">⚙️ 教師帳號與雲端設定</h3>
-<div class="row"><div><label>教師登入帳號</label><input id="cfgUser" value="teacher"></div><div><label>教師登入密碼（請改成只有你知道的）</label><input id="cfgPass" type="password" value="123456"></div></div>
+<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px;font-size:13px"><b>👩‍🏫 教師帳號現在改由 Supabase 管理</b><br>登入用 Email + 密碼，不再是 teacher / 123456。到 <b>Supabase → Authentication → Users → Add user</b> 建立教師帳號（記得關掉 Send email confirmation）。<br><span class="mini">目前登入的教師：<span id="currentTeacherEmail">尚未登入</span></span></div>
 <div class="row"><div><label>Supabase URL（選填，啟用跨電腦同步才需要）</label><input id="cfgSupabaseUrl" placeholder="https://xxx.supabase.co"></div><div><label>Supabase Anon Key（選填）</label><input id="cfgSupabaseKey" placeholder="貼上 anon public key"></div></div>
 <p class="mini">☁️ GitHub 部署提示：若你已把 Supabase URL / Key 寫在檔案最上方的 EMBEDDED_ 設定裡，這裡會自動帶入，學生手機不用再設。還沒填的話，在這裡填完按儲存也一樣有效（只存在這台裝置）。</p>
 <button class="btn btn-blue" onclick="saveSettings()">💾 儲存設定</button> <button class="btn btn-ghost" onclick="testSupabase()">測試雲端連線</button> <span class="mini" id="supaStatus"></span>
@@ -147,7 +147,7 @@ alter table wish_survey disable row level security;
 <option value="資訊管理系"><option value="資訊工程系"><option value="企業管理系"><option value="財務金融系"><option value="會計系"><option value="數位多媒體設計系"><option value="多媒體設計系"><option value="行銷與流通管理系"><option value="國際貿易系"><option value="應用外語系"><option value="觀光休閒系"><option value="餐飲管理系"><option value="電機工程系"><option value="電子工程系"><option value="機械工程系"><option value="工業管理系"><option value="商業設計系"><option value="視覺傳達設計系">
 </datalist>
 
-<div class="modal" id="loginModal"><div class="modal-box"><h3 style="margin:0">👩‍🏫 教師登入</h3><p class="mini">預設帳號 teacher / 密碼 123456，第一次登入後請到後台設定改掉。</p><label>帳號</label><input id="loginUser" value="teacher"><label>密碼</label><input id="loginPass" type="password" value=""><div style="display:flex;gap:8px;margin-top:14px"><button class="btn btn-blue" style="flex:1" onclick="doLogin()">登入後台</button><button class="btn btn-ghost" onclick="closeLogin()">取消</button></div><p class="mini" id="loginMsg" style="color:#dc2626"></p></div></div>
+<div class="modal" id="loginModal"><div class="modal-box" style="max-width:460px"><h3 style="margin:0;font-size:22px;display:flex;gap:8px;align-items:center"><span style="width:6px;height:28px;background:#1e40af;border-radius:999px;display:inline-block"></span>教師登入</h3><p style="font-size:14px;color:#64748b;margin:10px 0 0">請用在 Supabase 建立的教師信箱與密碼登入。學生不用登入。</p><label style="margin-top:14px">教師 Email</label><input id="loginEmail" type="email" placeholder="你的教師登入信箱" autocomplete="username" style="position:relative"><label>密碼</label><input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password"><div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end"><button class="btn btn-light" style="min-width:92px" onclick="closeLogin()">取消</button><button class="btn btn-blue" id="loginBtn" style="min-width:92px;background:#1e3a8a" onclick="doLogin()">登入</button></div><p class="mini" id="loginMsg" style="color:#dc2626;margin-top:8px"></p><p class="mini" id="loginHint" style="margin-top:4px">還沒有教師帳號？到 Supabase → Authentication → Users → Add user 建立一組 Email + 密碼即可。第一次建立要把「Send email confirmation」關掉，才不用收驗證信。</p></div></div>
 <div class="modal" id="detailModal"><div class="modal-box" style="max-width:560px"><h3 id="detailTitle" style="margin:0">學生志願詳情</h3><div id="detailBody" style="margin-top:10px"></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn btn-ghost" style="flex:1" onclick="closeDetail()">關閉</button></div></div></div>
 
 <script>
@@ -167,14 +167,36 @@ function getSupaKey(){ return (cfg.supaKey||'').trim() || EMBEDDED_SUPABASE_KEY;
 const KEY='shuren_wish_survey_v1'; const CFG_KEY='shuren_wish_cfg_v1';
 let data=[]; let teacherLogged=false; let compact=false;
 let cfg={user:'teacher',pass:'123456',total:35,supaUrl:'',supaKey:''};
-function loadCfg(){ try{const c=JSON.parse(localStorage.getItem(CFG_KEY)||'null'); if(c) cfg={...cfg,...c};}catch(e){} if(!cfg.supaUrl && EMBEDDED_SUPABASE_URL) cfg.supaUrl=EMBEDDED_SUPABASE_URL; if(!cfg.supaKey && EMBEDDED_SUPABASE_KEY) cfg.supaKey=EMBEDDED_SUPABASE_KEY; document.getElementById('cfgUser').value=cfg.user; document.getElementById('cfgPass').value=cfg.pass; document.getElementById('totalStudents').value=cfg.total||35; document.getElementById('cfgSupabaseUrl').value=cfg.supaUrl||''; document.getElementById('cfgSupabaseKey').value=cfg.supaKey||''; }
-function saveSettings(){ cfg.user=document.getElementById('cfgUser').value.trim()||'teacher'; cfg.pass=document.getElementById('cfgPass').value||'123456'; cfg.total=parseInt(document.getElementById('totalStudents').value)||35; cfg.supaUrl=document.getElementById('cfgSupabaseUrl').value.trim(); cfg.supaKey=document.getElementById('cfgSupabaseKey').value.trim(); localStorage.setItem(CFG_KEY,JSON.stringify(cfg)); alert('設定已儲存'); renderTeacher(); }
+function loadCfg(){ try{const c=JSON.parse(localStorage.getItem(CFG_KEY)||'null'); if(c) cfg={...cfg,...c};}catch(e){} if(!cfg.supaUrl && EMBEDDED_SUPABASE_URL) cfg.supaUrl=EMBEDDED_SUPABASE_URL; if(!cfg.supaKey && EMBEDDED_SUPABASE_KEY) cfg.supaKey=EMBEDDED_SUPABASE_KEY; /* 教師帳號改由 Supabase Auth，不再讀 cfgUser/cfgPass */ const _cte=document.getElementById('currentTeacherEmail'); if(_cte) _cte.textContent=localStorage.getItem('shuren_teacher_email')||'尚未登入'; document.getElementById('totalStudents').value=cfg.total||35; document.getElementById('cfgSupabaseUrl').value=cfg.supaUrl||''; document.getElementById('cfgSupabaseKey').value=cfg.supaKey||''; }
+function saveSettings(){ /* cfg.user/pass 已停用，教師改用 Supabase Email 登入 */ cfg.total=parseInt(document.getElementById('totalStudents').value)||35; cfg.supaUrl=document.getElementById('cfgSupabaseUrl').value.trim(); cfg.supaKey=document.getElementById('cfgSupabaseKey').value.trim(); localStorage.setItem(CFG_KEY,JSON.stringify(cfg)); alert('設定已儲存'); renderTeacher(); }
 function loadData(){ try{data=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){data=[]} }
 function saveData(){ localStorage.setItem(KEY,JSON.stringify(data)); }
 function showTab(name){ document.getElementById('pageStudent').style.display=name==='student'?'block':'none'; document.getElementById('pageTeacher').style.display=name==='teacher'?'block':'none'; document.getElementById('pageHelp').style.display=name==='help'?'block':'none'; document.getElementById('tabBtnStudent').classList.toggle('on',name==='student'); document.getElementById('tabBtnTeacher').classList.toggle('on',name==='teacher'); window.scrollTo({top:0,behavior:'smooth'}); if(name==='teacher') renderTeacher(); }
-function openTeacher(){ if(teacherLogged){ showTab('teacher'); return; } document.getElementById('loginModal').classList.add('show'); document.getElementById('loginUser').value=cfg.user; document.getElementById('loginPass').value=''; document.getElementById('loginMsg').textContent=''; }
+function openTeacher(){ if(teacherLogged){ showTab('teacher'); return; } document.getElementById('loginModal').classList.add('show'); const savedEmail = localStorage.getItem('shuren_teacher_email')||''; const em=document.getElementById('loginEmail'); if(em && savedEmail) em.value=savedEmail; const pw=document.getElementById('loginPass'); if(pw) pw.value=''; const msg=document.getElementById('loginMsg'); if(msg) msg.textContent=''; }
 function closeLogin(){ document.getElementById('loginModal').classList.remove('show'); }
-function doLogin(){ const u=document.getElementById('loginUser').value.trim(); const p=document.getElementById('loginPass').value; if(u===cfg.user && p===cfg.pass){ teacherLogged=true; closeLogin(); showTab('teacher'); fetchFromSupabase(); } else { document.getElementById('loginMsg').textContent='帳號或密碼錯誤'; } }
+async function doLogin(){
+  const email=(document.getElementById('loginEmail').value||'').trim();
+  const pass=document.getElementById('loginPass').value;
+  const msg=document.getElementById('loginMsg');
+  const btn=document.getElementById('loginBtn');
+  if(!email||!pass){ msg.textContent='請輸入教師 Email 與密碼'; return; }
+  const supaUrl=getSupaUrl(); const supaKey=getSupaKey();
+  if(!supaUrl||!supaKey){ msg.textContent='尚未設定 Supabase，請先到後台設定填入 Supabase URL 與 Anon Key（或在檔案最上方填 EMBEDDED_ 設定）'; return; }
+  btn.textContent='登入中…'; btn.disabled=true; msg.textContent='';
+  try{
+    const res=await fetch(supaUrl.replace(/\/$/,'')+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':supaKey,'Content-Type':'application/json'},body:JSON.stringify({email,password:pass})});
+    const dataJ=await res.json().catch(()=>({}));
+    if(!res.ok){ msg.textContent = dataJ.msg || dataJ.error_description || '登入失敗，請檢查 Email / 密碼，或到 Supabase → Authentication → Users 確認帳號已建立'; btn.textContent='登入'; btn.disabled=false; return; }
+    // 成功：存 token + email
+    localStorage.setItem('shuren_teacher_token', dataJ.access_token||'');
+    localStorage.setItem('shuren_teacher_email', email);
+    if(dataJ.refresh_token) localStorage.setItem('shuren_teacher_refresh', dataJ.refresh_token);
+    teacherLogged=true; closeLogin(); showTab('teacher'); fetchFromSupabase();
+  }catch(e){ msg.textContent='連線失敗，請檢查網路或 Supabase URL'; }
+  btn.textContent='登入'; btn.disabled=false;
+}
+function doLogout(){ teacherLogged=false; localStorage.removeItem('shuren_teacher_token'); localStorage.removeItem('shuren_teacher_refresh'); showTab('student'); }
+function checkSavedLogin(){ const tok=localStorage.getItem('shuren_teacher_token'); if(tok){ teacherLogged=true; } }
 function openSettings(){ document.getElementById('settingsCard').scrollIntoView({behavior:'smooth'}); }
 function toggleCompact(){ compact=!compact; renderTeacher(); }
 function renderWishes(){ const wrap=document.getElementById('wishList'); wrap.innerHTML=''; for(let i=0;i<6;i++){ const div=document.createElement('div'); div.className='wish'; div.id='wish'+i; div.innerHTML=`<div style="display:flex;gap:12px"><div class="badge-no">${i+1}</div><div style="flex:1"><div style="display:flex;justify-content:space-between;align-items:center"><b>志願 ${i+1} ${i===0?'<span class="pill pill-amber">最想去</span>':''}</b><span class="mini">${i===0?'必填':'選填'}</span></div><div class="row3"><div><label>學校 ${i===0?'*':''}</label><input list="schoolList" data-f="school" placeholder="例：國立臺灣科技大學"></div><div><label>科系 ${i===0?'*':''}</label><input list="deptList" data-f="dept" placeholder="例：資訊管理系"></div><div><label>升學管道</label><select data-f="pipe"><option value="甄選入學">甄選入學</option><option value="技優甄審">技優甄審</option><option value="獨立招生">獨立招生</option><option value="還在考慮">還在考慮</option><option value="其他">其他</option></select></div></div><div class="mini-guide" data-guide-hint>💡 填科系後，這裡會即時出現該系的備審重點</div>
@@ -307,7 +329,7 @@ function printGuideTodo(){
   setTimeout(()=>window.print(), 600);
 }
 
-loadCfg(); loadData(); renderWishes(); updatePreview();
+loadCfg(); checkSavedLogin(); loadData(); renderWishes(); updatePreview();
 </script>
 </body>
 </html>
