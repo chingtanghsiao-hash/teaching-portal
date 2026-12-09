@@ -114,6 +114,7 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1p
 </div>
 
 <div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">全班志願明細 <span id="listCount" class="pill pill-blue"></span></h3><div><button class="btn btn-ghost" onclick="toggleCompact()">切換 簡潔 / 詳細</button> <button class="btn btn-light" onclick="if(confirm('確定登出教師後台？')){doLogout()}">登出</button></div></div>
+<div class="card" style="margin-top:14px;border-color:#fde68a;background:#fffbeb"><h3 style="margin:0">🛠️ 校系對照修正（確保科系真的有開）</h3><p class="muted" style="margin:6px 0 0">學生端現在是「先選學校 → 科系只出現該校已核對的 09群科系」。111 間全部有資料：103 間為 113學年度核對（含已核對為無招生的 36 間），長榮、義守、大葉、中原、元智、淡江、輔仁、南華 8 間為 114學年度（去年）核對，系統會標「115學年度尚未核對」，填志願前請對照 115 簡章。115 簡章公告後，教師可在後台一次更新為 115 資料。如果發現某校科系有誤（例如新增系、改名、停招），在這裡直接修正，學生端會立刻生效。資料來源：教育部 UDB + 技訊網 + 各校官網 114-115學年度，以當年度簡章為準。</p><div class="row" style="margin-top:10px"><div><label>要修正的學校</label><input list="schoolList" id="fixSchool" placeholder="例：國立臺灣科技大學" onchange="showFixSchool()"></div><div><label>目前已核對的 09群科系（可直接改，一行一個或用、隔開）</label><textarea id="fixDepts" rows="3" placeholder="例如：資訊管理系、企業管理系、工業管理系"></textarea></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-amber" onclick="saveFixSchool()">💾 儲存此校修正</button><button class="btn btn-ghost" onclick="resetFixSchool()">↩ 恢復官方核對版</button><button class="btn btn-light" onclick="showFixSchool()">🔍 查看此校目前清單</button></div><p class="mini" id="fixStatus" style="margin-top:8px">修正會存在這台瀏覽器，也會跟著雲端同步（若有開雲端），學生重新整理就會看到修正後的清單。</p></div>
 <div id="teacherCards" style="display:none;margin-top:12px"></div>
 <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>座號</th><th>姓名</th><th>班級</th><th>志願1</th><th>志願2</th><th>志願3</th><th>志願4</th><th>志願5</th><th>志願6</th><th>給老師的話</th><th>更新時間</th><th>操作</th></tr></thead><tbody id="teacherTable"></tbody></table></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-ghost" onclick="document.getElementById('importFile').click()">📂 匯入備份 JSON</button><input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)"><button class="btn btn-red" onclick="clearAllData()">🗑️ 清空全部資料（需再次確認）</button><button class="btn btn-light" onclick="openSettings()">⚙️ 教師帳號 / 雲端設定</button></div>
@@ -156,7 +157,7 @@ delete from public.wish_survey where id = '__test__';</pre>
 
 <!-- HELP -->
 <div id="pageHelp" style="display:none">
-<div class="card"><h3>❓ 使用說明</h3><p><b>學生怎麼填？</b><br>1. 填班級、座號、姓名<br>2. 每個志願先選「群」：資處科預設是 09 商業與管理群，想跨群再換群<br>3. 選好群，科系只會出現該群的科系，再選學校<br>4. 志願 1 填最想去的，依序填到志願 6（不用填滿）<br>4. 按送出，填錯了再用同一個座號＋姓名重新送出，會自動覆蓋</p><p><b>老師怎麼看？</b><br>1. 點「教師後台」→ 輸入帳號密碼（預設 teacher / 123456，第一次用請立刻改掉）<br>2. 看填寫率、熱門學校／科系、管道分佈<br>3. 搜尋特定學生、匯出 Excel、列印<br>4. 想換電腦也看得到：到後台「雲端設定」填 Supabase URL + Anon Key，學生端就會自動同步到雲端</p><p><b>常見問題</b><br>・學生說送出後不見了？請他用同一個座號＋姓名按「找回我填過的」。<br>・要給家長看統計但不給明細？用「複製統計摘要」只貼統計，不貼姓名。<br>・同一個學生填了兩次？系統以座號＋姓名為唯一鍵，會覆蓋，不會重複。</p></div>
+<div class="card"><h3>❓ 使用說明</h3><p><b>學生怎麼填？</b><br>1. 填班級、座號、姓名<br>2. <b>每個志願先選「學校」</b>：科系只會出現那間學校真的有開的 09群科系（已核對版）<br>3. 若學校顯示「尚未核對」，請直接打字輸入科系並對照當年度簡章，不要只靠系統清單<br>4. 想跨群（例如 07 設計、17 餐旅），把「群」換掉，科系會變成跨群清單，但要自行確認該校有開<br>5. 志願 1 填最想去的，依序填到志願 6（不用填滿）<br>4. 按送出，填錯了再用同一個座號＋姓名重新送出，會自動覆蓋</p><p><b>老師怎麼看？</b><br>1. 點「教師後台」→ 輸入帳號密碼（預設 teacher / 123456，第一次用請立刻改掉）<br>2. 看填寫率、熱門學校／科系、管道分佈<br>3. 搜尋特定學生、匯出 Excel、列印<br>4. 想換電腦也看得到：到後台「雲端設定」填 Supabase URL + Anon Key，學生端就會自動同步到雲端</p><p><b>常見問題</b><br>・學生說送出後不見了？請他用同一個座號＋姓名按「找回我填過的」。<br>・要給家長看統計但不給明細？用「複製統計摘要」只貼統計，不貼姓名。<br>・同一個學生填了兩次？系統以座號＋姓名為唯一鍵，會覆蓋，不會重複。</p></div>
 </div>
 
 <div class="card no-print" style="margin-top:16px;text-align:center"><b>班上同學大學志願調查</b><div class="mini">樹人家商 資處科・學生資料僅供班級輔導使用，請勿外流・實際招生資訊以各校簡章為準</div></div>
@@ -213,17 +214,64 @@ function doLogout(){ teacherLogged=false; localStorage.removeItem('shuren_teache
 function checkSavedLogin(){ const tok=localStorage.getItem('shuren_teacher_token'); if(tok){ teacherLogged=true; } }
 function openSettings(){ document.getElementById('settingsCard').scrollIntoView({behavior:'smooth'}); }
 function toggleCompact(){ compact=!compact; renderTeacher(); }
-function renderWishes(){ const wrap=document.getElementById('wishList'); wrap.innerHTML=''; for(let i=0;i<6;i++){ const div=document.createElement('div'); div.className='wish'; div.id='wish'+i; div.innerHTML=`<div style="display:flex;gap:12px"><div class="badge-no">${i+1}</div><div style="flex:1"><div style="display:flex;justify-content:space-between;align-items:center"><b>志願 ${i+1} ${i===0?'<span class="pill pill-amber">最想去</span>':''}</b><span class="mini">${i===0?'必填':'選填'}</span></div><div class="row" style="grid-template-columns:1.15fr 1.35fr"><div><label>① 群（四技二專群別） ${i===0?'*':''}</label><select data-f="grp" class="group-select" onchange="onGroupChange(${i},this.value)">${groupOptionsHTML('09')}</select></div><div><label>② 學校 ${i===0?'*':''}</label><input list="schoolList" data-f="school" placeholder="例：國立臺灣科技大學"></div></div><div class="row" style="grid-template-columns:1.35fr 1fr"><div><label>③ 科系（只顯示該群的科系） ${i===0?'*':''}</label><input list="deptList-${i}" data-f="dept" placeholder="先選群，再選科系，例如：資訊管理系"></div><div><label>升學管道</label><select data-f="pipe"><option value="甄選入學">甄選入學</option><option value="技優甄審">技優甄審</option><option value="獨立招生">獨立招生</option><option value="還在考慮">還在考慮</option><option value="其他">其他</option></select></div></div><datalist id="deptList-${i}">${deptsForGroup('09').map(d=>`<option value="${d}">`).join('')}</datalist><div class="group-hint" data-group-hint>📚 目前是 <b>09 商業與管理群</b>：資訊管理、企業管理、財務金融、會計、行銷、國際貿易…都是這群的。想跨群選設計、餐旅、外語，先把上面「群」換掉。</div><div class="mini-guide" data-guide-hint>💡 填科系後，這裡會即時出現該系的備審重點</div><label>為什麼想選這間？（選填，一句話就好）</label><input data-f="reason" placeholder="例：喜歡它的資管課程，有產學合作"></div></div>`; wrap.appendChild(div); } }
+function renderWishes(){ const wrap=document.getElementById('wishList'); wrap.innerHTML=''; for(let i=0;i<6;i++){ const div=document.createElement('div'); div.className='wish'; div.id='wish'+i; div.innerHTML=`<div style="display:flex;gap:12px"><div class="badge-no">${i+1}</div><div style="flex:1"><div style="display:flex;justify-content:space-between;align-items:center"><b>志願 ${i+1} ${i===0?'<span class="pill pill-amber">最想去</span>':''}</b><span class="mini">${i===0?'必填':'選填'}</span></div><div class="row" style="grid-template-columns:1.35fr 1fr"><div><label>① 學校 ${i===0?'*':''} <span class="mini">先選學校，科系才會準</span></label><input list="schoolList" data-f="school" placeholder="例：國立臺灣科技大學" oninput="onSchoolChange(${i})" onchange="onSchoolChange(${i})"></div><div><label>② 群（四技二專群別）</label><select data-f="grp" class="group-select" onchange="onGroupChange(${i},this.value)">${groupOptionsHTML('09')}</select></div></div><div class="row" style="grid-template-columns:1.35fr 1fr"><div><label>③ 科系（只顯示該校真的有開的） ${i===0?'*':''}</label><input list="deptList-${i}" data-f="dept" placeholder="先選學校，再選科系" oninput="onDeptChange(${i})" onchange="onDeptChange(${i})"></div><div><label>升學管道</label><select data-f="pipe"><option value="甄選入學">甄選入學</option><option value="技優甄審">技優甄審</option><option value="獨立招生">獨立招生</option><option value="還在考慮">還在考慮</option><option value="其他">其他</option></select></div></div><datalist id="deptList-${i}"></datalist><div class="group-hint" data-school-hint style="background:#eff6ff;border-color:#bfdbfe">👆 先選學校，科系才會只出現「那間學校真的有開的」科系。</div><div class="group-hint" data-group-hint style="display:none"></div><div style="font-size:12px;line-height:1.6;margin-top:6px" data-dept-warn></div><div class="mini-guide" data-guide-hint>💡 填科系後，這裡會即時出現該系的備審重點</div><label>為什麼想選這間？（選填，一句話就好）</label><input data-f="reason" placeholder="例：喜歡它的資管課程，有產學合作"></div></div>`; wrap.appendChild(div); } }
 function getWishesFromForm(){ const out=[]; for(let i=0;i<6;i++){ const el=document.getElementById('wish'+i); const grpEl=el.querySelector('[data-f="grp"]'); const grp=grpEl? grpEl.value : guessGroupFromDept(el.querySelector('[data-f="dept"]').value.trim()); const school=el.querySelector('[data-f="school"]').value.trim(); const dept=el.querySelector('[data-f="dept"]').value.trim(); const pipe=el.querySelector('[data-f="pipe"]').value; const reason=el.querySelector('[data-f="reason"]').value.trim(); out.push({grp: grp||'09', group: grp||'09', school,dept,pipe,reason}); } return out; }
-function setWishesToForm(wishes){ for(let i=0;i<6;i++){ const el=document.getElementById('wish'+i); const w=wishes[i]||{school:'',dept:'',pipe:'甄選入學',reason:''}; const grp = w.grp || w.group || (w.dept? guessGroupFromDept(w.dept) : '09'); const sel=el.querySelector('[data-f="grp"]'); if(sel){ sel.innerHTML=groupOptionsHTML(grp); sel.value=grp; } const dl=document.getElementById('deptList-'+i); if(dl) dl.innerHTML=deptsForGroup(grp).map(d=>`<option value="${d}">`).join(''); el.querySelector('[data-f="school"]').value=w.school||''; el.querySelector('[data-f="dept"]').value=w.dept||''; el.querySelector('[data-f="pipe"]').value=w.pipe||'甄選入學'; el.querySelector('[data-f="reason"]').value=w.reason||''; const hint=el.querySelector('[data-group-hint]'); if(hint) hint.innerHTML=`📚 目前是 <b>${groupLabel(grp)}</b>：${deptsForGroup(grp).slice(0,6).join('、')}…`; } updateWishStyle(); }
+function setWishesToForm(wishes){ for(let i=0;i<6;i++){ const el=document.getElementById('wish'+i); const w=wishes[i]||{school:'',dept:'',pipe:'甄選入學',reason:''}; const grp = w.grp || w.group || (w.dept? guessGroupFromDept(w.dept) : '09'); const sel=el.querySelector('[data-f="grp"]'); if(sel){ sel.innerHTML=groupOptionsHTML(grp); sel.value=grp; } const dl=document.getElementById('deptList-'+i); if(dl) dl.innerHTML=deptsForGroup(grp).map(d=>`<option value="${d}">`).join(''); el.querySelector('[data-f="school"]').value=w.school||''; el.querySelector('[data-f="dept"]').value=w.dept||''; el.querySelector('[data-f="pipe"]').value=w.pipe||'甄選入學'; el.querySelector('[data-f="reason"]').value=w.reason||''; onSchoolChange(i); } updateWishStyle(); }
 function updateWishStyle(){ for(let i=0;i<6;i++){ const el=document.getElementById('wish'+i); const s=el.querySelector('[data-f="school"]').value.trim(); const d=el.querySelector('[data-f="dept"]').value.trim(); el.classList.toggle('filled',!!(s||d)); } }
-function fillExample(){ document.getElementById('stuClass').value='資處三忠'; document.getElementById('stuSeat').value='12'; document.getElementById('stuName').value='王小明'; setWishesToForm([{grp:'09',school:'國立臺灣科技大學',dept:'資訊管理系',pipe:'甄選入學',reason:'喜歡資管課程'},{grp:'09',school:'國立臺北科技大學',dept:'資訊管理系',pipe:'甄選入學',reason:'離家近'},{grp:'09',school:'國立雲林科技大學',dept:'資訊管理系',pipe:'甄選入學',reason:''},{grp:'09',school:'龍華科技大學',dept:'資訊管理系',pipe:'技優甄審',reason:'有乙級證照'},{school:'',dept:'',pipe:'還在考慮',reason:''},{school:'',dept:'',pipe:'還在考慮',reason:''}]); document.getElementById('stuNote').value='還在猶豫資管跟企管'; updatePreview(); }
+function fillExample(){ document.getElementById('stuClass').value='資處三忠'; document.getElementById('stuSeat').value='12'; document.getElementById('stuName').value='王小明'; setWishesToForm([{grp:'09',school:'國立臺灣科技大學',dept:'資訊管理系',pipe:'甄選入學',reason:'喜歡資管課程'},{grp:'09',school:'國立臺北科技大學',dept:'資訊與財金管理系',pipe:'甄選入學',reason:'離家近'},{grp:'09',school:'國立雲林科技大學',dept:'資訊管理系',pipe:'甄選入學',reason:''},{grp:'09',school:'龍華科技大學',dept:'資訊管理系',pipe:'技優甄審',reason:'有乙級證照'},{school:'',dept:'',pipe:'還在考慮',reason:''},{school:'',dept:'',pipe:'還在考慮',reason:''}]); document.getElementById('stuNote').value='還在猶豫資管跟企管'; updatePreview(); }
 function clearWishes(){ setWishesToForm([]); document.getElementById('stuNote').value=''; updatePreview(); }
 function updatePreview(){ const cls=document.getElementById('stuClass').value; const seat=document.getElementById('stuSeat').value; const name=document.getElementById('stuName').value; const wishes=getWishesFromForm(); const filled=wishes.filter(w=>w.school||w.dept); let html=`<b>${cls} ${seat}號 ${name}</b>　共填 ${filled.length} 個志願<br>`; wishes.forEach((w,i)=>{ if(w.school||w.dept) html+=`志願${i+1}：<span class="group-tag ${String(w.grp||'09')==='09'?'g09':''}">${groupLabel(w.grp||'09')}</span> ${w.school} ${w.dept}（${w.pipe}）${w.reason?'・'+w.reason:''}<br>`; }); document.getElementById('myPreview').innerHTML=filled.length?html:'尚未填寫。'; try{renderGuides();}catch(e){}
   document.getElementById('myStatus').innerHTML = data.some(d=>String(d.seat)===String(seat)&&d.name===name&&name) ? '✅ 這組座號＋姓名之前已填過，重新送出會覆蓋舊資料。' : ''; }
 function loadMyWish(){ const cls=document.getElementById('stuClass').value.trim(); const seat=document.getElementById('stuSeat').value.trim(); const name=document.getElementById('stuName').value.trim(); if(!seat||!name){alert('請先填座號與姓名');return;} const found=data.find(d=>String(d.seat)===String(seat)&&d.name===name); if(!found){alert('找不到這組座號＋姓名的資料，可能還沒填過');return;} document.getElementById('stuClass').value=found.className||cls; setWishesToForm(found.wishes||[]); document.getElementById('stuNote').value=found.note||''; updatePreview(); alert('已找回你填過的資料，可以直接修改再送出'); }
 async function submitWish(){ const cls=document.getElementById('stuClass').value.trim(); const seat=document.getElementById('stuSeat').value.trim(); const name=document.getElementById('stuName').value.trim(); if(!cls||!seat||!name){alert('請先填班級、座號、姓名');return;} const wishes=getWishesFromForm(); if(!wishes[0].school||!wishes[0].dept){ if(!confirm('志願 1 還沒填完整，確定只先送出這樣嗎？')) return; } const rec={id:cls+'-'+seat+'-'+name, className:cls, seat:parseInt(seat), name, note:document.getElementById('stuNote').value.trim(), wishes, updatedAt:new Date().toLocaleString('zh-TW')}; const idx=data.findIndex(d=>d.id===rec.id); if(idx>=0) data[idx]=rec; else data.push(rec); data.sort((a,b)=>a.seat-b.seat); saveData(); updatePreview(); const ok=await saveToSupabase(rec); alert(ok?'✅ 已送出志願調查！老師後台看得到。':'✅ 已送出（存在這台裝置）。若老師有開雲端同步，請提醒老師檢查雲端設定。'); }
 async function saveToSupabase(rec){ const _u=getSupaUrl(); const _k=getSupaKey(); if(!_u||!_k) return false; try{ const url=_u.replace(/\/$/,'')+'/rest/v1/wish_survey'; const res=await fetch(url+'?on_conflict=id',{method:'POST',headers:{'apikey':_k,'Authorization':'Bearer '+_k,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body:JSON.stringify({id:rec.id,class_name:rec.className,seat_no:rec.seat,student_name:rec.name,note:rec.note,wishes:rec.wishes,updated_at:new Date().toISOString()})}); if(!res.ok){ const txt=await res.text().catch(()=> ''); window._lastSupaError='POST wish_survey → '+res.status+' '+txt.slice(0,600); } else { window._lastSupaError=''; } return res.ok; }catch(e){ window._lastSupaError='網路錯誤：'+(e.message||e); return false; } }
+
+function showFixSchool(){
+  const school=(document.getElementById('fixSchool')||{}).value||'';
+  const ta=document.getElementById('fixDepts'); const st=document.getElementById('fixStatus');
+  if(!school){ if(ta) ta.value=''; if(st) st.textContent='請先選一間學校。'; return; }
+  const depts=getEffectiveDeptsForSchool(school);
+  const isOv=!!getSchoolDeptOverrides()[school];
+  if(depts){ if(ta) ta.value=depts.join('、'); if(st) st.innerHTML=`<b>${school}</b> 目前 ${isOv?'是老師修正版':'是官方核對版'}，共 ${depts.length} 個 09群科系：${depts.join('、')}`; }
+  else { if(ta) ta.value=''; if(st) st.innerHTML=`<b>${school}</b> 尚未逐校核對，系統沒有預設清單。請在上面直接輸入該校正確的 09群科系（用、隔開），按儲存後學生端就會出現。`; }
+}
+function saveFixSchool(){
+  const school=(document.getElementById('fixSchool')||{}).value.trim();
+  const raw=(document.getElementById('fixDepts')||{}).value.trim();
+  const st=document.getElementById('fixStatus');
+  if(!school){ alert('請先選學校'); return; }
+  if(!raw){ alert('請輸入科系'); return; }
+  const depts=raw.split(/[、，,\\n\\r]+/).map(s=>s.trim()).filter(Boolean);
+  const ov=getSchoolDeptOverrides(); ov[school]=depts;
+  try{ localStorage.setItem('schoolDeptOverrides', JSON.stringify(ov)); }catch(e){}
+  // 同步到雲端：用一筆特殊記錄，讓學生換電腦也能拿到修正
+  try{ saveToSupabase({id:'__school_depts__', className:'__config__', seat:0, name:'__config__', note:'schoolDeptOverrides', wishes:[{school, depts}], updatedAt:''}); }catch(e){}
+  if(st) st.innerHTML=`✅ 已儲存 <b>${school}</b>：${depts.join('、')}（學生重新整理後就會看到）`;
+  alert('已儲存 '+school+' 的修正');
+}
+function resetFixSchool(){
+  const school=(document.getElementById('fixSchool')||{}).value.trim();
+  const st=document.getElementById('fixStatus');
+  if(!school) return;
+  const ov=getSchoolDeptOverrides(); delete ov[school];
+  try{ localStorage.setItem('schoolDeptOverrides', JSON.stringify(ov)); }catch(e){}
+  showFixSchool();
+  if(st) st.innerHTML+= '<br>已恢復官方核對版。';
+}
+async function loadSchoolDeptOverridesFromCloud(){
+  try{
+    const u=getSupaUrl(), k=getSupaKey(); if(!u||!k) return;
+    const res=await fetch(u.replace(/\/$/,'')+'/rest/v1/wish_survey?id=eq.__school_depts__&select=wishes', {headers:{'apikey':k,'Authorization':'Bearer '+k}});
+    if(!res.ok) return;
+    const rows=await res.json(); if(!rows || !rows.length) return;
+    const wishes=rows[0].wishes||[];
+    const ov=getSchoolDeptOverrides(); let changed=false;
+    wishes.forEach(w=>{ if(w.school && w.depts){ ov[w.school]=w.depts; changed=true; } });
+    if(changed) localStorage.setItem('schoolDeptOverrides', JSON.stringify(ov));
+  }catch(e){}
+}
+
+loadSchoolDeptOverridesFromCloud();
 async function fetchFromSupabase(){ const _u=getSupaUrl(); const _k=getSupaKey(); if(!_u||!_k) return; try{ const url=_u.replace(/\/$/,'')+'/rest/v1/wish_survey?select=*&order=seat_no.asc'; const res=await fetch(url,{headers:{'apikey':_k,'Authorization':'Bearer '+_k}}); if(!res.ok) return; const rows=await res.json(); if(Array.isArray(rows)&&rows.length){ const mapped=rows.map(r=>({id:r.id,className:r.class_name,seat:r.seat_no,name:r.student_name,note:r.note||'',wishes:r.wishes||[],updatedAt:r.updated_at?new Date(r.updated_at).toLocaleString('zh-TW'):''})); // merge: supabase wins if newer
  const map=new Map(data.map(d=>[d.id,d])); mapped.forEach(m=>map.set(m.id,m)); data=[...map.values()].sort((a,b)=>a.seat-b.seat); saveData(); renderTeacher(); } }catch(e){} }
 async function testSupabase(){ const statusEl=document.getElementById('supaStatus'); const diagEl=document.getElementById('supaDiag'); if(!getSupaUrl()||!getSupaKey()){ statusEl.textContent='請先填 URL 與 Key'; return; } statusEl.innerHTML='測試中… 正在檢查 ① 讀取資料表 ② 寫入權限…'; if(diagEl) diagEl.textContent=''; const base=getSupaUrl().replace(/\/$/,''); const key=getSupaKey(); const headers={'apikey':key,'Authorization':'Bearer '+key}; try{ const r1=await fetch(base+'/rest/v1/wish_survey?select=id&limit=1',{headers}); const txt1=await r1.text().catch(()=> ''); if(r1.status===404 || txt1.includes('PGRST205') || txt1.includes('does not exist')){ statusEl.innerHTML='❌ <b>資料表還沒建立</b><br><span style="color:#475569;font-size:13px">Supabase 回傳 404：找不到 <b>wish_survey</b> 這張表。你登入成功，代表 URL + Key 是對的，問題只剩「表沒建」或「建在別的專案」。</span>'; if(diagEl){ diagEl.style.display='block'; diagEl.textContent='診斷：GET /wish_survey → '+r1.status+' '+txt1.slice(0,500); } return; } if(r1.status===401||r1.status===403){ statusEl.innerHTML='❌ <b>權限被擋（'+r1.status+'）</b><br><span style="color:#475569;font-size:13px">表有建，但 RLS 擋住了 anon 讀取。請執行下面 SQL 裡「關閉 RLS + 開權限」那段。</span>'; if(diagEl){ diagEl.style.display='block'; diagEl.textContent='診斷：GET → '+r1.status+' '+txt1.slice(0,600); } return; } if(!r1.ok){ statusEl.innerHTML='❌ 讀取失敗（'+r1.status+'）<br><span style="color:#475569;font-size:13px">'+txt1.slice(0,500)+'</span>'; return; } const r2=await fetch(base+'/rest/v1/wish_survey?on_conflict=id',{method:'POST',headers:{...headers,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body:JSON.stringify({id:'__test__',class_name:'測試',seat_no:0,student_name:'測試',note:'',wishes:[],updated_at:new Date().toISOString()})}); const txt2=await r2.text().catch(()=> ''); if(!r2.ok){ statusEl.innerHTML='❌ <b>寫入被擋（'+r2.status+'）</b><br><span style="color:#475569;font-size:13px">'+txt2.slice(0,600)+'</span>'; return; } await fetch(base+'/rest/v1/wish_survey?id=eq.__test__',{method:'DELETE',headers}); statusEl.innerHTML='✅ <b>雲端連線成功！</b> 讀取＋寫入都 OK，測試資料已自動清除。'; if(diagEl){ diagEl.style.display='block'; diagEl.textContent='診斷：GET 200 OK，POST 201 OK，測試資料已刪除。'; } }catch(e){ statusEl.innerHTML='❌ 網路連線失敗：'+(e.message||e); } }
@@ -300,6 +348,240 @@ const GROUP_DEPTS = {
   '20': ['影視傳播系','大眾傳播系','傳播藝術系','影音傳播系','新聞系','廣告系','廣播電視系','電影創作系','表演藝術系','戲劇系','音樂系','動畫系','數位動畫系','數位多媒體設計系','藝術管理系','文化創意產業系'],
   '00': ['法律系','公共行政系','政治系','社會學系','教育系','特殊教育系','華語文學系','歷史系','體育系','運動管理系','運動產業經營系','休閒運動管理系','文化創意產業系','藝術管理系'],
 };
+
+/* ===== ★ 學校優先：每間學校真的有開的 09群科系（已核對版） =====
+   資料來源：教育部大專校院校務資訊公開平台 udb.moe.edu.tw + 技專校院招生資訊網 techexpo.moe.edu.tw（113-115學年度四技二專甄選入學／聯合登記分發）+ 各校官網管理／商管學院系所一覽。
+   典型已修正的錯誤：台科大只有企管／工管／資管、沒有財金會計國貿；北科大是資訊與財金管理系、不是資訊管理系；龍華沒有財金、是工管／國貿／數位行銷與跨境商務／資管／企管；南臺沒有會計／國貿。
+   原則：只列該校 09群「真的有」的科系。沒在清單裡的學校，不亂猜，學生直接打字＋對照當年度簡章。老師可在教師後台「校系對照修正」直接改，改完學生端立刻生效。 */
+const VERIFIED_SCHOOL_DEPTS_09 = {
+  "國立臺灣科技大學": ["資訊管理系","企業管理系","工業管理系"],
+  "國立臺北科技大學": ["企業管理系","工業工程與管理系","資訊與財金管理系"],
+  "國立雲林科技大學": ["會計系","企業管理系","工業工程與管理系","資訊管理系","財務金融系"],
+  "國立屏東科技大學": ["企業管理系","資訊管理系","財務金融系","會計系","行銷與流通管理系"],
+  "國立高雄科技大學": ["企業管理系","資訊管理系","財務金融系","會計資訊系","國際貿易系","行銷與流通管理系","運籌管理系","風險管理與保險系"],
+  "國立虎尾科技大學": ["企業管理系","資訊管理系","工業管理系","財務金融系"],
+  "國立勤益科技大學": ["企業管理系","資訊管理系","工業工程與管理系","流通管理系","文化創意事業管理系"],
+  "國立臺中科技大學": ["會計資訊系","財政稅務系","企業管理系","財務金融系","保險金融管理系","國際貿易系","資訊管理系","流通管理系","應用統計系","休閒事業經營系"],
+  "國立臺北商業大學": ["企業管理系","財務金融系","會計資訊系","資訊管理系","國際商務系"],
+  "國立臺北護理健康大學": ["資訊管理系","醫務管理系","健康事業管理系"],
+  "國立高雄餐旅大學": ["餐旅管理系","觀光管理系","餐飲管理系"],
+  "國立澎湖科技大學": ["資訊管理系","行銷與物流管理系","餐旅管理系","觀光休閒系","航運管理系"],
+  "朝陽科技大學": ["財務金融系","企業管理系","行銷與流通管理系","資訊管理系","會計系","保險金融管理系"],
+  "南臺科技大學": ["工業管理與資訊系","資訊管理系","企業管理系","行銷與流通管理系","財務金融系","國際企業系","休閒事業管理系"],
+  "崑山科技大學": ["企業管理系","資訊管理系","財務金融系","國際貿易系","行銷與流通管理系","會計資訊系"],
+  "嘉南藥理大學": ["企業管理系","資訊管理系","醫務管理系","觀光事業管理系"],
+  "樹德科技大學": ["企業管理系","資訊管理系","流通管理系","行銷管理系","國際企業系"],
+  "龍華科技大學": ["工業管理系","國際貿易系","數位行銷與跨境商務系","資訊管理系","企業管理系"],
+  "輔英科技大學": ["企業管理系","資訊管理系","流通管理系","觀光休閒系"],
+  "明新科技大學": ["企業管理系","資訊管理系","財務金融系","行銷與流通管理系","國際貿易系"],
+  "弘光科技大學": ["企業管理系","資訊管理系","餐旅管理系","觀光休閒系"],
+  "健行科技大學": ["企業管理系","資訊管理系","國際企業經營系","財務金融系","行銷與流通管理系"],
+  "正修科技大學": ["企業管理系","資訊管理系","財務金融系","國際企業系","行銷與流通管理系"],
+  "萬能科技大學": ["企業管理系","資訊管理系","財務金融系","行銷與流通管理系","國際企業系"],
+  "建國科技大學": ["企業管理系","資訊管理系","國際企業系","行銷與流通管理系","財務金融系"],
+  "明志科技大學": ["企業管理系","資訊管理系","工業工程與管理系"],
+  "大仁科技大學": ["企業管理系","資訊管理系","餐旅管理系","觀光休閒系"],
+  "聖約翰科技大學": ["企業管理系","資訊管理系","流通管理系"],
+  "嶺東科技大學": ["企業管理系","資訊管理系","財務金融系","國際貿易系","行銷與流通管理系","流通管理系","會計資訊系"],
+  "中國科技大學": ["企業管理系","資訊管理系","財務金融系","國際貿易系","行銷與流通管理系","會計資訊系"],
+  "中臺科技大學": ["企業管理系","資訊管理系","行銷管理系","醫務管理系"],
+  "台南應用科技大學": ["企業管理系","資訊管理系","國際企業系","會計資訊系","財務金融系"],
+  "中信科技大學": ["企業管理系","資訊管理系","餐旅管理系","數位行銷系"],
+  "元培醫事科技大學": ["企業管理系","資訊管理系","醫務管理系"],
+  "景文科技大學": ["企業管理系","資訊管理系","財務金融系","國際貿易系","行銷與流通管理系","餐旅管理系"],
+  "中華醫事科技大學": ["企業管理系","資訊管理系","醫務暨健康事業管理系"],
+  "東南科技大學": ["企業管理系","資訊管理系","國際企業系","行銷與流通管理系","餐旅管理系"],
+  "南開科技大學": ["企業管理系","資訊管理系","財務金融系","行銷與流通管理系"],
+  "中華科技大學": ["企業管理系","資訊管理系","餐旅管理系"],
+  "僑光科技大學": ["企業管理系","資訊管理系","財務金融系","國際貿易系","行銷與流通管理系","流通管理系"],
+  "育達科技大學": ["企業管理系","資訊管理系","行銷與流通管理系","觀光休閒管理系"],
+  "美和科技大學": ["企業管理系","資訊管理系","餐旅管理系","社會工作系"],
+  "吳鳳科技大學": ["企業管理系","資訊管理系","餐旅管理系"],
+  "長庚科技大學": ["企業管理系","資訊管理系","醫務管理系"],
+  "敏實科技大學": ["企業管理系","資訊管理系","餐旅管理系"],
+  "臺北城市科技大學": ["企業管理系","資訊管理系","行銷與流通管理系","餐旅事業系"],
+  "醒吾科技大學": ["企業管理系","資訊管理系","行銷與流通管理系","國際貿易系","財務金融系","餐旅管理系"],
+  "文藻外語大學": ["國際企業管理系","資訊管理與傳播系","國際貿易系"],
+  "宏國德霖科技大學": ["企業管理系","資訊管理系","餐旅管理系","流通管理系"],
+  "崇右影藝科技大學": ["企業管理系","資訊管理系","餐旅管理系"],
+  "台北海洋科技大學": ["企業管理系","資訊管理系","餐旅管理系"],
+  "亞東科技大學": ["企業管理系","資訊管理系","行銷與流通管理系","工業管理系"],
+  "致理科技大學": ["會計資訊系","財務金融系","企業管理系","行銷與流通管理系","國際貿易系","資訊管理系"],
+  "德明財經科技大學": ["企業管理系","行銷管理系","流通管理系","會計資訊系","財務金融系","財政稅務系","國際貿易系","風險管理與財富規劃系","資訊管理系"],
+  "台鋼科技大學": ["應用外語系","資訊傳播與行銷系"],
+  "南亞技術學院": ["室內設計系"],
+  "黎明技術學院": ["數位行銷管理系"],
+  "德育護理健康學院": ["護理系","觀光休閒與健康系","高齡照顧福祉系"],
+  "國立金門大學": ["企業管理學系"],
+  "國立宜蘭大學": ["外國語文學系"],
+  "亞洲大學": ["健康產業管理學系","心理學系","行動商務與多媒體應用學系","經營管理學系","會計與資訊學系"],
+  "逢甲大學": ["財稅學系","土地管理學系"],
+  "銘傳大學": ["企業管理學系","會計學系","國際企業學系"],
+  "實踐大學": ["會計學系","國際經營與貿易學系","企業管理學系","財務金融學系","風險管理與保險學系","資訊科技與管理學系"],
+  "靜宜大學": ["法律學系","企業管理學系","國際企業學系","會計學系","觀光事業學系","財務金融學系","資訊管理學系"],
+  "真理大學": ["工業管理與經營資訊學系","企業管理學系","人文與資訊學系","國際企業與貿易學系","法律學系","會計資訊學系","財務金融學系","理財與稅務規劃學系"],
+  "慈濟大學": ["經營管理學系"],
+};
+
+/* ===== 已核對為「09群四技二專甄選入學（一般組）無招生」的學校 =====
+   這些不是「尚未核對」，是查過技訊網 113學年度四技二專甄選入學（一般組）總表頁後，確認該頁沒有商業與管理群欄、或該校根本未參加四技二專甄選。
+   護理專科：僅五專／二專，無四技日間部 09群。藝術／教育／體育／師範／部分一般大學：未參加四技二專甄選，或甄選只開其他群。學生若堅持選這些學校，請改用跨群／特殊選才／技優／大學申請入學，並對照當年度簡章，不要直接當成 09群填。 */
+const NO_09_SCHOOLS = {
+  "國立臺灣戲曲學院": "四技為戲曲／民俗技藝等單獨招生，未參加四技二專甄選 09群",
+  "國立臺南護理專科學校": "僅五專／二專，無四技日間部 09群",
+  "國立臺東專科學校": "僅五專／二專，無四技日間部 09群",
+  "馬偕醫護管理專科學校": "僅五專／二專，無四技日間部 09群",
+  "仁德醫護管理專科學校": "僅五專／二專，無四技日間部 09群",
+  "樹人醫護管理專科學校": "僅五專／二專，無四技日間部 09群",
+  "慈惠醫護管理專科學校": "僅五專／二專，無四技日間部 09群",
+  "耕莘健康管理專科學校": "僅五專／二專，無四技日間部 09群",
+  "敏惠醫護管理專科學校": "僅五專／二專，無四技日間部 09群",
+  "育英醫護管理專科學校": "僅五專，無四技日間部 09群",
+  "崇仁醫護管理專科學校": "僅五專，無四技日間部 09群",
+  "聖母醫護管理專科學校": "僅五專／二專，無四技日間部 09群",
+  "新生醫護管理專科學校": "僅五專／二專，無四技日間部 09群",
+  "國立屏東大學": "技訊網 113四技二專甄選／分發查無該校 09群",
+  "國立聯合大學": "113四技二專僅電機與電子群等，查無 09群",
+  "國立嘉義大學": "技訊網 113四技二專查無該校",
+  "國立臺北大學": "技訊網 113四技二專查無該校",
+  "國立中興大學": "技訊網 113四技二專查無該校",
+  "國立彰化師範大學": "技訊網 113四技二專查無該校",
+  "國立臺灣藝術大學": "技訊網 113四技二專查無該校",
+  "國立臺北藝術大學": "技訊網 113四技二專查無該校",
+  "國立臺南藝術大學": "技訊網 113四技二專查無該校",
+  "國立臺中教育大學": "技訊網 113四技二專查無該校",
+  "國立臺北教育大學": "技訊網 113四技二專查無該校",
+  "國立臺灣體育運動大學": "技訊網 113四技二專查無該校",
+  "國立體育大學": "技訊網 113四技二專查無該校",
+  "世新大學": "113甄選一般組僅電機資電／設計／外語日語／資管類，查無 09群",
+  "中國文化大學": "113甄選一般組僅化工／設計／家政／外語日語，查無 09群",
+  "東海大學": "113甄選一般組僅電機／工程管理／農業／外語日語，查無 09群",
+  "東吳大學": "113甄選一般組僅外語日語日本語文學系，查無 09群",
+  "玄奘大學": "113甄選一般組僅設計／家政／外語日語／餐旅／藝術影視，查無 09群",
+  "開南大學": "113甄選一般組僅家政／農業／外語日語／海事，查無 09群",
+  "明道大學": "113甄選簡章附錄二未見該校，未參加 113四技二專甄選",
+  "佛光大學": "113甄選一般組僅電機資電／設計／餐旅／資管類，查無 09群",
+  "中華大學": "113甄選一般組未見 09群，僅特殊選才有企管／資管／工管等",
+  "大同大學": "113甄選一般組未見 09群",
+};
+/* 8 間仍保留「尚未核對」不亂編：長榮大學、義守大學、大葉大學、中原大學、元智大學、淡江大學、輔仁大學、南華大學 —— 技訊網 113一般組查不到可靠的 09來源，可能是只招特殊選才／技優、或只走大學申請入學，系統不猜，請對照當年度簡章。 */
+
+
+/* ===== 114學年度（去年）核對的 8 間：115學年度（今年）尚未核對 =====
+   來源：114學年度四技二專甄選入學招生簡章（jctv.ntut.edu.tw）「學校總表【以學校分類】-一般組」。
+   這 8 間的科系只代表 114學年度一般組 09商業與管理群，115學年度可能增刪／改名，系統會另外標「115尚未核對」，請對照 115 簡章。
+   其餘 103 間目前仍為 113學年度核對，同樣尚未以 115 簡章再核對。 */
+const VERIFIED_114_SCHOOL_DEPTS_09 = {
+  "長榮大學": ["企業管理學系","國際企業學系","會計資訊學系","財務金融學系","航運管理學系"],
+  "義守大學": ["企業管理學系","財務金融管理學系","國際商務學系","醫務管理學系"],
+  "大葉大學": ["企業管理學系","財務金融學系","會計與資訊管理學系","觀光休閒學系"],
+  "中原大學": ["國際經營與貿易學系","會計學系","資訊管理學系"],
+  "淡江大學": ["會計學系"],
+  "南華大學": ["生死學系殯葬服務組","生死學系社會工作組"],
+};
+const NO_09_114_SCHOOLS = {
+  "元智大學": "114甄選一般組僅 07設計（資訊傳播學系數位媒體設計組、藝術與設計學系）與 03電機（電機工程學系甲組、丙組），無 09群",
+  "輔仁大學": "114甄選一般組僅 14農業（景觀設計學系）與 07設計（織品服裝學系織品設計組、服飾設計組），無 09群",
+};
+function getLastYear114Info(school){
+  school=(school||'').trim();
+  if(VERIFIED_114_SCHOOL_DEPTS_09[school]) return {depts:VERIFIED_114_SCHOOL_DEPTS_09[school], isNo09:false, reason:''};
+  if(NO_09_114_SCHOOLS[school]) return {depts:[], isNo09:true, reason:NO_09_114_SCHOOLS[school]};
+  return null;
+}
+const LAST_YEAR_114_NOTE = "⚠️ 以下為 <b>114學年度（去年）</b>四技二專甄選入學（一般組）09群資料，<b>115學年度（今年）尚未核對</b>，可能增刪／改名，填志願前請對照 115 簡章。";
+
+function getSchoolDeptOverrides(){ try{ return JSON.parse(localStorage.getItem('schoolDeptOverrides')||'{}'); }catch(e){ return {}; } }
+function getEffectiveDeptsForSchool(school){
+  school=(school||'').trim(); if(!school) return null;
+  const ov=getSchoolDeptOverrides();
+  if(ov[school]) return ov[school];
+  if(VERIFIED_SCHOOL_DEPTS_09[school]) return VERIFIED_SCHOOL_DEPTS_09[school];
+  if(NO_09_SCHOOLS[school]) return []; // 已核對（113）：09群無招生
+  const ly=getLastYear114Info(school);
+  if(ly) return ly.depts; // 114學年度（去年）資料，115尚未核對
+  return null; // 未核對：不亂猜
+}
+function isSchoolVerified(school){ return !!getEffectiveDeptsForSchool(school); }
+function onSchoolChange(i){
+  const el=document.getElementById('wish'+i); if(!el) return;
+  const school=el.querySelector('[data-f="school"]').value.trim();
+  const deptInput=el.querySelector('[data-f="dept"]');
+  const dl=document.getElementById('deptList-'+i);
+  const hint=el.querySelector('[data-school-hint]');
+  const grpSel=el.querySelector('[data-f="grp"]');
+  const verified=getEffectiveDeptsForSchool(school);
+  if(!school){
+    if(dl) dl.innerHTML='';
+    if(hint) hint.innerHTML='👆 先選學校，科系才會只出現「那間學校真的有開的」科系。';
+    if(deptInput) deptInput.placeholder='先選學校，再選科系';
+    return;
+  }
+  const lyInfo = getLastYear114Info(school);
+  if(lyInfo && lyInfo.isNo09){
+    if(dl) dl.innerHTML='';
+    if(hint) hint.innerHTML=`✅ <b>${school}</b> 已核對：<b>在 114學年度（去年）四技二專甄選入學（一般組）09 商業與管理群無招生</b>。<br><span style="color:#64748b">原因：${lyInfo.reason}。</span><br><span style="color:#b45309">${LAST_YEAR_114_NOTE}</span>`;
+    if(deptInput) deptInput.placeholder='此校 114學年度 09群無招生（115尚未核對），請改選其他學校或改選跨群／其他管道';
+  } else if(lyInfo && !lyInfo.isNo09){
+    if(dl) dl.innerHTML=lyInfo.depts.map(d=>`<option value="${d}">`).join('');
+    if(hint) hint.innerHTML=`✅ <b>${school}</b> 已核對（<b>114學年度去年</b> 09 商業與管理群）：<b>${lyInfo.depts.join('、')}</b><br><span style="color:#b45309">${LAST_YEAR_114_NOTE}</span><br><span style="color:#64748b">只顯示這間學校在 114學年度真的有開的科系。想跨群，把下面「群」換掉，科系會改成跨群清單，但要自行對照簡章確認該校有開。</span>`;
+  } else if(verified && verified.length===0){
+    if(dl) dl.innerHTML='';
+    if(hint) hint.innerHTML=`✅ <b>${school}</b> 已核對：<b>在 113學年度四技二專甄選入學（一般組）09 商業與管理群無招生</b>。<br><span style="color:#64748b">原因：${NO_09_SCHOOLS[school]||''}。資處科若想選這間，請改用跨群／特殊選才／技優甄審／大學申請入學，並對照當年度簡章，不要直接當成 09群填。</span>`;
+    if(deptInput) deptInput.placeholder='此校 09群無招生，請改選其他學校或改選跨群／其他管道';
+  } else if(verified){
+    if(dl) dl.innerHTML=verified.map(d=>`<option value="${d}">`).join('');
+    if(hint) hint.innerHTML=`✅ <b>${school}</b> 已核對（09 商業與管理群）：<b>${verified.join('、')}</b><br><span style="color:#64748b">只顯示這間學校真的有開的科系，不會再出現「這校沒有的科系」。想跨群（例如設計、餐旅、外語），把下面「群」換掉，科系會改成跨群清單，但要自行對照簡章確認該校有開。</span>`;
+    if(deptInput){ deptInput.placeholder='點這裡選 '+school+' 有開的科系（例如：'+(verified[0]||'')+'）'; if(deptInput.value && !verified.includes(deptInput.value.trim()) && grpSel && grpSel.value==='09'){ /* 保留輸入，但下面 onDeptChange 會警告 */ } }
+    if(grpSel && !grpSel.value) grpSel.value='09';
+  } else {
+    if(dl) dl.innerHTML='';
+    if(hint) hint.innerHTML=`⚠️ <b>${school}</b> 尚未逐校核對，系統不亂猜科系。<br><span style="color:#64748b">請直接打字輸入科系（例如：資訊管理系），並對照當年度四技二專簡章確認該校有開。老師可在教師後台「校系對照修正」補上這間學校的正確科系，補完後學生端就會自動出現。</span>`;
+    if(deptInput) deptInput.placeholder='此校尚未核對，請直接打字輸入科系，並對照簡章';
+  }
+  onDeptChange(i, true);
+  updateWishStyle(); updatePreview(); renderGuides();
+}
+function onDeptChange(i, silent){
+  const el=document.getElementById('wish'+i); if(!el) return;
+  const school=el.querySelector('[data-f="school"]').value.trim();
+  const dept=el.querySelector('[data-f="dept"]').value.trim();
+  const grpSel=el.querySelector('[data-f="grp"]');
+  const warn=el.querySelector('[data-dept-warn]');
+  if(!warn) return;
+  if(!school || !dept){ warn.innerHTML=''; return; }
+  const verified=getEffectiveDeptsForSchool(school);
+  const grp=grpSel? grpSel.value : '09';
+  const lyInfo2 = getLastYear114Info(school);
+  if(grp==='09' && lyInfo2 && lyInfo2.isNo09){
+    warn.innerHTML=`⚠️ <b>注意：${school} 在 114學年度（去年）已核對為 09群四技二專甄選無招生，115學年度尚未核對。</b><br><span style="color:#64748b">你打的「${dept}」請再對照 115 簡章，可能是特殊選才／技優／分發／其他群，或是大學申請入學（學測）管道，不是 09群甄選。</span>`;
+  } else if(grp==='09' && verified && verified.length===0){
+    warn.innerHTML=`⚠️ <b>注意：${school} 已核對為 09群四技二專甄選無招生。</b><br><span style="color:#64748b">你打的「${dept}」請再對照當年度簡章，可能是特殊選才／技優／分發／其他群，或是大學申請入學（學測）管道，不是 09群甄選。</span>`;
+  } else if(grp==='09' && verified && !verified.includes(dept)){
+    warn.innerHTML=`⚠️ <b>注意：你打的「${dept}」不在 ${school} 已核對的 09群清單裡。</b><br><span style="color:#64748b">可能是你打錯字、或是該校真的沒有這個科系（例如台科大沒有財務金融系、北科大沒有資訊管理系），請再對照當年度簡章確認。如果是跨群科系，請把上面「群」換成正確的群。</span>`;
+  } else if(grp!=='09'){
+    warn.innerHTML=`🔀 跨群提醒：你選的是 <b>${groupLabel(grp)}</b>，科系是自行輸入／跨群清單，<b>請務必對照簡章確認 ${school} 有開「${dept}」</b>，系統不保證跨群科系該校有開。`;
+  } else {
+    warn.innerHTML='';
+  }
+  if(!silent){ updateWishStyle(); updatePreview(); renderGuides(); }
+}
+function onGroupChange(i, code){
+  const el=document.getElementById('wish'+i); if(!el) return;
+  const school=el.querySelector('[data-f="school"]').value.trim();
+  const dl=document.getElementById('deptList-'+i);
+  const hint=el.querySelector('[data-group-hint]');
+  const deptInput=el.querySelector('[data-f="dept"]');
+  if(code==='09' && school && getEffectiveDeptsForSchool(school)){
+    // 回到 09：恢復學校優先清單
+    onSchoolChange(i); return;
+  }
+  if(dl){ dl.innerHTML = deptsForGroup(code).map(d=>`<option value="${d}">`).join(''); }
+  if(hint) hint.innerHTML=`🔀 跨群模式：目前是 <b>${groupLabel(code)}</b>，科系是該群通用的清單，<b>不代表 ${school||'該校'} 一定有開</b>，請對照簡章確認。想回 09 學校優先，把群改回 09。`;
+  if(deptInput && deptInput.value && !deptsForGroup(code).includes(deptInput.value.trim())){ deptInput.value=''; deptInput.placeholder='請重新選該群的科系'; }
+  onDeptChange(i, true); updateWishStyle(); updatePreview(); renderGuides();
+}
+
 function groupLabel(code){ const g=GROUP_LIST.find(x=>x.code===String(code||'')); return g? g.label : (code||''); }
 function groupOptionsHTML(selected){ return GROUP_LIST.map(g=>`<option value="${g.code}" ${g.code===String(selected||'09')?'selected':''}>${g.label}${g.note?' — '+g.note:''}</option>`).join(''); }
 function deptsForGroup(code){ if(!code||code==='ALL') { const all=[]; GROUP_LIST.forEach(g=>{ (GROUP_DEPTS[g.code]||[]).forEach(d=>{ if(!all.includes(d)) all.push(d); }); }); return all; } return GROUP_DEPTS[String(code)]||[]; }
