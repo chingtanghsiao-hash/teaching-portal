@@ -103,6 +103,11 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1p
  #surveyPrintRoot .pr-no-break{break-inside:avoid}
  #surveyPrintRoot .pr-summary{display:flex;gap:5mm;flex-wrap:wrap;font-weight:700;margin:2mm 0}
 }
+
+.code-input-row{display:flex;align-items:center;gap:8px}.code-input-row input{flex:1;min-width:0}.code-input-row button{flex:none;white-space:nowrap}
+.code-memory{margin-top:12px;padding:10px 12px;background:#f1f5f9;border-radius:10px}.code-check{display:flex;gap:9px;align-items:center;margin:0 0 8px}.code-check input{width:18px!important;height:18px;min-height:0!important;flex:none;padding:0!important}
+.code-reset{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px;margin-top:14px}.code-reset h4{margin:0;color:#9a3412}.code-issued-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:8px;margin-top:10px}.code-issued-list>div{border:1px solid #cbd5e1;border-radius:10px;padding:10px;overflow-wrap:anywhere}.code-issued-list code{font-size:12px;word-break:break-all;display:block;margin:4px 0}.code-issued-list .btn{margin:3px 3px 0 0}
+@media print{#surveyPrintRoot .pc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3mm}#surveyPrintRoot .pc-card{border:1px dashed #64748b;padding:3mm;min-height:49mm;break-inside:avoid;page-break-inside:avoid;display:grid;grid-template-columns:minmax(0,1fr) 32mm;gap:2mm;align-items:center}#surveyPrintRoot .pc-card h2{font-size:11pt;margin:0 0 1mm}#surveyPrintRoot .pc-card p{font-size:8pt;margin:1mm 0;line-height:1.35}#surveyPrintRoot .pc-card code{font-size:8.5pt;line-height:1.35;word-break:break-all;overflow-wrap:anywhere}#surveyPrintRoot .pc-qr{width:32mm;height:32mm;display:block;background:#fff;shape-rendering:crispEdges}#surveyPrintRoot .pc-private{font-weight:bold;color:#9a3412}#surveyPrintRoot .pc-page{break-after:page;page-break-after:always}#surveyPrintRoot .pc-page:last-child{break-after:auto;page-break-after:auto}}
 </style>
 </head>
 <body>
@@ -130,10 +135,11 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1p
 <div><label>座號 * <span class="mini">用班級、座號及個人填寫碼辨認身分</span></label><input id="stuSeat" type="number" min="1" max="50" placeholder="例：12"></div>
 </div>
 <label>姓名 *</label><input id="stuName" placeholder="例：王小明">
-<label>個人填寫碼 *（由老師私下發給你）</label><input id="stuCode" type="password" maxlength="32" autocomplete="off" placeholder="請貼上 32 碼填寫碼"><p class="mini" id="myStatus" style="margin-top:10px"></p>
+<label for="stuCode">個人填寫碼 *（由老師私下發給你）</label><div class="code-input-row"><input id="stuCode" type="password" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="請貼上 32 碼填寫碼"><button type="button" class="btn btn-ghost" id="stuCodeToggle" onclick="toggleStudentCode()">顯示</button></div>
+<div class="code-memory"><label class="code-check"><input id="rememberStudentCode" type="checkbox" onchange="rememberCodeChoice()"> 在我的私人裝置記住基本資料及填寫碼</label><button type="button" class="btn btn-ghost" onclick="forgetStudentCode()">清除記憶／離開學生身分</button><p class="mini" id="codeMemoryStatus" role="status">預設不記住；共用電腦請勿勾選。掃描老師發放的 QR Code 可帶入班級、座號及填寫碼，姓名仍須自行輸入。</p></div><p class="mini" id="myStatus" style="margin-top:10px"></p>
 </div>
 
-<div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">② 填寫大學志願 <span class="pill pill-blue">最多 6 個</span></h3><div><button class="btn btn-ghost" onclick="fillExample();document.getElementById('stuCode').value='';guideReset();renderGuides()">載入範例看看</button> <button class="btn btn-light" onclick="clearWishes()">全部清空</button></div></div>
+<div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">② 填寫大學志願 <span class="pill pill-blue">最多 6 個</span></h3><div><button class="btn btn-ghost" onclick="fillExample();document.getElementById('stuCode').value='';printConfirmed=null;healthLoaded=null;onCodeIdentityEdit();guideReset();renderGuides()">載入範例看看</button> <button class="btn btn-light" onclick="clearWishes()">全部清空</button></div></div>
 <p class="muted">志願 1 是最想去的，依序往下填。不一定要填滿 6 個，只填 1 個也可以。先選招生群類，再選學校與科系。116學年度甄選一般組官方清單已內建；其他入學管道或未列出的志願可手動填寫，並依該管道簡章核對。</p>
 <div id="catalogStudentStatus" class="group-hint" role="status">116 學年度官方校系資料已內建，正在確認是否有教師發布的新版…</div><p class="mini">09 商管考生符合規定時亦可選填 21 資管類。選擇群類不代表具備報名資格，須確認統測報考群類與選採科目。<a href="https://info2.jctv.ntut.edu.tw/ugctquery2" target="_blank" rel="noopener noreferrer">查詢官方統測選採科目</a>　<a href="https://www.jctv.ntut.edu.tw/enter42/apply/" target="_blank" rel="noopener noreferrer">116甄選入學簡章</a></p><div id="wishList" style="display:grid;gap:10px;margin-top:10px"></div>
 <div id="studentHealth" class="card" style="margin-top:14px;border-color:#93c5fd"><h3 style="margin:0">🔎 116 志願健檢</h3><p id="studentHealthSummary" role="status" class="muted"></p><div id="studentHealthList"></div><p class="mini">紅／黃燈不會自動刪除或更改志願。其他管道須另查簡章。<a href="https://info2.jctv.ntut.edu.tw/ugctquery2" target="_blank" rel="noopener noreferrer">官方查詢</a></p></div>
@@ -156,7 +162,13 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1p
 <div id="pageTeacher" style="display:none">
 <div class="card" id="healthTeacher" style="margin-bottom:14px;border-color:#93c5fd"><h3 style="margin:0">🚦 116 學年度志願健檢中心</h3><p class="muted">自動比對已讀取的全部雲端志願。紅燈：查無相符／缺漏；黃燈：群類、資格等需確認；綠燈：清單相符；藍燈：其他管道待查。不是錄取或報考資格判定。</p><p id="healthStats" role="status" style="font-weight:700"></p><div class="row"><div><label for="healthFilter">檢核篩選</label><select id="healthFilter" onchange="healthTeacherRender()"><option value="needs">紅黃燈：待修正／確認</option><option value="all">全部志願</option><option value="red">紅燈：查無相符／缺漏</option><option value="yellow">黃燈：需確認</option><option value="green">綠燈：官方相符</option><option value="other">藍燈：其他管道</option></select></div><div><label for="healthSearch">搜尋班級／座號／姓名／校系</label><input id="healthSearch" oninput="healthTeacherRender()" placeholder="輸入關鍵字"></div></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"><button class="btn btn-blue" onclick="document.getElementById('healthFilter').value='needs';healthTeacherRender()">一鍵篩選待修正</button><button class="btn btn-teal" onclick="healthExport()">匯出全部待修正與待核對 CSV</button><button class="btn btn-ghost" onclick="healthExportHistory()">匯出雲端修改歷程 JSON</button></div><div id="healthRows" style="max-height:600px;overflow:auto"></div><p class="mini">執行增量 SQL 時會保存現有志願快照，之後的新增、修改及刪除會保留歷程；原始紀錄不自動變更。匯出資料僅供教師輔導使用，請妥善保管。</p></div>
 <div class="card" style="margin-bottom:14px"><h3 style="margin:0">☁️ 雲端提交狀況</h3><p id="teacherCloudStatus" role="status" class="muted">尚未讀取。</p><button class="btn btn-blue" onclick="fetchFromSupabase()">🔄 重新整理雲端資料</button> <button type="button" class="btn btn-ghost" id="teacherPrintTop" onclick="printTeacherSurvey()">🖨️ 列印全班志願／另存 PDF</button><p id="teacherPrintStatus" class="mini" role="status">列印包含所有已送出的雲端志願，不受下方搜尋及篩選限制。</p><p class="mini">開啟後台時自動讀取，每 30 秒更新；僅顯示雲端已確認的資料。</p><div id="pendingStatus" class="muted" style="white-space:pre-wrap"></div></div>
-<div class="card" style="margin-bottom:14px"><h3 style="margin:0">🔑 發放學生個人填寫碼</h3><p class="muted">先建立指定班級及座號的填寫碼，再逐一私下交給學生。無須學生註冊帳號。已發放的碼不會重複產生；若遺失，勾選重發並限定該座號。</p><div class="row3"><div><label>班級</label><input id="codeClass" value="資處三忠" maxlength="60"></div><div><label>起始座號</label><input id="codeStart" type="number" min="1" max="50" value="1"></div><div><label>結束座號</label><input id="codeEnd" type="number" min="1" max="50" value="35"></div></div><label><input id="codeRotate" type="checkbox" style="width:auto"> 重發（原填寫碼會失效）</label><button id="issueBtn" class="btn btn-teal" onclick="issueCodes()">產生填寫碼</button> <button class="btn btn-ghost" onclick="downloadCodes()">下載本次填寫碼 CSV</button><textarea readonly id="issuedCodes" rows="4" placeholder="本次新增的填寫碼僅在此顯示，請安全保存"></textarea><p class="mini">請勿把全班填寫碼清單公布給學生。</p></div>
+<div class="card" id="codeAdmin" style="margin-bottom:14px"><h3 style="margin:0">🔑 學生個人填寫碼與 QR Code 小卡</h3><p class="muted">每個班級、座號各有一組 32 碼隨機填寫碼。請依實際名冊發碼；已發碼的座號預設跳過，不會使舊碼失效。原始填寫碼只有發碼當下取得，請私下發放及妥善保存。</p>
+<div class="row"><div><label for="codeClass">班級</label><input id="codeClass" value="資處三忠" maxlength="60"></div><div><label for="codeRoster">實際座號名冊（可用逗號、空格、範圍）</label><textarea id="codeRoster" rows="2" placeholder="例如：1-8,10-42,43（請依實際名冊修改）"></textarea><button type="button" class="btn btn-ghost" onclick="fillCodeRoster()">帶入 1 至全班人數（請核對缺號）</button><p class="mini" id="codeRosterCount">尚未輸入座號</p></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="issueBtn" class="btn btn-teal" onclick="issueCodes()">一鍵產生名冊填寫碼</button><button id="codeStatusBtn" class="btn btn-ghost" onclick="checkCodeRoster()">查看已發碼／未發碼</button></div><p class="mini" id="codeBatchStatus" role="status"></p>
+<div class="code-reset"><h4>遺失填寫碼｜單一座號重設</h4><div class="row"><div><label for="resetCodeSeat">要重設的座號（使用上方班級）</label><input id="resetCodeSeat" type="number" min="1" max="50" placeholder="例：12"></div><div style="align-self:end"><button id="resetCodeBtn" class="btn btn-amber" onclick="resetOneCode()">重設這位學生填寫碼</button></div></div><p class="mini">重設後舊碼與舊 QR Code 立即失效；既有志願、備審進度及修改歷程不受影響。</p></div>
+<label for="codeSiteURL">學生使用的正式 HTTPS 網址（QR Code 連結）</label><input id="codeSiteURL" type="url" placeholder="https://你的正式網站/wishsurvey.html" autocomplete="off"><p class="mini">預設使用目前正式網頁網址。若從本機檔案開啟，請填入已部署的正式網址。QR Code 在本機產生，不經第三方服務；內含個人填寫碼，請勿公開。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-blue" id="printCodeCardsBtn" onclick="printCodeCards()">列印本次全部小卡／另存 PDF</button><button class="btn btn-ghost" id="downloadCodeBtn" onclick="downloadCodes()">下載本次填寫碼 CSV</button><button class="btn btn-light" id="clearCodeBtn" onclick="clearIssuedCodes()">清除本次發碼顯示</button></div>
+<p class="mini" id="codeIssuedCount">本次尚未發碼。</p><div id="codeIssuedList" class="code-issued-list"></div><textarea readonly id="issuedCodes" rows="3" style="display:none" aria-hidden="true"></textarea><p class="mini">小卡可逐一列印或整批列印後裁切，每位學生只領取自己的小卡。登出或重新整理後本次明碼會清除；若未保存而遺失，須單獨重設。</p></div>
 <div class="grid2">
 <div class="card"><h3 style="margin:0">志願填寫概況（所有班級）</h3><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px"><div class="stat"><span class="mini">已填寫人數</span><b id="statTotal">0</b><span class="mini" id="statRate"></span></div><div class="stat"><span class="mini">志願總數</span><b id="statWish">0</b><span class="mini">平均每人</span></div><div class="stat"><span class="mini">最熱門學校</span><b id="statTop" style="font-size:18px;line-height:1.3">—</b><span class="mini" id="statTopSub"></span></div></div>
 <div class="row" style="margin-top:12px"><div><label>全班總人數（用來算填寫率）</label><input id="totalStudents" type="number" value="35" onchange="saveSettings();renderTeacher()"></div><div><label>篩選班級</label><select id="filterClass" onchange="renderTeacher()"><option value="">全部班級</option></select></div><div><label>篩選群（四技二專招生群類）</label><select id="filterGroup" onchange="renderTeacher()"><option value="">全部群</option></select></div></div>
@@ -185,7 +197,7 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{border-bottom:1p
 
 <!-- HELP -->
 <div id="pageHelp" style="display:none">
-<div class="card"><h3>❓ 使用說明</h3><p><b>學生：</b>輸入班級、座號、姓名及老師給你的個人填寫碼；至少填完整第一志願，再送出。收到雲端成功訊息才算完成。換手機或電腦可用同一組資料按「找回我的」。</p><p><b>教師：</b>以已授權的 Supabase Email 與密碼登入，先產生個人填寫碼並私下分發，之後可查看全班已送出資料、統計、匯出及刪除。跨裝置請使用相同網址及教師帳號。</p><p>若舊版只存在原電腦，請先在舊版匯出 JSON 再登入新版匯入；新版不會自行上傳舊本機資料。備審待辦勾選及班級總人數設定仍為本機功能；志願及校系修正儲存於雲端。實際招生資料以當年度簡章為準。</p></div>
+<div class="card"><h3>❓ 使用說明</h3><p><b>學生：</b>輸入班級、座號、姓名及老師給你的個人填寫碼；至少填完整第一志願，再送出。收到雲端成功訊息才算完成。換手機或電腦可用同一組資料按「找回我的」。</p><p><b>教師：</b>以已授權的 Supabase Email 與密碼登入，先產生個人填寫碼並私下分發，之後可查看全班已送出資料、統計、匯出及刪除。跨裝置請使用相同網址及教師帳號。</p><p>若舊版只存在原電腦，請先在舊版匯出 JSON 再登入新版匯入；新版不會自行上傳舊本機資料。班級總人數設定仍為本機功能；志願、校系修正及已儲存的備審進度在雲端。學生可選擇於私人裝置記住填寫碼；教師可批次發碼、列印 QR 小卡及單一座號重設。實際招生資料以當年度簡章為準。</p></div>
 </div>
 
 <div class="card no-print" style="margin-top:16px;text-align:center"><b>班上同學大學志願調查</b><div class="mini">樹人家商 資處科・學生資料僅供班級輔導使用，請勿外流・實際招生資訊以各校簡章為準</div></div>
@@ -222,7 +234,7 @@ function openTeacher(){if(teacherLogged){showTab('teacher');return;}$('loginModa
 function closeLogin(){$('loginModal').classList.remove('show');}
 async function doLogin(){const email=$('loginEmail').value.trim(),password=$('loginPass').value,btn=$('loginBtn');if(!email||!password){$('loginMsg').textContent='請輸入 Email 與密碼';return;}if(btn.disabled)return;btn.disabled=true;btn.textContent='登入中…';try{const j=await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});if(!j.access_token||await rpc('wish_is_teacher',{},false,j.access_token)!==true)throw Error('此帳號未取得教師權限，請管理者確認 setup.sql');teacherToken=j.access_token;teacherEmail=email;teacherLogged=true;teacherEpoch++;$('currentTeacherEmail').textContent=email;$('loginPass').value='';closeLogin();showTab('teacher');clearInterval(teacherTimer);teacherTimer=setInterval(()=>{if(teacherLogged&&$('pageTeacher').style.display!=='none')fetchFromSupabase();},30000);}catch(e){$('loginMsg').textContent='登入失敗：'+e.message;}finally{btn.disabled=false;btn.textContent='登入';}}
 function togglePass(){const el=$('loginPass');el.type=el.type==='password'?'text':'password';$('togglePassBtn').textContent=el.type==='password'?'顯示':'隱藏';}
-function doLogout(){clearSurveyPrint();$('teacherPrintStatus').textContent='請登入並讀取雲端資料後列印。';healthCloudReady=false;healthHistoryEpoch++;$('healthRows').replaceChildren();$('healthStats').textContent='';$('healthSearch').value='';teacherEpoch++;teacherLogged=false;teacherToken='';teacherEmail='';data=[];issued=[];clearInterval(teacherTimer);$('issuedCodes').value='';$('currentTeacherEmail').textContent='尚未登入';$('teacherTable').replaceChildren();$('teacherCards').replaceChildren();$('detailBody').replaceChildren();$('detailTitle').textContent='學生志願詳情';['statTotal','statWish','statTop','statRate','statTopSub','rankSchool','rankDept','rankPipe','rankGroup','listCount','teacherCloudStatus','pendingStatus','supaStatus','searchKw'].forEach(id=>$(id).textContent='');$('searchKw').value='';$('filterClass').replaceChildren(new Option('全部班級',''));closeDetail();showTab('student');}
+function doLogout(){clearSurveyPrint();$('teacherPrintStatus').textContent='請登入並讀取雲端資料後列印。';healthCloudReady=false;healthHistoryEpoch++;$('healthRows').replaceChildren();$('healthStats').textContent='';$('healthSearch').value='';teacherEpoch++;teacherLogged=false;teacherToken='';teacherEmail='';data=[];issued=[];clearInterval(teacherTimer);resetCodeAdmin();$('currentTeacherEmail').textContent='尚未登入';$('teacherTable').replaceChildren();$('teacherCards').replaceChildren();$('detailBody').replaceChildren();$('detailTitle').textContent='學生志願詳情';['statTotal','statWish','statTop','statRate','statTopSub','rankSchool','rankDept','rankPipe','rankGroup','listCount','teacherCloudStatus','pendingStatus','supaStatus','searchKw'].forEach(id=>$(id).textContent='');$('searchKw').value='';$('filterClass').replaceChildren(new Option('全部班級',''));closeDetail();showTab('student');}
 
 function openSettings(){ document.getElementById('settingsCard').scrollIntoView({behavior:'smooth'}); }
 function toggleCompact(){ compact=!compact; renderTeacher(); }
@@ -283,10 +295,8 @@ function updatePreview(){const cls=$('stuClass').value,seat=$('stuSeat').value,n
 function studentArgs(){const cls=$('stuClass').value.trim(),seat=Number($('stuSeat').value),name=$('stuName').value.trim(),code=$('stuCode').value.trim().toLowerCase();if(!cls||cls.length>60||!Number.isInteger(seat)||seat<1||seat>50||!name||name.length>60||!/^[0-9a-f]{32}$/.test(code))throw Error('請填正確的班級、1–50 座號、姓名及 32 碼個人填寫碼');return {p_class:cls,p_seat:seat,p_name:name,p_code:code};}
 function studentBusy(b){$('submitBtn').disabled=b;$('loadMineBtn').disabled=b;$('studentPrintBtn').disabled=b;}
 function studentStatus(t,ok=false){$('myStatus').textContent=t;$('myStatus').style.color=ok?'#166534':'#b91c1c';}
-async function loadMyWish(){if($('loadMineBtn').disabled)return;if(guideDrafts.size&&!confirm('重新找回會捨棄尚未儲存的備審勾選及未送出的志願修改，確定繼續？'))return;studentBusy(true);healthLoaded=null;printConfirmed=null;try{const args=studentArgs(),r=await rpc('wish_read_mine',args);if(!r){studentStatus('雲端沒有這組資料，請確認姓名或首次送出。');return;}if(JSON.stringify(args)!==JSON.stringify(studentArgs()))throw Error('基本資料已變更，請重新找回');healthLoaded={id:r.id,updated_at:r.updated_at,identity:JSON.stringify([args.p_class,args.p_seat,args.p_name])};setWishesToForm(r.wishes||[]);$('stuNote').value=r.note||'';rememberPrintConfirmation(args,r,r.wishes||[],r.note||'');updatePreview();const n=healthItems({wishes:r.wishes||[]}).filter(x=>x.a.level!=='green').length;studentStatus('✅ 已從雲端找回資料。'+(n?'有 '+n+' 個志願需確認，請查看下方健檢中心。':'請確認後再送出。'),true);await guideLoad(args,r,r.wishes||[]);}catch(e){studentStatus('無法找回：'+e.message);}finally{studentBusy(false);}}
-async function submitWish(){if($('submitBtn').disabled)return;if(guideDrafts.size&&!confirm('尚有未儲存的備審勾選。若本次志願成功送出，會重新讀取雲端進度並捨棄未儲存勾選，確定繼續？'))return;studentBusy(true);try{const args=studentArgs(),wishes=getWishesFromForm(),note=$('stuNote').value.trim(),identity=JSON.stringify([args.p_class,args.p_seat,args.p_name]);if(!wishes[0].school||!wishes[0].dept)throw Error('第一志願的學校及科系必填');if(wishes.some(w=>Boolean(w.school)!==Boolean(w.dept)))throw Error('每個已填志願都要同時填寫學校和科系');if(note.length>2000)throw Error('給老師的話最多 2000 字');const old=await rpc('wish_read_mine',args);if(old&&(!healthLoaded||healthLoaded.identity!==identity||healthLoaded.id!==old.id||healthLoaded.updated_at!==old.updated_at)){studentStatus('已存在雲端紀錄（或有更新版本）。請先按「找回我的」，檢查原志願再修改送出。');return;}if(!old&&healthLoaded?.identity===identity){studentStatus('原雲端紀錄已不存在，請重新找回或請老師確認。');return;}if(JSON.stringify(args)!==JSON.stringify(studentArgs())||JSON.stringify(wishes)!==JSON.stringify(getWishesFromForm())||note!==$('stuNote').value.trim())throw Error('填寫內容已變更，請重新確認送出');const issues=healthItems({wishes}).filter(x=>x.a.level!=='green');const warning=issues.length?'\n尚有 '+issues.length+' 個待確認志願：\n'+issues.map(x=>'志願'+(x.i+1)+'：'+x.a.reason).join('\n')+'\n可先返回修正，或保留意願後請老師協助確認。':'';const summary=wishes.map((w,i)=>w.school?`志願${i+1} ${w.school}｜${w.dept}｜${groupLabel(w.grp)}｜${w.pipe}`:'').filter(Boolean).join('\n');if(!confirm((old?'確認更新原有志願？修改前的資料會保存於雲端歷程。':'確認首次送出志願？')+'\n'+summary+warning)){studentStatus('已取消送出，雲端資料未變更。',true);return;}studentStatus('正在確認雲端儲存…',true);const r=await rpc('wish_submit_checked',{...args,p_wishes:wishes,p_note:note,p_expected_id:old?.id??null,p_expected_updated_at:old?.updated_at??null});if(!r?.id||!r.updated_at)throw Error('未收到雲端確認');healthLoaded={id:r.id,updated_at:r.updated_at,identity};rememberPrintConfirmation(args,r,wishes,note);studentStatus('✅ 已成功儲存至雲端：'+new Date(r.updated_at).toLocaleString('zh-TW')+'。老師可以查看。',true);alert('✅ 志願已成功儲存至雲端！可按「列印志願／另存 PDF」保存確認單。');await guideLoad(args,r,wishes);}catch(e){studentStatus('❌ 尚未確認送出成功：'+e.message+'。請保留本頁內容，確認後重試。');}finally{studentBusy(false);}}
-async function issueCodes(){if($('issueBtn').disabled)return;const cls=$('codeClass').value.trim(),start=Number($('codeStart').value),end=Number($('codeEnd').value),rotate=$('codeRotate').checked;if(!cls||!Number.isInteger(start)||!Number.isInteger(end)||start<1||end>50||start>end){alert('請確認班級與座號範圍');return;}if(rotate&&!confirm('確定重發指定範圍？原碼立即失效。'))return;const epoch=teacherEpoch;$('issueBtn').disabled=true;try{const rows=await rpc('wish_issue_codes',{p_class:cls,p_start:start,p_end:end,p_rotate:rotate},true);if(epoch!==teacherEpoch)return;issued=rows.map(r=>({className:cls,seat:r.seat,code:r.code}));$('issuedCodes').value=issued.length?issued.map(r=>`${r.className} ${r.seat}號：${r.code}`).join('\n'):'此範圍已建立填寫碼；如遺失請指定座號重發。';fetchFromSupabase();}catch(e){alert('建立失敗：'+e.message);}finally{$('issueBtn').disabled=false;}}
-function downloadCodes(){if(!teacherLogged||!issued.length){alert('目前沒有本次新產生的填寫碼');return;}downloadText('\uFEFF班級,座號,填寫碼\n'+issued.map(r=>[r.className,r.seat,r.code].map(csvCell).join(',')).join('\n'),'學生個人填寫碼_請保密.csv');}
+async function loadMyWish(){if($('loadMineBtn').disabled)return;if(guideDrafts.size&&!confirm('重新找回會捨棄尚未儲存的備審勾選及未送出的志願修改，確定繼續？'))return;studentBusy(true);healthLoaded=null;printConfirmed=null;try{const args=studentArgs(),r=await rpc('wish_read_mine',args);if(!r){studentStatus('雲端沒有這組資料，請確認姓名或首次送出。');return;}if(JSON.stringify(args)!==JSON.stringify(studentArgs()))throw Error('基本資料已變更，請重新找回');healthLoaded={id:r.id,updated_at:r.updated_at,identity:JSON.stringify([args.p_class,args.p_seat,args.p_name])};setWishesToForm(r.wishes||[]);$('stuNote').value=r.note||'';rememberPrintConfirmation(args,r,r.wishes||[],r.note||'');persistRememberedCode(args);updatePreview();const n=healthItems({wishes:r.wishes||[]}).filter(x=>x.a.level!=='green').length;studentStatus('✅ 已從雲端找回資料。'+(n?'有 '+n+' 個志願需確認，請查看下方健檢中心。':'請確認後再送出。'),true);await guideLoad(args,r,r.wishes||[]);}catch(e){studentStatus('無法找回：'+e.message);}finally{studentBusy(false);}}
+async function submitWish(){if($('submitBtn').disabled)return;if(guideDrafts.size&&!confirm('尚有未儲存的備審勾選。若本次志願成功送出，會重新讀取雲端進度並捨棄未儲存勾選，確定繼續？'))return;studentBusy(true);try{const args=studentArgs(),wishes=getWishesFromForm(),note=$('stuNote').value.trim(),identity=JSON.stringify([args.p_class,args.p_seat,args.p_name]);if(!wishes[0].school||!wishes[0].dept)throw Error('第一志願的學校及科系必填');if(wishes.some(w=>Boolean(w.school)!==Boolean(w.dept)))throw Error('每個已填志願都要同時填寫學校和科系');if(note.length>2000)throw Error('給老師的話最多 2000 字');const old=await rpc('wish_read_mine',args);if(old&&(!healthLoaded||healthLoaded.identity!==identity||healthLoaded.id!==old.id||healthLoaded.updated_at!==old.updated_at)){studentStatus('已存在雲端紀錄（或有更新版本）。請先按「找回我的」，檢查原志願再修改送出。');return;}if(!old&&healthLoaded?.identity===identity){studentStatus('原雲端紀錄已不存在，請重新找回或請老師確認。');return;}if(JSON.stringify(args)!==JSON.stringify(studentArgs())||JSON.stringify(wishes)!==JSON.stringify(getWishesFromForm())||note!==$('stuNote').value.trim())throw Error('填寫內容已變更，請重新確認送出');const issues=healthItems({wishes}).filter(x=>x.a.level!=='green');const warning=issues.length?'\n尚有 '+issues.length+' 個待確認志願：\n'+issues.map(x=>'志願'+(x.i+1)+'：'+x.a.reason).join('\n')+'\n可先返回修正，或保留意願後請老師協助確認。':'';const summary=wishes.map((w,i)=>w.school?`志願${i+1} ${w.school}｜${w.dept}｜${groupLabel(w.grp)}｜${w.pipe}`:'').filter(Boolean).join('\n');if(!confirm((old?'確認更新原有志願？修改前的資料會保存於雲端歷程。':'確認首次送出志願？')+'\n'+summary+warning)){studentStatus('已取消送出，雲端資料未變更。',true);return;}studentStatus('正在確認雲端儲存…',true);const r=await rpc('wish_submit_checked',{...args,p_wishes:wishes,p_note:note,p_expected_id:old?.id??null,p_expected_updated_at:old?.updated_at??null});if(!r?.id||!r.updated_at)throw Error('未收到雲端確認');healthLoaded={id:r.id,updated_at:r.updated_at,identity};rememberPrintConfirmation(args,r,wishes,note);persistRememberedCode(args);studentStatus('✅ 已成功儲存至雲端：'+new Date(r.updated_at).toLocaleString('zh-TW')+'。老師可以查看。',true);alert('✅ 志願已成功儲存至雲端！可按「列印志願／另存 PDF」保存確認單。');await guideLoad(args,r,wishes);}catch(e){studentStatus('❌ 尚未確認送出成功：'+e.message+'。請保留本頁內容，確認後重試。');}finally{studentBusy(false);}}
 function showFixSchool(){const school=$('fixSchool').value.trim(),depts=getEffectiveDeptsForSchool(school);$('fixDepts').value=depts?depts.join('、'):'';$('fixStatus').textContent=school?(depts?'目前科系：'+depts.join('、'):'尚未核對，可新增修正。'):'請先選擇學校。';}
 async function saveFixSchool(){const school=$('fixSchool').value.trim(),depts=$('fixDepts').value.split(/[、，,\n\r]+/).map(x=>x.trim()).filter(Boolean);if(!school||!depts.length){alert('請輸入學校及科系');return;}try{await api('/rest/v1/wish_school_overrides?on_conflict=school',{method:'POST',teacher:true,prefer:'resolution=merge-duplicates,return=minimal',body:{school,depts}});await loadSchoolDeptOverridesFromCloud();$('fixStatus').textContent='✅ 已儲存到雲端。';}catch(e){$('fixStatus').textContent='儲存未確認：'+e.message;}}
 async function resetFixSchool(){const school=$('fixSchool').value.trim();if(!school)return;try{await api('/rest/v1/wish_school_overrides?school=eq.'+encodeURIComponent(school),{method:'DELETE',teacher:true});await loadSchoolDeptOverridesFromCloud();showFixSchool();$('fixStatus').textContent='✅ 已移除雲端修正。';}catch(e){$('fixStatus').textContent='未確認移除：'+e.message;}}
@@ -319,7 +329,7 @@ function exportJSON(){ const blob=new Blob([JSON.stringify(data,null,2)],{type:'
 async function importJSON(e){const f=e.target.files[0];e.target.value='';if(!f||!teacherLogged)return;try{const arr=JSON.parse(await f.text());if(!Array.isArray(arr)||!arr.length)throw Error('備份格式錯誤');const rows=[],keys=new Set();for(const d of arr){const cls=String(d.className||'').trim(),seat=Number(d.seat),name=String(d.name||'').trim(),w=d.wishes;if(!cls||!name||!Number.isInteger(seat)||seat<1||seat>50||!Array.isArray(w)||w.length>6||w.some(x=>!x||typeof x!=='object'))throw Error('備份有無效班級、座號、姓名或志願');const k=JSON.stringify([cls,seat]);if(keys.has(k))throw Error('備份有重複班級座號');keys.add(k);rows.push({id:crypto.randomUUID(),class_name:cls,seat_no:seat,student_name:name,note:String(d.note||''),wishes:w,updated_at:new Date().toISOString()});}if(!await fetchFromSupabase())throw Error('無法先核對雲端資料');const missing=rows.filter(r=>!data.some(d=>d.className===r.class_name&&d.seat===r.seat_no));if(!missing.length){alert('所有座號都已有雲端紀錄，未覆蓋任何資料。');return;}if(!confirm('將匯入 '+missing.length+' 筆新資料，跳過 '+(rows.length-missing.length)+' 筆已存在座號。是否繼續？'))return;await api('/rest/v1/wish_survey',{method:'POST',teacher:true,body:missing,prefer:'return=minimal'});await fetchFromSupabase();alert('已匯入雲端；既有資料未覆蓋。');}catch(err){alert('匯入未確認：'+err.message);}}
 
 function copySummary(){ const all=data.flatMap(d=>d.wishes.filter(w=>w.school)); const c=Object.create(null); all.forEach(w=>c[w.school]=(c[w.school]||0)+1); const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>`${k} ${v}人次`).join('、'); const txt=`【大學志願調查統計】共 ${data.length} 人填寫，填寫率 ${Math.round(data.length/(cfg.total||35)*100)}%。熱門學校：${top||'尚無資料'}`; navigator.clipboard.writeText(txt).then(()=>alert('已複製統計摘要')).catch(()=>{ const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); alert('已複製'); }); }
-document.addEventListener('input',e=>{ if(['stuClass','stuSeat','stuName','stuCode'].includes(e.target.id)){printConfirmed=null;guideReset();renderGuides();} if(['stuClass','stuSeat','stuName','stuCode','stuNote'].includes(e.target.id)||e.target.closest('#wishList'))studentStatus(''); if(e.target.closest('#wishList')||['stuClass','stuSeat','stuName','stuNote'].includes(e.target.id)){ updateWishStyle(); updatePreview(); renderGuides(); } });
+document.addEventListener('input',e=>{ if(['stuClass','stuSeat','stuName','stuCode'].includes(e.target.id)){printConfirmed=null;healthLoaded=null;onCodeIdentityEdit();guideReset();renderGuides();} if(['stuClass','stuSeat','stuName','stuCode','stuNote'].includes(e.target.id)||e.target.closest('#wishList'))studentStatus(''); if(e.target.closest('#wishList')||['stuClass','stuSeat','stuName','stuNote'].includes(e.target.id)){ updateWishStyle(); updatePreview(); renderGuides(); } });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter' && document.getElementById('loginModal') && document.getElementById('loginModal').classList.contains('show')){ const tag=(document.activeElement&&document.activeElement.id)||''; if(tag==='loginEmail'||tag==='loginPass') doLogin(); } });
 
 
@@ -659,7 +669,1303 @@ function openSurveyPrint(html,title){clearSurveyPrint();$('surveyPrintRoot').inn
 function printStudentSurvey(){if($('submitBtn').disabled)return;const cls=$('stuClass').value.trim(),seat=Number($('stuSeat').value),name=$('stuName').value.trim(),wishes=getWishesFromForm(),note=$('stuNote').value.trim();if(!cls||!Number.isInteger(seat)||seat<1||seat>50||!name)return alert('請先填妥班級、座號及姓名。');if(!wishes[0].school||!wishes[0].dept||wishes.some(w=>Boolean(w.school)!==Boolean(w.dept)))return alert('請先完成第一志願，且每個已填志願的學校及科系須完整。');const confirmed=!!printConfirmed&&printConfirmed.identity===guideIdentity()&&printConfirmed.signature===JSON.stringify([printWishCore(wishes),note]);const status=confirmed?'雲端已確認（本次送出／找回時的版本）':'填寫草稿｜尚未確認與雲端相同';const html=printReportHead('個人升學志願確認單',status)+`<p class="pr-state">${esc(status)}</p>`+printStudentBlock({className:cls,seat,name,wishes,note,updatedAt:confirmed?printClock(printConfirmed.time):'尚未確認'})+`<p class="pr-foot">本表僅供個人留存及班級升學輔導，不等同正式招生報名或錄取。${confirmed?'若之後再修改，請重新送出並列印。':'草稿不是已繳交證明；請成功送出後再列印確認單。'} 不含個人填寫碼。</p>`;openSurveyPrint(html,'116個人志願_'+cls+'_'+seat+'號');}
 async function printTeacherSurvey(){if(!teacherLogged||printBusy)return;printBusy=true;const epoch=teacherEpoch;const btns=[$('teacherPrintBtn'),$('teacherPrintTop')];btns.forEach(b=>b.disabled=true);$('teacherPrintStatus').textContent='正在確認教師權限並讀取最新全部雲端資料…';try{const until=Date.now()+20000;while(fetching&&teacherLogged&&epoch===teacherEpoch&&Date.now()<until)await new Promise(r=>setTimeout(r,100));if(fetching||!teacherLogged||epoch!==teacherEpoch)throw Error('同步仍在進行或登入狀態已變更');if(!await fetchFromSupabase()||!teacherLogged||epoch!==teacherEpoch||!healthCloudReady)throw Error('無法確認最新雲端資料，請重新登入或同步');const rows=data.slice().sort((a,b)=>a.className.localeCompare(b.className,'zh-TW')||a.seat-b.seat||a.name.localeCompare(b.name,'zh-TW'));const count=rows.reduce((n,d)=>n+d.wishes.filter(w=>w.school||w.dept).length,0);const classes=new Set(rows.map(d=>d.className));const html=printReportHead('全班升學志願調查報表','教師專用・全部已送出的雲端紀錄（不受畫面篩選限制）')+`<div class="pr-summary"><span>學生紀錄：${rows.length} 筆</span><span>志願總數：${count} 個</span><span>班級：${classes.size} 班</span></div>`+(rows.map(printStudentBlock).join('')||'<p>目前雲端尚無志願紀錄。</p>')+'<p class="pr-foot">學生個人資料僅供授權教師升學輔導；請妥善保存，不得公開傳閱。不含個人填寫碼、教師帳密或系統設定。</p>';$('teacherPrintStatus').textContent='已取得 '+rows.length+' 筆雲端紀錄，開啟列印視窗。';openSurveyPrint(html,'116全班志願調查報表_'+new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}));}catch(e){if(teacherLogged&&epoch===teacherEpoch){$('teacherPrintStatus').textContent='未產生報表：'+e.message;alert('列印未完成：'+e.message);}}finally{printBusy=false;btns.forEach(b=>b.disabled=false);}}
 
-loadCfg(); renderWishes(); refreshCatalogUI(); loadSchoolDeptOverridesFromCloud();
+
+/* Local QR encoding: vendored QRCode for JavaScript, Copyright (c) 2009 Kazuhiko Arase, MIT. No remote service.
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. */
+const LocalQRCode=(()=>{const modules={"./QR8bitByte":function(module,exports,require){
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+},
+"./QRBitBuffer":function(module,exports,require){
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+},
+"./QRErrorCorrectLevel":function(module,exports,require){
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+},
+"./QRMaskPattern":function(module,exports,require){
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+},
+"./QRMath":function(module,exports,require){
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+},
+"./QRMode":function(module,exports,require){
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+},
+"./QRPolynomial":function(module,exports,require){
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+},
+"./QRRSBlock":function(module,exports,require){
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+},
+"./QRUtil":function(module,exports,require){
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+},
+"./index":function(module,exports,require){
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+}},cache={};function require(id){if(cache[id])return cache[id].exports;const m={exports:{}};cache[id]=m;modules[id](m,m.exports,require);return m.exports;}return require('./index');})();
+/* ===== 個人填寫碼、QR小卡、私人裝置記憶 ===== */
+const REMEMBER_CODE_KEY='wish_student_private_identity_v1';
+let codeBusy=false,codeAdminVersion=0;
+function validCardIdentity(o){return o&&typeof o.p_class==='string'&&o.p_class.trim()===o.p_class&&o.p_class.length>0&&o.p_class.length<=60&&Number.isInteger(o.p_seat)&&o.p_seat>=1&&o.p_seat<=50&&typeof o.p_code==='string'&&/^[0-9a-f]{32}$/.test(o.p_code);}
+function readRememberedCode(){try{const x=JSON.parse(localStorage.getItem(REMEMBER_CODE_KEY)||'null');return validCardIdentity(x)&&typeof x.p_name==='string'&&x.p_name.trim()===x.p_name&&x.p_name.length>0&&x.p_name.length<=60?x:null;}catch{return null;}}
+function removeRememberedCode(){try{localStorage.removeItem(REMEMBER_CODE_KEY);return true;}catch{return false;}}
+function toggleStudentCode(){const x=$('stuCode');x.type=x.type==='password'?'text':'password';$('stuCodeToggle').textContent=x.type==='password'?'顯示':'隱藏';}
+function rememberCodeChoice(){const cb=$('rememberStudentCode');if(cb.checked){if(!confirm('僅限你自己的私人裝置。此瀏覽器會保留姓名與填寫碼，同一裝置的其他使用者可能取得。確定記住？')){cb.checked=false;return;}$('codeMemoryStatus').textContent='已選擇記住；下次成功送出或找回志願後才會儲存在此瀏覽器。';if(printConfirmed?.identity===guideIdentity()&&guideIdentity()){try{persistRememberedCode(studentArgs());}catch{}}}else{$('codeMemoryStatus').textContent=removeRememberedCode()?'已取消記憶；本頁填寫碼仍可使用。':'無法清除瀏覽器儲存，請手動清除網站資料。';}}
+function persistRememberedCode(args){if(!$('rememberStudentCode').checked)return;try{if(JSON.stringify(args)!==JSON.stringify(studentArgs()))return;localStorage.setItem(REMEMBER_CODE_KEY,JSON.stringify(args));$('codeMemoryStatus').textContent='已記住這組資料（僅此瀏覽器）。共用裝置請按清除記憶／離開學生身分。';}catch{$('codeMemoryStatus').textContent='瀏覽器不允許儲存；本次志願操作不受影響，下次須重新輸入。';}}
+function onCodeIdentityEdit(){const saved=readRememberedCode();if(saved&&JSON.stringify(saved)!==guideIdentity()){$('rememberStudentCode').checked=false;const removed=removeRememberedCode();$('codeMemoryStatus').textContent=removed?'基本資料已變更，已清除前一組記憶。若需要可重新勾選。':'無法清除前一組記憶，請手動清除網站資料。';}}
+function forgetStudentCode(){if($('submitBtn').disabled||$('loadMineBtn').disabled)return alert('請先等本次雲端操作結束。');if(!confirm('清除本機記憶及目前表單（未儲存內容將捨棄），不會刪除任何雲端資料。確定離開？'))return;const removed=removeRememberedCode();$('rememberStudentCode').checked=false;for(const id of ['stuSeat','stuName','stuCode'])$(id).value='';$('stuCode').type='password';$('stuCodeToggle').textContent='顯示';healthLoaded=null;printConfirmed=null;guideReset();clearSurveyPrint();clearWishes();studentStatus('');$('codeMemoryStatus').textContent=removed?'已清除本機記憶與個人表單。雲端志願仍保留。':'本頁已清除，但瀏覽器儲存清除失敗，請手動清除網站資料。';}
+function setCardIdentity(a,withName){$('stuClass').value=a.p_class;$('stuSeat').value=String(a.p_seat);$('stuName').value=withName?a.p_name:'';$('stuCode').value=a.p_code;$('stuCode').type='password';$('stuCodeToggle').textContent='顯示';healthLoaded=null;printConfirmed=null;guideReset();clearWishes();}
+function stripCardFragment(){const u=new URL(location.href);u.hash='';history.replaceState(history.state,'',u.href);}
+function readCardFragment(){const hash=location.hash;if(!hash.startsWith('#wish-card='))return false;try{const p=new URLSearchParams(hash.slice(1));stripCardFragment();if(p.get('wish-card')!=='1')throw Error('版本不支援');const x={p_class:p.get('class'),p_seat:Number(p.get('seat')),p_code:p.get('code')};if(!validCardIdentity(x))throw Error('資料格式不正確');const removed=removeRememberedCode();$('rememberStudentCode').checked=false;setCardIdentity(x,false);$('codeMemoryStatus').textContent='已由 QR Code 帶入班級、座號及填寫碼。請輸入自己的姓名，再填寫或按「找回我的」。尚未驗證，也尚未送出。'+(removed?'':' 無法清除先前的瀏覽器記憶，請手動清除網站資料。');return true;}catch{$('codeMemoryStatus').textContent='QR Code 格式不正確或無法安全清除網址片段，請使用老師提供的手動填寫碼。';return true;}}
+function initCodeFeatures(){if(location.protocol==='https:')$('codeSiteURL').value=location.origin+location.pathname; $('codeRoster').addEventListener('input',updateCodeRosterCount);if(!readCardFragment()){const a=readRememberedCode();if(a){$('rememberStudentCode').checked=true;setCardIdentity(a,true);$('codeMemoryStatus').textContent='已帶入此私人裝置記住的資料；請按「找回我的」重新確認雲端紀錄。';}}updateCodeRosterCount();renderIssuedCodes();}
+window.addEventListener('hashchange',()=>{if(!location.hash.startsWith('#wish-card='))return;if($('submitBtn').disabled||$('loadMineBtn').disabled){stripCardFragment();alert('雲端操作中，請完成後重新掃描小卡。');return;}if(teacherLogged){stripCardFragment();alert('請登出教師後台後，另開學生頁面掃描小卡。');return;}if((getWishesFromForm().some(w=>w.school||w.dept)||guideDrafts.size)&&!confirm('切換學生身分會清除本頁未儲存內容，確定繼續？')){stripCardFragment();return;}readCardFragment();});
+function parseCodeRoster(raw){const tokens=String(raw).trim().split(/[\s,，、;；]+/).filter(Boolean);if(!tokens.length)throw Error('請輸入實際名冊座號');const seats=new Set();for(const t of tokens){const m=t.match(/^(\d{1,2})(?:[-–—~～至](\d{1,2}))?$/);if(!m)throw Error('無法辨識座號：'+t);const a=Number(m[1]),b=Number(m[2]||m[1]);if(a<1||b>50||a>b)throw Error('座號須在 1–50，範圍由小到大');for(let i=a;i<=b;i++)seats.add(i);}return [...seats].sort((a,b)=>a-b);}
+function codeClassValue(){const c=$('codeClass').value.trim();if(!c||c.length>60)throw Error('請輸入班級');return c;}
+function updateCodeRosterCount(){try{const a=parseCodeRoster($('codeRoster').value);$('codeRosterCount').textContent='共 '+a.length+' 個不重複座號：'+a.join('、');}catch(e){$('codeRosterCount').textContent=$('codeRoster').value.trim()?e.message:'尚未輸入座號';}}
+function fillCodeRoster(){if(!teacherLogged||codeBusy)return;$('codeRoster').value='1-'+Math.min(50,Math.max(1,Number(cfg.total)||35));updateCodeRosterCount();}
+function codeRanges(seats){const out=[];for(const n of seats){const last=out.at(-1);if(last&&last[1]+1===n)last[1]=n;else out.push([n,n]);}return out;}
+function setCodeBusy(b){codeBusy=b;for(const id of ['issueBtn','resetCodeBtn','codeStatusBtn','printCodeCardsBtn','downloadCodeBtn','clearCodeBtn'])$(id).disabled=b;}
+function resetCodeAdmin(){codeAdminVersion++;issued=[];setCodeBusy(false);$('codeBatchStatus').textContent='';$('resetCodeSeat').value='';renderIssuedCodes();}
+function renderIssuedCodes(){issued.sort((a,b)=>a.className.localeCompare(b.className,'zh-TW')||a.seat-b.seat);$('codeIssuedCount').textContent=issued.length?'本次工作階段保留 '+issued.length+' 組明碼（僅本頁，請私下發放）：':'本次尚無可顯示的填寫碼。';$('issuedCodes').value=issued.map(r=>`${r.className} ${r.seat}號：${r.code}`).join('\n');$('codeIssuedList').innerHTML=teacherLogged?issued.map((r,i)=>`<div><b>${esc(r.className)}｜${r.seat} 號</b><code>${esc(r.code)}</code><button type="button" class="btn btn-ghost" onclick="copyOneCode(${i})">複製碼</button><button type="button" class="btn btn-blue" onclick="printCodeCards(${i})">列印個人小卡</button></div>`).join(''):'';}
+function clearIssuedCodes(){if(!teacherLogged||codeBusy)return;if(issued.length&&!confirm('清除後無法從雲端找回明碼，請先下載 CSV 或列印小卡。確定清除？'))return;issued=[];renderIssuedCodes();}
+async function checkCodeRoster(){if(!teacherLogged||codeBusy)return;const epoch=teacherEpoch,v=codeAdminVersion;setCodeBusy(true);try{const cls=codeClassValue(),seats=parseCodeRoster($('codeRoster').value),rs=await rpc('wish_submission_status',{},true);if(!teacherLogged||epoch!==teacherEpoch||v!==codeAdminVersion)return;const existing=new Set(rs.filter(r=>r.class_name===cls).map(r=>Number(r.seat_no)));const has=seats.filter(x=>existing.has(x)),missing=seats.filter(x=>!existing.has(x));$('codeBatchStatus').textContent=`${cls}｜名冊 ${seats.length} 人；已發碼 ${has.length}（${has.join('、')||'無'}）；未發碼 ${missing.length}（${missing.join('、')||'無'}）。`;}catch(e){if(epoch===teacherEpoch)$('codeBatchStatus').textContent='查詢未完成：'+e.message;}finally{if(epoch===teacherEpoch&&v===codeAdminVersion)setCodeBusy(false);}}
+function mergeIssued(cls,rows){if(!Array.isArray(rows))throw Error('雲端回傳格式不正確');for(const row of rows){const r={className:cls,seat:Number(row.seat),code:String(row.code||'').toLowerCase()};if(!validCardIdentity({p_class:cls,p_seat:r.seat,p_code:r.code}))throw Error('雲端回傳的填寫碼格式不正確');issued=issued.filter(x=>x.className!==cls||x.seat!==r.seat);issued.push(r);}renderIssuedCodes();}
+async function issueCodes(){if(!teacherLogged||codeBusy)return;let cls,seats;try{cls=codeClassValue();seats=parseCodeRoster($('codeRoster').value);}catch(e){return alert(e.message);}if(!confirm(`確認為 ${cls} 的 ${seats.length} 位學生發碼？\n座號：${seats.join('、')}\n已發碼者跳過，不會重設舊碼。`))return;const epoch=teacherEpoch,v=codeAdminVersion;setCodeBusy(true);let n=0;try{for(const [start,end] of codeRanges(seats)){const rows=await rpc('wish_issue_codes',{p_class:cls,p_start:start,p_end:end,p_rotate:false},true);if(!teacherLogged||epoch!==teacherEpoch||v!==codeAdminVersion)return;mergeIssued(cls,rows);n+=rows.length;$('codeBatchStatus').textContent='已取得 '+n+' 組新碼，正在核對名冊…';}$('codeBatchStatus').textContent=`${cls}｜名冊 ${seats.length} 人；新發 ${n} 組，跳過已發碼 ${seats.length-n} 人。請立即保存明碼並私下發放。`;fetchFromSupabase();}catch(e){if(epoch===teacherEpoch&&v===codeAdminVersion)$('codeBatchStatus').textContent='發碼未完全確認：'+e.message+'。已取得的 '+n+' 組仍保留於下方；失敗區段可能已寫入雲端，請先查發碼狀態，必要時只重設遺失座號。';}finally{if(epoch===teacherEpoch&&v===codeAdminVersion)setCodeBusy(false);}}
+async function resetOneCode(){if(!teacherLogged||codeBusy)return;let cls,seat;try{cls=codeClassValue();seat=Number($('resetCodeSeat').value);if(!Number.isInteger(seat)||seat<1||seat>50)throw Error('請填入 1–50 的單一座號');}catch(e){return alert(e.message);}if(!confirm(`確定重設 ${cls} ${seat} 號？\n舊填寫碼與舊 QR Code 將立即失效。既有志願與進度不會刪除。`))return;const epoch=teacherEpoch,v=codeAdminVersion;setCodeBusy(true);issued=issued.filter(r=>r.className!==cls||r.seat!==seat);renderIssuedCodes();try{const rows=await rpc('wish_issue_codes',{p_class:cls,p_start:seat,p_end:seat,p_rotate:true},true);if(!teacherLogged||epoch!==teacherEpoch||v!==codeAdminVersion)return;if(rows.length!==1||Number(rows[0].seat)!==seat)throw Error('未收到正確的新碼');mergeIssued(cls,rows);$('codeBatchStatus').textContent=`已重設 ${cls} ${seat} 號；請重新發給本人。舊碼不可再使用。`;fetchFromSupabase();}catch(e){if(epoch===teacherEpoch&&v===codeAdminVersion)$('codeBatchStatus').textContent='重設結果未確認：'+e.message+'。舊碼可能已失效，請確認後再次重設此座號。';}finally{if(epoch===teacherEpoch&&v===codeAdminVersion)setCodeBusy(false);}}
+function downloadCodes(){if(!teacherLogged||codeBusy||!issued.length)return alert('目前沒有可下載的本次填寫碼');if(!confirm('CSV 內含學生填寫碼，請私密保管，不要公開傳閱。確定下載？'))return;downloadText('\uFEFF班級,座號,填寫碼\n'+issued.map(r=>[r.className,r.seat,r.code].map(csvCell).join(',')).join('\n'),'學生個人填寫碼_請保密.csv');}
+async function copyOneCode(i){if(!teacherLogged||codeBusy||!issued[i])return;const code=issued[i].code;try{await navigator.clipboard.writeText(code);alert('已複製這位學生的填寫碼，請只私下傳給本人。');}catch{alert('無法自動複製，請手動選取小卡上方顯示的填寫碼。');}}
+function codeSiteBase(){let u;try{u=new URL($('codeSiteURL').value.trim());}catch{throw Error('請輸入已部署的正式 HTTPS 網頁網址');}if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash)throw Error('請使用正式 HTTPS 網頁網址，不含帳密、查詢參數或 # 片段');if(u.href.length>350)throw Error('網址過長，請使用較短的正式網頁網址');return u.href;}
+function buildCardURL(base,r){const u=new URL(base);u.hash=new URLSearchParams({'wish-card':'1',class:r.className,seat:String(r.seat),code:r.code}).toString();return u.href;}
+function qrCardSVG(url){const qr=new LocalQRCode(0,0);qr.addData(url);qr.make();const n=qr.getModuleCount(),q=4;let path='';for(let y=0;y<n;y++){for(let x=0;x<n;x++){if(!qr.isDark(y,x))continue;const st=x;while(x+1<n&&qr.isDark(y,x+1))x++;path+=`M${st+q} ${y+q}h${x-st+1}v1h-${x-st+1}z`;}}return `<svg class="pc-qr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+q*2} ${n+q*2}" shape-rendering="crispEdges" aria-label="個人填寫 QR Code"><rect width="100%" height="100%" fill="white"/><path d="${path}" fill="black"/></svg>`;}
+function printCodeCards(index){if(!teacherLogged||codeBusy)return;const rows=Number.isInteger(index)?(issued[index]?[issued[index]]:[]):issued.slice();if(!rows.length)return alert('請先產生填寫碼');try{const base=codeSiteBase();if(!confirm(`即將列印 ${rows.length} 張含個人填寫碼的小卡。\n請確認正式網站：${base}\n小卡與 PDF 只能私下發給本人，請勿公開。`))return;const cards=rows.map(r=>`<article class="pc-card"><div><p class="pr-sub">樹人家商｜116 升學志願調查</p><h2>${esc(r.className)}｜${r.seat} 號</h2><p>個人填寫碼（32 碼）</p><code>${esc(r.code)}</code><p>掃碼後輸入自己的姓名，再填寫或找回志願。</p><p class="pc-private">僅本人使用・請勿轉傳</p></div>${qrCardSVG(buildCardURL(base,r))}</article>`);const pages=[];for(let i=0;i<cards.length;i+=8)pages.push(`<section class="pc-page">${printReportHead('學生個人填寫碼小卡','教師專用・裁切後私下發給本人（'+(i+1)+'–'+Math.min(i+8,cards.length)+'／'+cards.length+'）')}<div class="pc-grid">${cards.slice(i,i+8).join('')}</div><p class="pr-foot">內含個人存取憑證，請保密。遺失由教師單獨重設，舊碼及 QR Code 失效。</p></section>`);openSurveyPrint(pages.join(''),'116學生填寫碼小卡_保密');}catch(e){alert('無法產生小卡：'+e.message);}}
+
+loadCfg(); renderWishes(); refreshCatalogUI(); initCodeFeatures(); loadSchoolDeptOverridesFromCloud();
 setInterval(()=>document.querySelectorAll('[data-gg-date]').forEach(e=>e.textContent=guideCountdown(e.dataset.ggDate)),60000);
 window.addEventListener('beforeunload',e=>{if(guideDrafts.size){e.preventDefault();e.returnValue='';}});
 </script>
