@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>樹人家商訂購統計系統 - 智慧雲端版</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -85,6 +85,56 @@ td{padding:10px 8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
 
 #printArea{display:none}.btn:disabled{opacity:.55;cursor:not-allowed}.paid{color:#166534}.unpaid{color:#92400e}.print-table{width:100%;border-collapse:collapse}.print-table td,.print-table th{border:1px solid #aab4c2;padding:6px;white-space:normal;overflow-wrap:anywhere}.print-table thead{display:table-header-group}.print-table tr{break-inside:avoid}.print-table th{background:#e8edf4}.print-person{break-inside:avoid}
 @page{size:A4 portrait;margin:12mm} @media print{body{background:white;color:#111;font-size:11pt}body.printing> :not(#printArea){display:none!important}body.printing #printArea{display:block!important}#printArea h1{font-size:20pt}#printArea h2{font-size:14pt}#printArea table{font-size:10pt}#printArea .note{color:#333}#printArea th{position:static}}
+
+/* 手機優先：不影響 A4 列印樣式 */
+.mobile-nav{display:none}
+.qty-stepper{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:4px;align-items:stretch}
+.qty-stepper button{border:1px solid #cbd5e1;border-radius:9px;background:#f8fafc;color:#334155;font-size:22px;font-weight:700;cursor:pointer;min-height:44px}
+.qty-stepper input{text-align:center;padding:8px 3px;min-width:0;appearance:textfield;-moz-appearance:textfield}
+.qty-stepper input::-webkit-inner-spin-button,.qty-stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.order-subtotal{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:12px;background:#fff7ed;border-radius:10px;color:#92400e;font-size:14px}
+.order-subtotal strong{font-size:21px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media screen{
+ main{grid-template-columns:minmax(0,1fr)}
+ @media(min-width:900px){main{grid-template-columns:minmax(0,420px) minmax(0,1fr)}}
+ main>*,.card,.row>*,.flex>*,.stat,.menu-thumb,.modal-box,.menu-item b{min-width:0}
+ .row{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .quick,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .btn,.pill,.note,.storage-bar,.menu-item,.stat,.order-table td,.quick button,#modalTitle{overflow-wrap:anywhere}
+ input,select,textarea{max-width:100%;min-width:0}
+ #orderSection,#summarySection,#listSection,#adminSection{scroll-margin-top:160px}
+}
+@media screen and (max-width:899px){
+ body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+ header{position:static;padding:13px 0 12px}
+ .wrap{padding:0 12px} h1{font-size:21px;line-height:1.4} h1 span{display:inline-block;font-size:12px!important}
+ .sub{font-size:13px;line-height:1.55}
+ .topbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;margin-top:10px;align-items:center}
+ .topbar>label{grid-column:1/-1;margin:0}.topbar #dateInput{grid-column:1/-1;max-width:none!important;width:100%;height:46px}
+ #dateLabel{display:none}.topbar #cloudStatus{grid-column:1/-1}.topbar .login-controls{margin-left:0!important;justify-content:flex-end}.topbar .login-controls .pill{font-size:12px}
+ main{padding:0 10px;margin:10px auto 24px;gap:12px}.card{padding:12px;border-radius:14px}.card h2{font-size:17px;line-height:1.45}.card h2 .pill{display:inline-block;vertical-align:middle}
+ input,select,textarea{font-size:16px;min-height:46px;padding:10px}.btn,.quick button{min-height:44px;touch-action:manipulation}.btn-small{padding:9px 10px;font-size:14px}.btn-main{min-height:52px;background:#b45309;margin-top:10px}.quick button{min-height:52px;font-size:15px;padding:9px 6px}
+ .status-bar{flex-wrap:wrap;justify-content:flex-start;gap:6px;padding:10px}.status-bar #orderStatusHint{flex-basis:100%}.status-bar #toggleOrderBtn{margin-left:auto}
+ .menu-gallery{grid-template-columns:minmax(0,1fr)}.menu-gallery img,.menu-gallery.single img{max-height:280px}.menu-thumb{min-height:0}
+ .stats{gap:6px}.stat{padding:10px 4px}.stat b{font-size:clamp(17px,5vw,24px);overflow-wrap:anywhere}.stat span{font-size:12px;line-height:1.4}
+ .report-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.report-actions #searchInput{grid-column:1/-1;min-width:0!important}.report-actions .btn{width:100%;white-space:normal}.report-actions button[onclick="copyVendor()"]{grid-column:1/-1}
+ .aggregate-grid{grid-template-columns:minmax(0,1fr)}
+ .order-table-wrap{overflow:visible!important}.order-table,.order-table tbody{display:block;width:100%}.order-table thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .order-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;margin-bottom:10px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:12px}
+ .order-table td{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;border:0;padding:0;font-size:14px;min-width:0;line-height:1.5;word-break:break-word}
+ .order-table td:before{content:attr(data-label);display:block;font-size:12px;font-weight:600;color:#64748b;flex:0 0 auto}
+ .order-table td:nth-child(1),.order-table td:nth-child(2){grid-column:1/-1;font-size:16px;font-weight:700}
+ .order-table td:nth-child(2){color:#92400e}.order-table td:nth-child(5){font-weight:700}.order-table td:nth-child(6){grid-column:1/-1}.order-table td:nth-child(7){grid-column:1/-1;font-weight:700}.order-table td:nth-child(8){grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding-top:8px;border-top:1px solid #e2e8f0}.order-table td:nth-child(8):before{grid-column:1/-1}.order-table .public-order td:nth-child(8){display:none}.order-table td .btn{width:100%;padding:8px 4px}
+ #adminContent .row{grid-template-columns:minmax(0,1fr)}.menu-item{flex-wrap:wrap}.menu-item b{flex:1 1 95px}.menu-item input[type=checkbox]{min-height:22px}.upload-box{padding:10px}.lock-box{padding:12px}
+ .mobile-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;bottom:0;left:0;right:0;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px));background:#fff;box-shadow:0 -3px 18px #0f172a1a;border-top:1px solid #e2e8f0;z-index:30}
+ .mobile-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;text-decoration:none;color:#334155;font-size:13px;font-weight:700;gap:2px;border-radius:9px}.mobile-nav a span{font-size:20px}.mobile-nav a:focus-visible{outline:2px solid #b45309}.mobile-nav a:active{background:#fff7ed;color:#92400e}
+ body:has(#imgModal.open) .mobile-nav,body.keyboard-open .mobile-nav{visibility:hidden}
+ html{scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+ #orderSection,#summarySection,#listSection,#adminSection{scroll-margin-top:8px}
+ .modal{padding:8px;overscroll-behavior:contain}.modal-box{max-height:96vh;max-height:96dvh;padding:10px;overflow:auto}.modal-img-wrap{min-height:100px;flex:1 1 250px}.modal-img-wrap img{max-height:46vh;max-height:46dvh}.modal-box .flex{gap:5px}.modal-box .btn-small{min-height:44px;padding:7px}.modal-box #modalTitle{flex:1 1 100%}.modal-box .btn-main{flex-shrink:0}.modal-box .note{font-size:12px}
+}
+@media screen and (max-width:359px){.order-numbers{grid-template-columns:1fr}.report-actions{grid-template-columns:1fr}.report-actions>*{grid-column:1/-1}.topbar{gap:5px}.order-table td:nth-child(8){grid-template-columns:1fr 1fr}.order-table td:nth-child(8) button:first-of-type{grid-column:1/-1}}
+
 </style>
 </head>
 <body>
@@ -92,12 +142,12 @@ td{padding:10px 8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
 <h1>🍱 樹人家商訂購統計系統 <span style="font-size:14px;color:#2563eb">☁️ 智慧雲端版</span></h1>
 <div class="sub">看菜單圖片 → 手動輸入種類價格 → 免登入訂購、查詢、匯出及列印 ・ 每15秒同步</div>
 <div class="topbar">
-<label>📅 訂購日期</label>
+<label for="dateInput">📅 訂購日期</label>
 <input id="dateInput" type="date" style="max-width:200px">
 <span class="pill" id="dateLabel"></span>
 <span class="pill" id="cloudStatus">檢查連線中…</span>
 <button class="btn btn-ghost btn-small" onclick="refreshAll()">🔄 重新整理</button>
-<span style="margin-left:auto" class="flex">
+<span style="margin-left:auto" class="flex login-controls">
 <span class="pill" id="loginStatus">🔒 未登入（可訂購）</span>
 <button class="btn btn-ghost btn-small" id="logoutBtn" style="display:none" onclick="doLogout()">登出</button>
 </span>
@@ -106,7 +156,7 @@ td{padding:10px 8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
 </div></header>
 
 <main>
-<div class="card">
+<div class="card" id="orderSection">
 <h2>➕ 新增訂購 <span class="pill pill-ok" style="font-size:13px">✅ 未登入也可以訂購</span></h2>
 <div id="orderStatusBar" class="status-bar"><span id="orderStatusText">● 訂購開放中</span><button class="btn btn-danger btn-small" id="toggleOrderBtn" style="display:none" onclick="toggleOrderStatus()">🔒 關閉訂購</button><span id="orderStatusHint" class="note">管理員登入後可開關</span></div>
 <div id="closedBannerInline" class="closed-banner" style="display:none">⛔ 今日訂購已關閉，請聯絡管理員</div>
@@ -115,28 +165,28 @@ td{padding:10px 8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
 <p class="note" style="margin:6px 0 0">先看菜單圖片，記下種類和價格，再到下方手動輸入即可訂購，不用登入。</p>
 <div id="menuGallery" class="menu-gallery"></div>
 <div id="menuGalleryEmpty" class="empty" style="display:none;padding:12px">今日尚無菜單圖片，請聯絡管理員上傳</div>
-<p class="note" style="margin:8px 0 0">縮圖自動縮小完整顯示、不裁切。點圖放大後可用滑鼠滾輪縮放、按住拖曳移動、雙擊放大。</p>
+<p class="note" style="margin:8px 0 0">點選菜單可放大查看。手機可雙指縮放、單指拖曳，也可使用放大／縮小按鈕。</p>
 </div>
 <div class="quick" id="quick"></div>
 <div id="quickEmpty" class="empty" style="display:none;padding:10px">還沒有訂購種類，請看上方菜單圖片直接手動輸入</div>
-<label>訂購人姓名 *</label><input id="nameInput" placeholder="例如：蕭老師">
-<label>午餐種類 *（看完菜單圖片後手動輸入）</label><input id="typeInput" placeholder="例如：看菜單後輸入 雞腿便當">
-<div class="row"><div><label>單價 (元) *</label><input id="priceInput" type="number" min="0" value="100"></div><div><label>數量 *</label><input id="qtyInput" type="number" min="1" value="1"></div></div>
-<p class="note">訂購人姓名、餐點、金額、備註及付款狀態會公開供任何可存取網站的人查閱，請勿填入敏感個資。</p><label>備註</label><input id="noteInput" placeholder="例如：少飯、不辣、去蔥">
-<button class="btn btn-main" id="addBtn">＋ 加入訂購</button>
+<label for="nameInput">訂購人姓名 *</label><input id="nameInput" autocomplete="name" placeholder="例如：蕭老師">
+<label for="typeInput">午餐種類 *（可點選上方餐點）</label><input id="typeInput" placeholder="例如：看菜單後輸入 雞腿便當">
+<div class="row order-numbers"><div><label for="priceInput">單價 (元) *</label><input id="priceInput" type="number" inputmode="decimal" min="0" value="100"></div><div><label for="qtyInput">數量 *</label><div class="qty-stepper"><button type="button" aria-label="減少數量" onclick="stepQty(-1)">−</button><input id="qtyInput" type="number" inputmode="numeric" min="1" value="1"><button type="button" aria-label="增加數量" onclick="stepQty(1)">＋</button></div></div></div>
+<p class="note">訂購人姓名、餐點、金額、備註及付款狀態會公開供任何可存取網站的人查閱，請勿填入敏感個資。</p><label for="noteInput">備註</label><input id="noteInput" placeholder="例如：少飯、不辣、去蔥">
+<div class="order-subtotal"><span>本筆訂購小計</span><strong id="orderSubtotal" aria-live="polite">100 元</strong></div><button class="btn btn-main" id="addBtn">＋ 加入訂購</button>
 <p class="note" id="editHint" style="display:none;color:#d97706;font-weight:700">正在編輯中（需管理員）。 <button class="btn btn-ghost btn-small" onclick="cancelEdit()">取消編輯</button></p>
 </div>
 
-<div>
-<div class="card"><h2>📊 今日統計</h2><div id="closedBanner" class="closed-banner" style="display:none">⛔ 今日訂購已關閉</div>
+<div class="results-column">
+<div class="card" id="summarySection"><h2>📊 訂購統計</h2><div id="closedBanner" class="closed-banner" style="display:none">⛔ 今日訂購已關閉</div>
 <div class="stats"><div class="stat"><b id="totalQty">0</b><span>總份數</span></div><div class="stat"><b id="totalAmt">0</b><span>總金額 (元)</span></div><div class="stat"><b id="totalPeople">0</b><span>訂購人數</span></div></div>
-<div style="margin-top:14px" class="flex"><input id="searchInput" placeholder="搜尋訂購人 / 種類" style="flex:1;min-width:180px"><button class="btn btn-ghost btn-small" onclick="exportCSV()">⬇ 匯出 Excel CSV</button><button class="btn btn-blue btn-small" onclick="printReport()">🖨 全部訂購 PDF</button><button class="btn btn-ghost btn-small" onclick="copyVendor()">複製 LINE 店家訂單</button><button class="btn btn-danger btn-small" onclick="clearDay()">🗑 清空當日（需管理員）</button></div>
+<div style="margin-top:14px" class="flex report-actions"><input id="searchInput" placeholder="搜尋訂購人 / 種類" style="flex:1;min-width:180px"><button class="btn btn-ghost btn-small" onclick="exportCSV()">⬇ 匯出 Excel CSV</button><button class="btn btn-blue btn-small" onclick="printReport()">🖨 全部訂購 PDF</button><button class="btn btn-ghost btn-small" onclick="copyVendor()">複製 LINE 店家訂單</button><button id="clearDayBtn" style="display:none" class="btn btn-danger btn-small" onclick="clearDay()">🗑 清空當日（需管理員）</button></div>
 <div id="paymentSummary" class="storage-bar" style="margin-top:10px"></div><p class="note" style="margin:8px 0 0">智慧雲端版每 15 秒自動重新整理，同事剛下單也會出現。不想等可按上方 🔄。</p></div>
-<div class="card" style="margin-top:16px"><h2>🧾 訂購清單</h2><div style="overflow:auto"><table><thead><tr><th>訂購人</th><th>種類</th><th class="num">單價</th><th class="num">數量</th><th class="num">小計</th><th>備註</th><th>付款</th><th>操作</th></tr></thead><tbody id="listBody"></tbody></table></div><div id="empty" class="empty" style="display:none">今天還沒有訂單</div></div>
-<div class="row" style="margin-top:16px"><div class="card"><h2>🍱 各種類統計</h2><div id="byType"></div></div><div class="card"><h2>👤 各訂購人小計</h2><div id="byPerson"></div></div></div>
+<div class="card" id="listSection" style="margin-top:16px"><h2>🧾 訂購清單</h2><div class="order-table-wrap" style="overflow:auto"><table class="order-table" aria-label="訂購清單" role="table"><thead><tr><th>訂購人</th><th>種類</th><th class="num">單價</th><th class="num">數量</th><th class="num">小計</th><th>備註</th><th>付款</th><th>操作</th></tr></thead><tbody id="listBody"></tbody></table></div><div id="empty" class="empty" style="display:none">今天還沒有訂單</div></div>
+<div class="row aggregate-grid" style="margin-top:16px"><div class="card"><h2>🍱 各種類統計</h2><div id="byType"></div></div><div class="card"><h2>👤 各訂購人小計</h2><div id="byPerson"></div></div></div>
 
 <!-- 管理員區：放在右欄下方，版面不擠 -->
-<div class="card" style="margin-top:16px">
+<div class="card" id="adminSection" style="margin-top:16px">
 <div class="admin-section" style="border:0;padding:0">
 <h2 style="font-size:17px">⚙️ 管理員設定 <span id="lockBadge" class="pill pill-lock" style="font-size:13px">🔒 需登入密碼才可設定</span></h2>
 <p class="note">訂購、查看具名訂單、CSV 匯出與 PDF 列印免登入。編輯、刪除、收款、截止時間、菜單設定及歷程查詢限管理員。</p>
@@ -166,7 +216,8 @@ td{padding:10px 8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
 </main>
 <section id="printArea" aria-label="列印報表"></section><div class="footer">智慧雲端版：訂單 / 種類 / 菜單都存在 Supabase，同事手機和你的電腦看的是同一份。</div>
 
-<div id="imgModal" class="modal" onclick="if(event.target.id==='imgModal') closeImageModal()">
+<nav class="mobile-nav" aria-label="快速前往"><a href="#orderSection"><span aria-hidden="true">🍱</span>訂購</a><a href="#summarySection"><span aria-hidden="true">📊</span>統計</a><a href="#listSection"><span aria-hidden="true">🧾</span>清單</a><a href="#adminSection"><span aria-hidden="true">⚙️</span>管理</a></nav>
+<div id="imgModal" class="modal" role="dialog" aria-modal="true" aria-label="菜單圖片" onclick="if(event.target.id==='imgModal') closeImageModal()">
 <div class="modal-box">
 <div class="flex" style="justify-content:space-between;margin-bottom:10px"><b id="modalTitle">📸 菜單圖片</b><span class="pill" id="modalCounter">—</span><button class="btn btn-ghost btn-small" onclick="closeImageModal()">✕ 關閉</button></div>
 <div class="modal-img-wrap" id="modalWrap"><img id="modalImg" src="" alt="菜單圖片" draggable="false"></div>
@@ -203,7 +254,9 @@ function requireLogin(){if(admin)return true;alert('此操作限管理員登入'
 function check(r){if(r.error)throw new Error(r.error.message||String(r.error));return r.data}
 function updateCloudUI(ok,msg=''){ready=ok;$('cloudStatus').textContent=ok?'☁️ Supabase 已同步':'⚠️ 雲端未確認';$('cloudStatus').className='pill '+(ok?'pill-ok':'pill-lock');$('setupBanner').style.display=ok?'none':'block';$('setupBanner').textContent=ok?'':`雲端連線或讀取失敗：${msg}。畫面可能不是最新資料，暫停下單及匯出，請重新整理。`;updateOrderStatusUI()}
 function isOrderOpen(){return getDate()>=todayStr()&&cacheStatus!=='closed'&&(!deadline||Date.now()<Date.parse(deadline))}
-function updateOrderStatusUI(){const open=isOrderOpen(),known=ready&&loadedDate===getDate(),t=$('orderStatusText');t.textContent=!known?'● 等待雲端確認':open?'● 訂購開放中':'⛔ 訂購已關閉／截止';t.style.color=open&&known?'#166534':'#991b1b';$('orderStatusBar').style.background=open&&known?'#f0fdf4':'#fef2f2';$('toggleOrderBtn').style.display=admin?'inline-block':'none';$('toggleOrderBtn').disabled=!known||busy;$('toggleOrderBtn').textContent=cacheStatus==='closed'?'🔓 重新開放':'🔒 關閉訂購';$('orderStatusHint').style.display='inline';$('orderStatusHint').textContent=deadline?'截止：'+timeTW(deadline):'未設定自動截止';$('closedBannerInline').style.display=known&&!open?'block':'none';$('closedBanner').style.display=known&&!open?'block':'none';$('closedBanner').textContent=getDate()+' 訂購已關閉／截止';const can=known&&(open||(admin&&editingId))&&!busy;$('addBtn').disabled=!can;$('addBtn').textContent=busy?'處理中…':editingId?'✓ 儲存修改':open?'＋ 加入訂購':'⛔ 訂購已關閉';}
+function updateSubtotal(){const p=Number($('priceInput').value),q=Number($('qtyInput').value);$('orderSubtotal').textContent=Number.isFinite(p)&&p>0&&Number.isInteger(q)&&q>=1?fmt(p*q)+' 元':'—';}
+function stepQty(delta){const el=$('qtyInput');el.value=Math.max(1,Math.min(1000,(Math.trunc(Number(el.value))||1)+delta));el.dispatchEvent(new Event('input',{bubbles:true}));}
+function updateOrderStatusUI(){updateSubtotal();const open=isOrderOpen(),known=ready&&loadedDate===getDate(),t=$('orderStatusText');t.textContent=!known?'● 等待雲端確認':open?'● 訂購開放中':'⛔ 訂購已關閉／截止';t.style.color=open&&known?'#166534':'#991b1b';$('orderStatusBar').style.background=open&&known?'#f0fdf4':'#fef2f2';$('toggleOrderBtn').style.display=admin?'inline-block':'none';$('toggleOrderBtn').disabled=!known||busy;$('toggleOrderBtn').textContent=cacheStatus==='closed'?'🔓 重新開放':'🔒 關閉訂購';$('orderStatusHint').style.display='inline';$('orderStatusHint').textContent=deadline?'截止：'+timeTW(deadline):'未設定自動截止';$('closedBannerInline').style.display=known&&!open?'block':'none';$('closedBanner').style.display=known&&!open?'block':'none';$('closedBanner').textContent=getDate()+' 訂購已關閉／截止';const can=known&&(open||(admin&&editingId))&&!busy;$('addBtn').disabled=!can;$('addBtn').textContent=busy?'處理中…':editingId?'✓ 儲存修改':open?'＋ 加入訂購':'⛔ 訂購已關閉';}
 function updateLoginUI(){ $('loginBox').style.display=admin?'none':'block';$('adminContent').style.display=admin?'block':'none';$('logoutBtn').style.display=admin?'inline-block':'none';$('loginStatus').textContent=admin?'✅ 管理員 '+adminEmail:'🔒 未登入（可訂購）';$('lockBadge').textContent=admin?'✅ 已授權':'🔒 需管理員登入';if(!admin)$('historyBox').replaceChildren();updateOrderStatusUI();renderView(); }
 async function verifyAdmin(){if(!sb)return false;const r=await sb.auth.getSession();if(r.error||!r.data.session){admin=false;adminEmail='';return false}try{admin=check(await sb.rpc('lunch_v2_is_admin'))===true;adminEmail=admin?r.data.session.user.email:'';return admin}catch(e){admin=false;adminEmail='';return false}}
 async function doLogin(){if(!sb){alert('Supabase SDK 未載入');return}const email=$('loginEmail').value.trim(),password=$('loginPw').value;if(!email||!password){$('loginMsg').textContent='請輸入 Email 與密碼';return}$('loginBtn').disabled=true;try{check(await sb.auth.signInWithPassword({email,password}));$('loginPw').value='';if(!await verifyAdmin()){await sb.auth.signOut({scope:'local'});throw Error('此帳號未被授權管理午餐訂購')}$('loginMsg').textContent='';updateLoginUI();await refreshAll()}catch(e){admin=false;$('loginMsg').textContent=e.message;updateLoginUI()}finally{$('loginBtn').disabled=false}}
@@ -218,10 +271,10 @@ async function toggleOrderStatus(){if(!requireLogin()||!requireFresh())return;co
 async function saveDeadline(clear=false){if(!requireLogin()||!requireFresh()||busy)return;const date=getDate();let d;try{d=clear?null:deadlineFromFields(date,$('deadlineDateInput').value,$('deadlineInput').value)}catch(e){alert(e.message);return}if(d&&Date.parse(d)<=Date.now()&&!confirm('此截止時間已經過去，儲存後將停止收單。確定儲存？'))return;if(await mutate(async()=>check(await sb.rpc('lunch_v2_set_status',{p_date:date,p_status:cacheStatus,p_deadline:d})), '截止設定已儲存')){deadlineDirty=false;if(ready&&loadedDate===date)syncDeadlineFields();else {const p=deadlineParts(d);$('deadlineDateInput').value=p.date;$('deadlineInput').value=p.time;previewDeadline()}}}
 function button(label,fn,cls='btn-ghost'){const b=document.createElement('button');b.type='button';b.className='btn btn-small '+cls;b.textContent=label;b.onclick=fn;return b}
 function cell(tr,v){const c=tr.insertCell();c.textContent=v??'';return c}
-function renderView(){const current=loadedDate===getDate(),rows=current?cacheOrders:[];$('dateLabel').textContent=getDate()+' 訂單';const q=$('searchInput').value.trim(),shown=rows.filter(x=>!q||(x.name+' '+x.type).includes(q));const sum=rows.reduce((a,x)=>({qty:a.qty+x.qty,amt:a.amt+x.price*x.qty,paid:a.paid+(x.paid?x.price*x.qty:0)}),{qty:0,amt:0,paid:0});$('totalQty').textContent=fmt(sum.qty);$('totalAmt').textContent=fmt(sum.amt);$('totalPeople').textContent=new Set(rows.map(x=>x.name)).size;$('paymentSummary').textContent=`已付款 ${fmt(sum.paid)} 元 ｜ 未付款 ${fmt(sum.amt-sum.paid)} 元`;const body=$('listBody');body.replaceChildren();$('empty').style.display=shown.length?'none':'block';$('empty').textContent=ready?'沒有符合的訂單':'等待雲端資料／同步失敗';for(const x of shown){const tr=body.insertRow();[x.name,x.type,fmt(x.price),x.qty,fmt(x.price*x.qty),x.note||''].forEach(v=>cell(tr,v));const paid=cell(tr,x.paid?'已付款':'未付款');paid.className=x.paid?'paid':'unpaid';const op=cell(tr,'');if(admin){op.append(button(x.paid?'改未付':'標已付',()=>setPaid(x),x.paid?'btn-ghost':'btn-green'),button('編輯',()=>startEdit(x.id)),button('刪除',()=>delOne(x.id),'btn-danger'))}else op.textContent='—';}renderAggregate(rows,'type','byType');renderAggregate(rows,'name','byPerson');renderQuick();renderMenuImages();renderAdminMenuImages();updateOrderStatusUI()}
+function renderView(){const current=loadedDate===getDate(),rows=current?cacheOrders:[];$('dateLabel').textContent=getDate()+' 訂單';const q=$('searchInput').value.trim(),shown=rows.filter(x=>!q||(x.name+' '+x.type).includes(q));const sum=rows.reduce((a,x)=>({qty:a.qty+x.qty,amt:a.amt+x.price*x.qty,paid:a.paid+(x.paid?x.price*x.qty:0)}),{qty:0,amt:0,paid:0});$('totalQty').textContent=fmt(sum.qty);$('totalAmt').textContent=fmt(sum.amt);$('totalPeople').textContent=new Set(rows.map(x=>x.name)).size;$('paymentSummary').textContent=`已付款 ${fmt(sum.paid)} 元 ｜ 未付款 ${fmt(sum.amt-sum.paid)} 元`;const body=$('listBody');body.replaceChildren();$('empty').style.display=shown.length?'none':'block';$('empty').textContent=ready?'沒有符合的訂單':'等待雲端資料／同步失敗';for(const x of shown){const tr=body.insertRow();[x.name,x.type,fmt(x.price),x.qty,fmt(x.price*x.qty),x.note||''].forEach(v=>cell(tr,v));const paid=cell(tr,x.paid?'已付款':'未付款');paid.className=x.paid?'paid':'unpaid';const op=cell(tr,'');tr.classList.toggle('public-order',!admin);['訂購人','餐點','單價','數量','小計','備註','付款','操作'].forEach((label,i)=>{tr.cells[i].dataset.label=label;tr.cells[i].setAttribute('role','cell')});tr.setAttribute('role','row');if(admin){op.append(button(x.paid?'改未付':'標已付',()=>setPaid(x),x.paid?'btn-ghost':'btn-green'),button('編輯',()=>startEdit(x.id)),button('刪除',()=>delOne(x.id),'btn-danger'))}else op.textContent='—';} $('clearDayBtn').style.display=admin?'inline-block':'none';renderAggregate(rows,'type','byType');renderAggregate(rows,'name','byPerson');renderQuick();renderMenuImages();renderAdminMenuImages();updateOrderStatusUI()}
 function aggregate(rows,key){const m=new Map();for(const x of rows){const k=x[key];const v=m.get(k)||{qty:0,amt:0,paid:0};v.qty+=x.qty;v.amt+=x.price*x.qty;v.paid+=x.paid?x.price*x.qty:0;m.set(k,v)}return m}
 function renderAggregate(rows,key,id){const el=$(id);el.replaceChildren();for(const [k,v] of aggregate(rows,key)){const div=document.createElement('div');div.className='flex';div.style.cssText='justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9';const text=document.createElement('span');text.textContent=k;const right=document.createElement('span');right.textContent=`${v.qty} 份 ・ ${fmt(v.amt)} 元`+(key==='name'?`（未付 ${fmt(v.amt-v.paid)}）`:'');div.append(text,right);if(key==='name')div.append(button('個人 PDF',()=>printReport(k)));el.append(div)}if(!rows.length)el.textContent='尚無統計'}
-function renderQuick(){const box=$('quick');box.replaceChildren();$('quickEmpty').style.display=cacheMenu.length?'none':'block';for(const m of cacheMenu){const b=document.createElement('button');b.type='button';b.textContent=m.name;const sm=document.createElement('small');sm.textContent=fmt(m.price)+' 元';b.append(sm);b.onclick=()=>{$('typeInput').value=m.name;$('priceInput').value=m.price;box.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active')};box.append(b)}const el=$('menuManageList');if(el.contains(document.activeElement)||el.querySelector('input:checked'))return;$('menuCount').textContent=cacheMenu.length;el.replaceChildren();for(const m of cacheMenu){const l=document.createElement('label');l.className='menu-item';const c=document.createElement('input');c.type='checkbox';c.className='menu-check';c.value=m.name;const b=document.createElement('b');b.textContent=m.name;l.append(c,b,document.createTextNode(fmt(m.price)+' 元'));el.append(l)}}
+function renderQuick(){const box=$('quick');box.replaceChildren();$('quickEmpty').style.display=cacheMenu.length?'none':'block';for(const m of cacheMenu){const b=document.createElement('button');b.type='button';b.textContent=m.name;const sm=document.createElement('small');sm.textContent=fmt(m.price)+' 元';b.append(sm);b.onclick=()=>{$('typeInput').value=m.name;$('priceInput').value=m.price;box.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');updateSubtotal()};if($('typeInput').value===m.name&&Number($('priceInput').value)===Number(m.price))b.classList.add('active');box.append(b)}const el=$('menuManageList');if(el.contains(document.activeElement)||el.querySelector('input:checked'))return;$('menuCount').textContent=cacheMenu.length;el.replaceChildren();for(const m of cacheMenu){const l=document.createElement('label');l.className='menu-item';const c=document.createElement('input');c.type='checkbox';c.className='menu-check';c.value=m.name;const b=document.createElement('b');b.textContent=m.name;l.append(c,b,document.createTextNode(fmt(m.price)+' 元'));el.append(l)}}
 function toggleAllMenu(c){if(requireLogin())document.querySelectorAll('.menu-check').forEach(x=>x.checked=c)}
 async function bulkImport(mode){if(!requireLogin())return;const lines=$('bulkMenuInput').value.trim().split(/\r?\n/).filter(x=>x.trim()),items=[];for(const line of lines){const m=line.trim().match(/^(.+?)[\s,，:：、]+(\d+(?:\.\d{1,2})?)\s*元?$/);if(!m||!m[1].trim()||Number(m[2])<=0||Number(m[2])>100000){alert('無法解析：'+line+'；未變更任何資料');return}items.push({name:m[1].trim(),price:Number(m[2])})}if(!items.length)return;if(mode==='replace'&&!confirm('確定覆蓋全部餐點種類？'))return;if(await mutate(async()=>check(await sb.rpc('lunch_v2_import_menu',{p_items:items,p_replace:mode==='replace'})),'已匯入 '+items.length+' 筆'))$('bulkMenuInput').value=''}
 async function deleteSelectedMenu(){const names=[...document.querySelectorAll('.menu-check:checked')].map(x=>x.value);if(!names.length||!confirm('刪除選取種類？'))return;await mutate(async()=>{check(await sb.from('lunch_menu_types').delete().in('name',names));document.querySelectorAll('.menu-check').forEach(x=>x.checked=false)},'已刪除')}
@@ -232,7 +285,7 @@ const PENDING_KEY='shuren-lunch-v2-pending';try{pending=JSON.parse(sessionStorag
 function savePending(v){pending=v;try{v?sessionStorage.setItem(PENDING_KEY,JSON.stringify(v)):sessionStorage.removeItem(PENDING_KEY)}catch(e){}}
 function newId(){if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`}
 async function addOrUpdate(){if(busy||!requireFresh())return;const date=getDate(),edit=editingId;if(edit&&!requireLogin())return;if(!edit&&!isOrderOpen()){alert('已截止');return}let f;try{f=readForm()}catch(e){alert(e.message);return}if(edit&&!confirm('確認修改此筆訂單？原始紀錄將保留。'))return;const fingerprint=JSON.stringify([date,f]);if(!edit&&pending&&pending.fp!==fingerprint){if(!confirm('上次送出未確認。請先查詢原訂單；若確定要送出不同內容，按確定建立新請求。'))return;savePending(null)}busy=true;updateOrderStatusUI();try{if(edit){let q=sb.from('lunch_orders').update(f).eq('id',edit).eq('order_date',date);q=editVersion?q.eq('updated_at',editVersion):q.is('updated_at',null);const result=check(await q.select('id'));if(result.length!==1)throw Error('訂單不存在或沒有修改權限')}else{if(!pending)savePending({fp:fingerprint,id:newId()});check(await sb.rpc('lunch_v2_place_order',{p_id:pending.id,p_date:date,p_name:f.name,p_type:f.type,p_price:f.price,p_qty:f.qty,p_note:f.note}));savePending(null)}editingId=null;editVersion=null;$('editHint').style.display='none';$('nameInput').value='';$('noteInput').value='';$('qtyInput').value=1;alert('☁️ 雲端儲存成功')}catch(e){alert('未確認儲存：'+e.message+'。請重新整理查詢；相同內容再次送出會沿用原請求，避免重複。')}finally{busy=false;await refreshAll();updateOrderStatusUI()}}
-function startEdit(id){if(!requireLogin()||!requireFresh()||busy)return;const x=cacheOrders.find(x=>x.id===id);if(!x)return;editingId=id;editVersion=x.updated_at||null;for(const k of ['name','type','price','qty','note'])$(k+'Input').value=x[k]??'';$('editHint').style.display='block';updateOrderStatusUI();window.scrollTo({top:0,behavior:'smooth'})}
+function startEdit(id){if(!requireLogin()||!requireFresh()||busy)return;const x=cacheOrders.find(x=>x.id===id);if(!x)return;editingId=id;editVersion=x.updated_at||null;for(const k of ['name','type','price','qty','note'])$(k+'Input').value=x[k]??'';$('editHint').style.display='block';updateOrderStatusUI();$('orderSection').scrollIntoView({behavior:'smooth',block:'start'})}
 function cancelEdit(){editingId=null;editVersion=null;$('editHint').style.display='none';updateOrderStatusUI()}
 async function setPaid(x){await mutate(async()=>{const r=check(await sb.from('lunch_orders').update({paid:!x.paid}).eq('id',x.id).eq('paid',!!x.paid).select('id'));if(r.length!==1)throw Error('資料已變更，請重試')},'付款狀態已更新')}
 async function delOne(id){if(!requireLogin()||!confirm('確定刪除？歷程會保留。'))return;await mutate(async()=>{const r=check(await sb.from('lunch_orders').delete().eq('id',id).eq('order_date',getDate()).select('id'));if(r.length!==1)throw Error('訂單不存在或無權限')},'已刪除')}
@@ -283,6 +336,8 @@ document.addEventListener("keydown", e=>{ const m=document.getElementById("imgMo
 // 可在管理區開啟歷史圖片，不誤顯示成今日菜單。
 openImageModal=function(id){modalList=cacheImages.filter(x=>x.date===cacheImages.find(y=>y.id===id)?.date);modalIndex=Math.max(0,modalList.findIndex(x=>x.id===id));resetModalZoom();updateModalImage();$('imgModal').classList.add('open')};
 for(const id of ['deadlineInput','deadlineDateInput'])$(id).addEventListener('input',()=>{deadlineDirty=true;previewDeadline()});$('priceInput').step='0.01';$('priceInput').min='0.01';$('qtyInput').max='1000';$('nameInput').maxLength=80;$('typeInput').maxLength=120;$('noteInput').maxLength=500;
+for(const id of ['priceInput','qtyInput','typeInput'])$(id).addEventListener('input',()=>{updateSubtotal();$('quick').querySelectorAll('button').forEach(b=>{const m=cacheMenu[[...$('quick').children].indexOf(b)];b.classList.toggle('active',!!m&&m.name===$('typeInput').value&&Number(m.price)===Number($('priceInput').value))})});
+if(window.visualViewport){const vv=window.visualViewport;vv.addEventListener('resize',()=>document.body.classList.toggle('keyboard-open',window.innerHeight-vv.height>150));}
 $('addBtn').addEventListener('click',addOrUpdate);$('searchInput').addEventListener('input',renderView);$('dateInput').addEventListener('change',()=>{if(busy){$('dateInput').value=loadedDate;return}ready=false;deadlineDirty=false;$('deadlineDateInput').value='';$('deadlineInput').value='';previewDeadline();cancelEdit();$('historyBox').replaceChildren();renderView();refreshAll()});$('loginPw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});$('menuImageInput').addEventListener('change',onMenuImageFilesSelected);$('dateInput').value=todayStr();if(pending){try{const [d,f]=JSON.parse(pending.fp);if(/^\d{4}-\d{2}-\d{2}$/.test(d)){$('dateInput').value=d;for(const k of ['name','type','price','qty','note'])$(k+'Input').value=f[k]??''}}catch(e){savePending(null)}}
 updateLoginUI();(async()=>{await verifyAdmin();updateLoginUI();await refreshAll()})();if(sb){sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){admin=false;adminEmail='';cancelEdit();updateLoginUI()}});setInterval(()=>{if(!busy&&!$('imgModal').classList.contains('open'))refreshAll()},15000)}setInterval(updateOrderStatusUI,1000);
 
