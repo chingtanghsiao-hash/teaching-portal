@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>樹人家商訂購統計系統 - 共用版</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;background:#f1f5f9;color:#1e293b}
+header{background:#fff;border-bottom:3px solid #f59e0b;padding:18px 16px 14px;position:sticky;top:0;z-index:10}
+.wrap{max-width:1080px;margin:0 auto;padding:0 14px}
+h1{margin:0;font-size:26px;line-height:1.2}
+.sub{color:#64748b;font-size:14px;margin-top:4px}
+.topbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+input,select,textarea{font-size:16px;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;background:#fff;width:100%;outline:none}
+input:focus,textarea:focus{border-color:#f59e0b;box-shadow:0 0 0 3px #fef3c7}
+textarea{line-height:1.6;resize:vertical}
+main{max-width:1080px;margin:16px auto 40px;padding:0 14px;display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:900px){main{grid-template-columns:420px 1fr}}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(15,23,42,.06);border:1px solid #e2e8f0}
+.card h2{margin:0 0 12px;font-size:18px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.stat{background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:12px;text-align:center}
+.stat:nth-child(2){background:#eff6ff;border-color:#bfdbfe}
+.stat:nth-child(3){background:#f0fdf4;border-color:#bbf7d0}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.stat span{font-size:13px;color:#475569}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}
+.quick button{border:1.5px solid #e2e8f0;background:#fffbeb;border-radius:10px;padding:10px 6px;cursor:pointer;font-size:15px;font-weight:700}
+.quick button small{display:block;color:#92400e;font-weight:500;margin-top:2px}
+.quick button.active{background:#f59e0b;color:#fff;border-color:#f59e0b}
+.quick button.active small{color:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px;color:#334155}
+.btn{border:0;border-radius:10px;padding:12px 16px;font-size:16px;font-weight:800;cursor:pointer}
+.btn-main{background:#f59e0b;color:#fff;width:100%;margin-top:14px}
+.btn-ghost{background:#f1f5f9;color:#334155}
+.btn-danger{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+.btn-small{padding:7px 10px;font-size:14px;border-radius:8px}
+.btn-blue{background:#2563eb;color:#fff}
+.btn-green{background:#16a34a;color:#fff}
+.btn-dark{background:#0f172a;color:#fff}
+.flex{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;background:#f8fafc;padding:10px 8px;border-bottom:2px solid #e2e8f0;white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+.num{text-align:right;white-space:nowrap}
+.badge{display:inline-block;background:#fef3c7;color:#92400e;padding:3px 8px;border-radius:999px;font-size:13px;font-weight:700}
+.empty{padding:22px;text-align:center;color:#94a3b8}
+.pill{font-size:13px;background:#eff6ff;padding:4px 8px;border-radius:999px}
+.pill-lock{background:#fef3c7;color:#92400e}
+.pill-ok{background:#dcfce7;color:#166534}
+.note{font-size:13px;color:#64748b;line-height:1.6}
+.footer{font-size:13px;color:#94a3b8;text-align:center;padding-bottom:20px}
+.custom-box{margin-top:12px;border-top:1px dashed #e2e8f0;padding-top:12px}
+.menu-item{display:flex;align-items:center;gap:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:14px}
+.menu-item input[type="checkbox"]{width:20px;height:20px;flex-shrink:0;accent-color:#f59e0b}
+.menu-item b{flex:1}
+.code{background:#f1f5f9;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.7;color:#334155;margin:8px 0;white-space:pre-wrap;word-break:break-all}
+.lock-box{background:#fffbeb;border:2px solid #f59e0b;border-radius:14px;padding:16px;text-align:center}
+.change-box{margin-top:14px;border-top:1px dashed #e2e8f0;padding-top:12px;background:#f8fafc;border-radius:12px;padding:12px}
+.closed-banner{background:#fef2f2;border:2px solid #fecaca;color:#991b1b;border-radius:12px;padding:12px;text-align:center;font-weight:800;margin-bottom:12px}
+.status-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin:10px 0}
+.admin-section{margin-top:16px;border-top:2px solid #0f172a;padding-top:14px}
+.menu-gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(min-width:520px){.menu-gallery{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+.menu-gallery img{width:100%;height:auto;max-width:100%;max-height:220px;object-fit:contain;border-radius:12px;border:1.5px solid #e2e8f0;cursor:zoom-in;background:#fff;display:block}
+.menu-gallery.single{grid-template-columns:1fr}
+.menu-gallery.single img{max-height:320px}
+.menu-thumb{position:relative;background:#fff;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:110px}
+.menu-thumb .date-tag{position:absolute;left:8px;bottom:8px;background:rgba(15,23,42,.75);color:#fff;font-size:12px;padding:3px 8px;border-radius:999px}
+.menu-thumb .zoom-hint{position:absolute;right:8px;top:8px;background:rgba(245,158,11,.92);color:#fff;font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.9);display:none;align-items:center;justify-content:center;z-index:100;padding:12px}
+.modal.open{display:flex}
+.modal-box{background:#fff;border-radius:16px;max-width:920px;width:100%;max-height:92vh;display:flex;flex-direction:column;padding:12px;overflow:hidden}
+.modal-img-wrap{flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#0f172a;border-radius:12px;min-height:280px;padding:8px;cursor:grab;touch-action:none;user-select:none}
+.modal-img-wrap.dragging{cursor:grabbing}
+.modal-img-wrap img{max-width:100%;max-height:68vh;object-fit:contain;border-radius:8px;cursor:grab;display:block;user-select:none;-webkit-user-drag:none;will-change:transform}
+.zoom-label{font-size:13px;background:#0f172a;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;min-width:62px;text-align:center}
+.upload-box{border:2px dashed #cbd5e1;border-radius:14px;padding:14px;text-align:center;background:#f8fafc}
+.storage-bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6}
+.cloud-ok{background:#dcfce7;border-color:#86efac}
+.cloud-warn{background:#fef3c7;border-color:#fcd34d}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🍱 樹人家商訂購統計系統 <span style="font-size:14px;color:#2563eb">☁️ 共用版</span></h1>
+<div class="sub">看菜單圖片 → 手動輸入種類價格 → 未登入也可以訂購 ・ 同事各自手機下單，全部即時共用</div>
+<div class="topbar">
+<label>📅 訂購日期</label>
+<input id="dateInput" type="date" style="max-width:200px">
+<span class="pill" id="dateLabel"></span>
+<span class="pill" id="cloudStatus">檢查連線中…</span>
+<button class="btn btn-ghost btn-small" onclick="refreshAll()">🔄 重新整理</button>
+<span style="margin-left:auto" class="flex">
+<span class="pill" id="loginStatus">🔒 未登入（可訂購）</span>
+<button class="btn btn-ghost btn-small" id="logoutBtn" style="display:none" onclick="doLogout()">登出</button>
+</span>
+</div>
+<div id="setupBanner" class="storage-bar cloud-warn" style="display:none;margin-top:12px"></div>
+</div></header>
+
+<main>
+<div class="card">
+<h2>➕ 新增訂購 <span class="pill pill-ok" style="font-size:13px">✅ 未登入也可以訂購</span></h2>
+<div id="orderStatusBar" class="status-bar"><span id="orderStatusText">● 訂購開放中</span><button class="btn btn-danger btn-small" id="toggleOrderBtn" style="display:none" onclick="toggleOrderStatus()">🔒 關閉訂購</button><span id="orderStatusHint" class="note">管理員登入後可開關</span></div>
+<div id="closedBannerInline" class="closed-banner" style="display:none">⛔ 今日訂購已關閉，請聯絡管理員</div>
+<div style="border:2px solid #fed7aa;background:#fff7ed;border-radius:14px;padding:14px">
+<b>📸 今日菜單 <span id="menuImgDateLabel" class="pill" style="background:#fff">載入中…</span></b>
+<p class="note" style="margin:6px 0 0">先看菜單圖片，記下種類和價格，再到下方手動輸入即可訂購，不用登入。</p>
+<div id="menuGallery" class="menu-gallery"></div>
+<div id="menuGalleryEmpty" class="empty" style="display:none;padding:12px">今日尚無菜單圖片，請聯絡管理員上傳</div>
+<p class="note" style="margin:8px 0 0">縮圖自動縮小完整顯示、不裁切。點圖放大後可用滑鼠滾輪縮放、按住拖曳移動、雙擊放大。</p>
+</div>
+<div class="quick" id="quick"></div>
+<div id="quickEmpty" class="empty" style="display:none;padding:10px">還沒有訂購種類，請看上方菜單圖片直接手動輸入</div>
+<label>訂購人姓名 *</label><input id="nameInput" placeholder="例如：蕭老師">
+<label>午餐種類 *（看完菜單圖片後手動輸入）</label><input id="typeInput" placeholder="例如：看菜單後輸入 雞腿便當">
+<div class="row"><div><label>單價 (元) *</label><input id="priceInput" type="number" min="0" value="100"></div><div><label>數量 *</label><input id="qtyInput" type="number" min="1" value="1"></div></div>
+<label>備註</label><input id="noteInput" placeholder="例如：少飯、不辣、去蔥">
+<button class="btn btn-main" id="addBtn">＋ 加入訂購</button>
+<p class="note" id="editHint" style="display:none;color:#d97706;font-weight:700">正在編輯中（需管理員）。 <button class="btn btn-ghost btn-small" onclick="cancelEdit()">取消編輯</button></p>
+</div>
+
+<div>
+<div class="card"><h2>📊 今日統計</h2><div id="closedBanner" class="closed-banner" style="display:none">⛔ 今日訂購已關閉</div>
+<div class="stats"><div class="stat"><b id="totalQty">0</b><span>總份數</span></div><div class="stat"><b id="totalAmt">0</b><span>總金額 (元)</span></div><div class="stat"><b id="totalPeople">0</b><span>訂購人數</span></div></div>
+<div style="margin-top:14px" class="flex"><input id="searchInput" placeholder="搜尋訂購人 / 種類" style="flex:1;min-width:180px"><button class="btn btn-ghost btn-small" onclick="exportCSV()">⬇ 匯出 CSV</button><button class="btn btn-danger btn-small" onclick="clearDay()">🗑 清空當日（需管理員）</button></div>
+<p class="note" style="margin:8px 0 0">共用版每 15 秒自動重新整理，同事剛下單也會出現。不想等可按上方 🔄。</p></div>
+<div class="card" style="margin-top:16px"><h2>🧾 訂購清單</h2><div style="overflow:auto"><table><thead><tr><th>訂購人</th><th>種類</th><th class="num">單價</th><th class="num">數量</th><th class="num">小計</th><th>備註</th><th>操作</th></tr></thead><tbody id="listBody"></tbody></table></div><div id="empty" class="empty" style="display:none">今天還沒有訂單</div></div>
+<div class="row" style="margin-top:16px"><div class="card"><h2>🍱 各種類統計</h2><div id="byType"></div></div><div class="card"><h2>👤 各訂購人小計</h2><div id="byPerson"></div></div></div>
+
+<!-- 管理員區：放在右欄下方，版面不擠 -->
+<div class="card" style="margin-top:16px">
+<div class="admin-section" style="border:0;padding:0">
+<h2 style="font-size:17px">⚙️ 管理員設定 <span id="lockBadge" class="pill pill-lock" style="font-size:13px">🔒 需登入密碼才可設定</span></h2>
+<p class="note">訂購、看菜單不用登入。只有上傳菜單、種類設定、關閉訂購、編輯 / 刪除 / 清空、變更密碼需要管理員登入。</p>
+<div id="loginBox" class="lock-box"><h3>🔒 管理員登入</h3><label style="text-align:left">登入密碼</label><input id="loginPw" type="password" placeholder="請輸入管理員密碼"><button class="btn btn-dark" style="width:100%;margin-top:10px" onclick="doLogin()">🔓 管理員登入</button><p class="note" style="margin:10px 0 0">預設密碼：<b style="color:#92400e">1234</b></p></div>
+<div id="adminContent" style="display:none">
+<div class="custom-box"><b>📸 上傳菜單圖片（管理員）— 大圖也可以上傳，共用版存在 Supabase Storage</b>
+<div class="storage-bar" id="storageInfo">正在讀取…</div>
+<div class="upload-box" style="margin-top:10px"><input id="menuImageInput" type="file" accept="image/*" multiple><p class="note">可一次選多張，上傳時自動縮小。上傳後所有同事都看得到。</p><p class="note">歸到日期：<b id="uploadDateLabel"></b></p><div id="uploadProgress" class="note" style="display:none;margin-top:8px;color:#166534;font-weight:700"></div></div>
+<div id="adminMenuImages"></div>
+<div class="flex" style="margin-top:10px"><button class="btn btn-danger btn-small" onclick="clearMenuImagesForDate()">🗑 刪除今日菜單圖片</button><button class="btn btn-danger btn-small" onclick="clearAllMenuImages()">🗑 刪除全部菜單圖片</button></div></div>
+<div class="custom-box"><b>📋 訂購種類管理 — 批次匯入 / 批次刪除</b><div class="code">格式：一行一筆，種類 + 價格
+範例：
+雞腿便當 100
+排骨便當,95
+牛肉麵：110</div>
+<textarea id="bulkMenuInput" rows="5" placeholder="一次貼上，例如：&#10;雞腿便當 100&#10;排骨便當 95"></textarea>
+<div class="flex" style="margin-top:10px"><button class="btn btn-blue btn-small" style="flex:1" onclick="bulkImport('append')">＋ 批次加入</button><button class="btn btn-green btn-small" style="flex:1" onclick="bulkImport('replace')">🔄 批次覆蓋全部</button></div>
+<div style="margin-top:14px"><b>目前種類（<span id="menuCount">0</span> 種）</b></div>
+<div class="flex" style="margin-top:8px"><button class="btn btn-ghost btn-small" onclick="toggleAllMenu(true)">全選</button><button class="btn btn-ghost btn-small" onclick="toggleAllMenu(false)">取消全選</button><button class="btn btn-danger btn-small" onclick="deleteSelectedMenu()">🗑 刪除選取</button><button class="btn btn-danger btn-small" onclick="clearAllMenu()">清空全部種類</button><button class="btn btn-ghost btn-small" onclick="resetDefaultMenu()">還原預設種類</button></div><div id="menuManageList"></div></div>
+</div>
+<div id="changePwBox" class="change-box" style="display:none"><b>🔑 變更管理員密碼</b><label>新密碼（至少 4 碼）</label><input id="newPw" type="password"><label>再輸入一次</label><input id="newPw2" type="password"><button class="btn btn-dark btn-small" style="margin-top:10px" onclick="changePassword()">儲存新密碼</button></div>
+</div>
+</div>
+</div>
+</main>
+<div class="footer">共用版：訂單 / 種類 / 菜單都存在 Supabase，同事手機和你的電腦看的是同一份。</div>
+
+<div id="imgModal" class="modal" onclick="if(event.target.id==='imgModal') closeImageModal()">
+<div class="modal-box">
+<div class="flex" style="justify-content:space-between;margin-bottom:10px"><b id="modalTitle">📸 菜單圖片</b><span class="pill" id="modalCounter">—</span><button class="btn btn-ghost btn-small" onclick="closeImageModal()">✕ 關閉</button></div>
+<div class="modal-img-wrap" id="modalWrap"><img id="modalImg" src="" alt="菜單圖片" draggable="false"></div>
+<p class="note" style="margin:8px 0 0;text-align:center">🖱️ 滾輪放大縮小 ・ 按住左鍵拖曳移動 ・ 雙擊放大還原 ・ 手機單指拖曳、雙指捏合</p>
+<div class="flex" style="justify-content:center;margin-top:10px"><button class="btn btn-ghost btn-small" onclick="prevModalImage()">‹ 上一張</button><button class="btn btn-ghost btn-small" onclick="modalZoomOut()">－ 縮小</button><span class="zoom-label" id="zoomLabel">100%</span><button class="btn btn-ghost btn-small" onclick="modalZoomIn()">＋ 放大</button><button class="btn btn-ghost btn-small" onclick="resetModalZoom()">↺ 適合視窗</button><button class="btn btn-ghost btn-small" onclick="nextModalImage()">下一張 ›</button></div>
+<button class="btn btn-main" onclick="closeImageModal(); document.getElementById('typeInput').focus()">看完了，去手動輸入種類價格訂購 →</button>
+</div>
+</div>
+
+<script>
+// ===== 第 1 步：把這裡的 Key 換成你的 Publishable Key =====
+const SUPABASE_URL = "https://ethxjdihoqysmugygdta.supabase.co";
+sb_publishable_vun13ZjidhA7UhxcjJm4GQ_ePFqVqUt // ← 到 Supabase > Project Settings > API > Publishable key 複製，貼在這裡取代這串
+// ===== 不用改下面，除非你改了 table 名稱 =====
+let sb = null, USE_SB = false;
+if (SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("PASTE_YOUR")) {
+  try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); USE_SB = true; } catch(e){ USE_SB=false; }
+}
+const MENU_DEFAULT=[{name:"雞腿便當",price:100},{name:"排骨便當",price:95},{name:"魚排便當",price:95},{name:"控肉便當",price:90},{name:"素食便當",price:85},{name:"鍋貼 / 水餃",price:80},{name:"麵食",price:90}];
+const KEY="shuren_lunch_orders_v1", MENU_KEY="shuren_lunch_menu_v2", PW_KEY="shuren_lunch_admin_pw", SESSION_KEY="shuren_lunch_logged_in", DEFAULT_PW="1234", ORDER_STATUS_KEY="shuren_lunch_order_status_v1";
+let editingId=null;
+let cacheOrders=[], cacheMenu=[...MENU_DEFAULT], cacheStatus="open", cacheImages=[];
+let menuImagesLoaded=false;
+
+function updateCloudUI(ok, msg){
+  const el=document.getElementById("cloudStatus"); const banner=document.getElementById("setupBanner");
+  if(USE_SB && ok){ el.textContent="☁️ 已連接 Supabase（共用）"; el.className="pill pill-ok"; if(banner) banner.style.display="none"; }
+  else if(USE_SB && !ok){ el.textContent="⚠️ Supabase 連線失敗（本機模式）"; el.className="pill pill-lock"; if(banner){ banner.style.display="block"; banner.innerHTML="Supabase 連線失敗，請檢查：1) SQL 是否已執行 2) Key 是否貼錯 3) 網路。錯誤："+(msg||""); } }
+  else { el.textContent="📱 本機模式（未設定 Key，同事看不到彼此）"; el.className="pill pill-lock"; if(banner){ banner.style.display="block"; banner.innerHTML="⚠️ <b>還沒設定 Supabase Key，現在是本機模式。</b> 設定方法：到 Supabase Dashboard → 左下角 Project Settings → API → 複製 <b>Publishable key</b>，貼到這個檔案最上面 <b>SUPABASE_ANON_KEY</b> 那一行，取代 PASTE_YOUR_PUBLISHABLE_KEY_HERE，存檔後重新上傳到 GitHub 即可變共用版。"; } }
+}
+function getPassword(){ return localStorage.getItem(PW_KEY) || DEFAULT_PW; }
+function isLoggedIn(){ return sessionStorage.getItem(SESSION_KEY)==="1"; }
+function requireLogin(){ if(isLoggedIn()) return true; alert("此操作需管理員登入\n訂購、看菜單不用登入"); document.getElementById("loginBox").scrollIntoView({behavior:"smooth"}); return false; }
+function updateLoginUI(){
+  const logged=isLoggedIn();
+  document.getElementById("loginBox").style.display=logged?"none":"block";
+  document.getElementById("adminContent").style.display=logged?"block":"none";
+  document.getElementById("changePwBox").style.display=logged?"block":"none";
+  document.getElementById("logoutBtn").style.display=logged?"inline-block":"none";
+  document.getElementById("loginStatus").textContent=logged?"✅ 管理員已登入":"🔒 未登入（可訂購）";
+  const b=document.getElementById("lockBadge"); b.textContent=logged?"✅ 已登入，可設定":"🔒 需登入密碼才可設定";
+  updateOrderStatusUI();
+}
+function doLogin(){ const pw=document.getElementById("loginPw").value; if(pw===getPassword()){ sessionStorage.setItem(SESSION_KEY,"1"); document.getElementById("loginPw").value=""; updateLoginUI(); render(); } else alert("密碼錯誤"); }
+function doLogout(){ sessionStorage.removeItem(SESSION_KEY); cancelEdit(); updateLoginUI(); render(); }
+function changePassword(){ if(!requireLogin()) return; const a=document.getElementById("newPw").value, b=document.getElementById("newPw2").value; if(!a||a.length<4){alert("至少4碼");return;} if(a!==b){alert("兩次不一致");return;} localStorage.setItem(PW_KEY,a); document.getElementById("newPw").value=""; document.getElementById("newPw2").value=""; alert("密碼已變更"); }
+
+// --- 本機 fallback ---
+function loadAll(){ try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}} }
+function saveAll(v){ localStorage.setItem(KEY, JSON.stringify(v)) }
+function todayStr(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function getDate(){ return document.getElementById("dateInput").value || todayStr(); }
+function fmt(n){ return Number(n||0).toLocaleString("zh-TW") }
+function escapeHtml(s){ return String(s||"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])) }
+
+// --- Supabase / 本機 統一讀取 ---
+async function fetchOrders(){
+  const date=getDate();
+  if(USE_SB){ const {data,error}=await sb.from("lunch_orders").select("*").eq("order_date",date).order("created_at",{ascending:true}); if(error) throw error; cacheOrders=(data||[]).map(x=>({id:x.id,name:x.name,type:x.type,price:Number(x.price),qty:Number(x.qty),note:x.note||""})); }
+  else { const all=loadAll(); cacheOrders=all[date]||[]; }
+}
+async function fetchMenu(){
+  if(USE_SB){ const {data,error}=await sb.from("lunch_menu_types").select("*").order("sort",{ascending:true}); if(error) throw error; if(data && data.length) cacheMenu=data.map(x=>({id:x.id,name:x.name,price:Number(x.price)})); else if(!data?.length){ cacheMenu=[]; } }
+  else { try{ const raw=localStorage.getItem(MENU_KEY); cacheMenu=raw?JSON.parse(raw):[...MENU_DEFAULT]; }catch(e){ cacheMenu=[...MENU_DEFAULT]; } }
+}
+async function fetchStatus(){
+  const date=getDate();
+  if(USE_SB){ const {data,error}=await sb.from("lunch_order_status").select("*").eq("order_date",date).maybeSingle(); if(error) throw error; cacheStatus=data?.status||"open"; }
+  else { try{ const s=JSON.parse(localStorage.getItem(ORDER_STATUS_KEY)||"{}"); cacheStatus=s[date]||"open"; }catch(e){ cacheStatus="open"; } }
+}
+async function fetchImages(){
+  const date=getDate();
+  if(USE_SB){
+    const {data,error}=await sb.from("lunch_menu_images").select("*").order("created_at",{ascending:true}); if(error) throw error;
+    const all=(data||[]).map(x=>({id:x.id,name:x.name,date:x.order_date,url:x.public_url,storage_path:x.storage_path,size:x.size||0,ts:new Date(x.created_at).getTime()}));
+    cacheImages=all;
+  } else {
+    // 本機模式沿用 IndexedDB（舊版）
+    cacheImages=await idbGetAllLocal();
+  }
+  menuImagesLoaded=true;
+}
+function isOrderOpen(){ return cacheStatus!=="closed"; }
+function updateOrderStatusUI(){
+  const open=isOrderOpen(); const date=getDate();
+  const t=document.getElementById("orderStatusText"); if(t){ t.textContent=open?"● 訂購開放中":"⛔ 訂購已關閉"; t.style.color=open?"#166534":"#991b1b"; }
+  const bar=document.getElementById("orderStatusBar"); if(bar){ bar.style.background=open?"#f0fdf4":"#fef2f2"; bar.style.borderColor=open?"#bbf7d0":"#fecaca"; }
+  const btn=document.getElementById("toggleOrderBtn"); if(btn){ btn.style.display=isLoggedIn()?"inline-block":"none"; btn.textContent=open?"🔒 關閉訂購":"🔓 重新開放訂購"; btn.className="btn btn-small "+(open?"btn-danger":"btn-green"); }
+  document.getElementById("orderStatusHint").style.display=isLoggedIn()?"none":"inline";
+  document.getElementById("closedBannerInline").style.display=open?"none":"block";
+  const b=document.getElementById("closedBanner"); if(b){ b.style.display=open?"none":"block"; b.textContent="⛔ "+date+" 訂購已關閉"; }
+  const addBtn=document.getElementById("addBtn"); if(addBtn){ addBtn.disabled=!open; addBtn.style.opacity=open?"1":"0.5"; addBtn.textContent=!open?"⛔ 訂購已關閉":(editingId?"✓ 儲存修改":"＋ 加入訂購"); }
+}
+async function toggleOrderStatus(){
+  if(!requireLogin()) return; const date=getDate(); const next=isOrderOpen()?"closed":"open";
+  if(next==="closed" && !confirm("確定關閉 "+date+" 的訂購嗎？")) return;
+  if(USE_SB){ const {error}=await sb.from("lunch_order_status").upsert({order_date:date,status:next},{onConflict:"order_date"}); if(error){alert("設定失敗："+error.message);return;} }
+  else { const s=JSON.parse(localStorage.getItem(ORDER_STATUS_KEY)||"{}"); s[date]=next; localStorage.setItem(ORDER_STATUS_KEY,JSON.stringify(s)); }
+  cacheStatus=next; updateOrderStatusUI(); render();
+}
+
+// --- IndexedDB 本機圖片 fallback ---
+const DB_NAME="shuren_lunch_db", DB_STORE="menu_images", MENU_IMG_KEY="shuren_lunch_menu_images_v1";
+function idbOpenLocal(){ return new Promise((res,rej)=>{ const r=indexedDB.open(DB_NAME,1); r.onupgradeneeded=()=>{ if(!r.result.objectStoreNames.contains(DB_STORE)) r.result.createObjectStore(DB_STORE,{keyPath:"id"}); }; r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function idbGetAllLocal(){ try{ const db=await idbOpenLocal(); return new Promise((res,rej)=>{ const tx=db.transaction(DB_STORE,"readonly"); const q=tx.objectStore(DB_STORE).getAll(); q.onsuccess=()=>{ const arr=(q.result||[]).map(x=>({id:x.id,name:x.name,date:x.date,url:x._url|| (x.blob?URL.createObjectURL(x.blob):x.dataUrl||""),size:x.size||0,ts:x.ts||0,blob:x.blob})); res(arr); }; q.onerror=()=>rej(q.error); }); }catch(e){ return []; } }
+async function idbPutLocal(rec){ const db=await idbOpenLocal(); return new Promise((res,rej)=>{ const tx=db.transaction(DB_STORE,"readwrite"); tx.objectStore(DB_STORE).put(rec); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
+async function idbDeleteLocal(id){ const db=await idbOpenLocal(); return new Promise((res,rej)=>{ const tx=db.transaction(DB_STORE,"readwrite"); tx.objectStore(DB_STORE).delete(id); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
+
+// --- 圖片壓縮 ---
+function compressFileToBlob(file, maxW, quality){ return new Promise((resolve,reject)=>{ const reader=new FileReader(); reader.onload=()=>{ const img=new Image(); img.onload=()=>{ let w=img.width,h=img.height; const s=Math.min(1,maxW/w,1600/h); if(s<1){w=Math.round(w*s);h=Math.round(h*s);} const c=document.createElement("canvas"); c.width=w;c.height=h; c.getContext("2d").drawImage(img,0,0,w,h); c.toBlob(b=>b?resolve(b):reject(new Error("compress")), "image/jpeg", quality); }; img.onerror=reject; img.src=reader.result; }; reader.onerror=reject; reader.readAsDataURL(file); }); }
+async function compressAdaptive(file){ const tries=[[1600,0.85],[1200,0.78],[1000,0.7],[800,0.65]]; let last=null; for(const [w,q] of tries){ const b=await compressFileToBlob(file,w,q); last=b; if(b.size<=900*1024) return b; } return last; }
+function getImageURL(img){ return img.url||img.dataUrl||""; }
+function getImagesToShow(){ const date=getDate(); const today=cacheImages.filter(x=>x.date===date); if(today.length) return {list:today,label:date+" 菜單"}; if(cacheImages.length){ const latest=cacheImages[cacheImages.length-1].date; return {list:cacheImages.filter(x=>x.date===latest),label:"最近菜單 ・ "+latest}; } return {list:[],label:"—"}; }
+function renderMenuImages(){
+  const {list,label}=getImagesToShow(); document.getElementById("menuImgDateLabel").textContent=menuImagesLoaded?label:"載入中…";
+  const gal=document.getElementById("menuGallery"), empty=document.getElementById("menuGalleryEmpty");
+  if(!list.length){ gal.innerHTML=""; empty.style.display="block"; gal.classList.remove("single"); return; }
+  empty.style.display="none"; gal.classList.toggle("single",list.length===1);
+  gal.innerHTML=list.map(x=>`<div class="menu-thumb"><img src="${getImageURL(x)}" loading="lazy" onclick="openImageModal('${x.id}')"><span class="date-tag">${x.date}</span><span class="zoom-hint">🔍 點圖放大</span></div>`).join("");
+}
+function renderAdminMenuImages(){
+  const el=document.getElementById("adminMenuImages"); if(!el) return; const date=getDate(); document.getElementById("uploadDateLabel").textContent=date;
+  if(!isLoggedIn()){ el.innerHTML=""; return; }
+  if(!cacheImages.length){ el.innerHTML="<p class='note'>目前還沒有菜單圖片</p>"; return; }
+  const info=document.getElementById("storageInfo"); if(info){ const total=cacheImages.reduce((s,x)=>s+(x.size||0),0); info.innerHTML= USE_SB ? `☁️ 共用模式：Supabase Storage ・ 已存 <b>${cacheImages.length} 張</b> ・ 約 ${(total/1024).toFixed(0)} KB ・ 所有同事都看得到` : `📱 本機模式：IndexedDB ・ 已存 ${cacheImages.length} 張`; }
+  el.innerHTML="<div style='margin-top:12px'><b>已上傳的菜單（"+cacheImages.length+" 張）</b></div>"+cacheImages.slice().reverse().map(x=>`<div class="menu-item"><img src="${getImageURL(x)}" style="width:64px;height:48px;object-fit:contain;border-radius:8px;cursor:pointer;background:#fff" onclick="openImageModal('${x.id}')"><b style="font-size:13px">${escapeHtml(x.name)} ・ ${x.date}</b><button class="btn btn-danger btn-small" onclick="deleteMenuImage('${x.id}')">刪除（真刪）</button></div>`).join("");
+}
+async function onMenuImageFilesSelected(e){
+  if(!requireLogin()){ e.target.value=""; return; }
+  const files=[...e.target.files]; if(!files.length) return; const date=getDate(); const prog=document.getElementById("uploadProgress"); prog.style.display="block";
+  let added=0;
+  for(let i=0;i<files.length;i++){ const f=files[i]; if(!f.type.startsWith("image/")) continue; prog.textContent=`正在處理第 ${i+1}/${files.length} 張：${f.name}`; try{
+    const blob=await compressAdaptive(f); const id=Date.now().toString()+"_"+Math.random().toString(36).slice(2);
+    if(USE_SB){
+      const path=`${date}/${id}.jpg`;
+      const {error:upErr}=await sb.storage.from("lunch-menu-images").upload(path, blob, {contentType:"image/jpeg", upsert:true}); if(upErr) throw upErr;
+      const {data:pub}=sb.storage.from("lunch-menu-images").getPublicUrl(path);
+      const {error:insErr}=await sb.from("lunch_menu_images").insert({id, order_date:date, name:f.name, storage_path:path, public_url:pub.publicUrl, size:blob.size}); if(insErr) throw insErr;
+    } else {
+      await idbPutLocal({id, name:f.name, date, ts:Date.now(), blob, size:blob.size});
+    }
+    added++;
+  }catch(err){ alert("上傳失敗 "+f.name+"："+err.message); } }
+  e.target.value=""; prog.style.display="none"; await refreshAll(); alert(`已上傳 ${added} 張（${date}），所有人現在都看得到`);
+}
+async function deleteMenuImage(id){
+  if(!requireLogin()) return; if(!confirm("確定刪除這張菜單圖片嗎？會真正刪除，重新整理也不會回來。")) return;
+  const target=cacheImages.find(x=>x.id===id);
+  if(USE_SB){ if(target?.storage_path) await sb.storage.from("lunch-menu-images").remove([target.storage_path]); const {error}=await sb.from("lunch_menu_images").delete().eq("id",id); if(error){alert(error.message);return;} }
+  else { await idbDeleteLocal(id); }
+  await refreshAll(); alert("已刪除 ✅");
+}
+async function clearMenuImagesForDate(){ if(!requireLogin()) return; const date=getDate(); if(!confirm("確定刪除 "+date+" 的全部菜單圖片嗎？")) return; const ids=cacheImages.filter(x=>x.date===date); for(const it of ids){ if(USE_SB){ if(it.storage_path) await sb.storage.from("lunch-menu-images").remove([it.storage_path]); await sb.from("lunch_menu_images").delete().eq("id",it.id); } else await idbDeleteLocal(it.id); } await refreshAll(); }
+async function clearAllMenuImages(){ if(!requireLogin()) return; if(!confirm("確定刪除全部菜單圖片嗎？")) return; for(const it of cacheImages){ if(USE_SB && it.storage_path) await sb.storage.from("lunch-menu-images").remove([it.storage_path]); if(!USE_SB) await idbDeleteLocal(it.id); } if(USE_SB) await sb.from("lunch_menu_images").delete().neq("id","__none__"); await refreshAll(); }
+
+// --- 放大：拖曳 + 滾輪 ---
+let modalList=[], modalIndex=0, modalScale=1, modalX=0, modalY=0, modalDragging=false, dragStartX=0, dragStartY=0, dragOriginX=0, dragOriginY=0, dragMoved=0, pinchDist=0, pinchScale=1, pinchX=0, pinchY=0;
+function applyModalTransform(){ const el=document.getElementById("modalImg"); el.style.transform=`translate(${modalX}px,${modalY}px) scale(${modalScale})`; document.getElementById("zoomLabel").textContent=Math.round(modalScale*100)+"%"; }
+function setModalScale(ns,cx,cy){ const wrap=document.getElementById("modalWrap"); ns=Math.min(5,Math.max(1,ns)); if(cx!==undefined){ const r=wrap.getBoundingClientRect(); const px=(cx-r.left-r.width/2-modalX)/modalScale; const py=(cy-r.top-r.height/2-modalY)/modalScale; modalX=(cx-r.left-r.width/2)-px*ns; modalY=(cy-r.top-r.height/2)-py*ns; } modalScale=ns; if(ns===1){modalX=0;modalY=0;} applyModalTransform(); }
+function modalZoomIn(){ setModalScale(modalScale+0.5); } function modalZoomOut(){ setModalScale(modalScale-0.5); }
+function toggleModalZoom(){ if(modalScale<=1.2) setModalScale(2); else resetModalZoom(); }
+function resetModalZoom(){ modalScale=1; modalX=0; modalY=0; applyModalTransform(); }
+function openImageModal(id){ const {list}=getImagesToShow(); modalList=list.length?list:cacheImages; modalIndex=Math.max(0,modalList.findIndex(x=>x.id===id)); resetModalZoom(); updateModalImage(); document.getElementById("imgModal").classList.add("open"); }
+function updateModalImage(){ const img=modalList[modalIndex]; if(!img) return; document.getElementById("modalImg").src=getImageURL(img); document.getElementById("modalTitle").textContent="📸 菜單圖片 ・ "+img.date+" ・ "+img.name; document.getElementById("modalCounter").textContent=modalList.length>1?`第 ${modalIndex+1} 張 / 共 ${modalList.length} 張`:"共 1 張"; resetModalZoom(); }
+function prevModalImage(){ if(!modalList.length) return; modalIndex=(modalIndex-1+modalList.length)%modalList.length; updateModalImage(); }
+function nextModalImage(){ if(!modalList.length) return; modalIndex=(modalIndex+1)%modalList.length; updateModalImage(); }
+function closeImageModal(){ document.getElementById("imgModal").classList.remove("open"); resetModalZoom(); }
+document.addEventListener("keydown", e=>{ const m=document.getElementById("imgModal"); if(!m.classList.contains("open")) return; if(e.key==="Escape") closeImageModal(); if(e.key==="ArrowLeft") prevModalImage(); if(e.key==="ArrowRight") nextModalImage(); });
+(function(){ const wrap=document.getElementById("modalWrap"), img=document.getElementById("modalImg"); if(!wrap) return;
+  wrap.addEventListener("wheel", e=>{ if(!document.getElementById("imgModal").classList.contains("open")) return; e.preventDefault(); setModalScale(modalScale+(e.deltaY<0?0.25:-0.25), e.clientX, e.clientY); }, {passive:false});
+  img.addEventListener("dblclick", e=>{ e.preventDefault(); toggleModalZoom(); });
+  wrap.addEventListener("mousedown", e=>{ if(e.button!==0) return; modalDragging=true; dragMoved=0; dragStartX=e.clientX; dragStartY=e.clientY; dragOriginX=modalX; dragOriginY=modalY; wrap.classList.add("dragging"); });
+  window.addEventListener("mousemove", e=>{ if(!modalDragging) return; const dx=e.clientX-dragStartX, dy=e.clientY-dragStartY; dragMoved=Math.max(dragMoved,Math.abs(dx)+Math.abs(dy)); modalX=dragOriginX+dx; modalY=dragOriginY+dy; applyModalTransform(); });
+  window.addEventListener("mouseup", ()=>{ modalDragging=false; wrap.classList.remove("dragging"); });
+  wrap.addEventListener("touchstart", e=>{ if(e.touches.length===1){ modalDragging=true; dragStartX=e.touches[0].clientX; dragStartY=e.touches[0].clientY; dragOriginX=modalX; dragOriginY=modalY; } else if(e.touches.length===2){ modalDragging=false; pinchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); pinchScale=modalScale; pinchX=(e.touches[0].clientX+e.touches[1].clientX)/2; pinchY=(e.touches[0].clientY+e.touches[1].clientY)/2; } }, {passive:true});
+  wrap.addEventListener("touchmove", e=>{ if(e.touches.length===1&&modalDragging){ e.preventDefault(); modalX=dragOriginX+(e.touches[0].clientX-dragStartX); modalY=dragOriginY+(e.touches[0].clientY-dragStartY); applyModalTransform(); } else if(e.touches.length===2&&pinchDist>0){ e.preventDefault(); const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); setModalScale(pinchScale*(d/pinchDist),pinchX,pinchY); } }, {passive:false});
+  wrap.addEventListener("touchend", ()=>{ modalDragging=false; pinchDist=0; });
+})();
+
+// --- 種類 ---
+function renderQuick(){
+  const box=document.getElementById("quick"); box.innerHTML=""; document.getElementById("quickEmpty").style.display=cacheMenu.length?"none":"block";
+  cacheMenu.forEach(m=>{ const b=document.createElement("button"); b.type="button"; b.innerHTML=`${escapeHtml(m.name)}<small>${m.price} 元</small>`; b.onclick=()=>{ document.getElementById("typeInput").value=m.name; document.getElementById("priceInput").value=m.price; document.querySelectorAll(".quick button").forEach(x=>x.classList.remove("active")); b.classList.add("active"); }; box.appendChild(b); });
+  renderMenuManage();
+}
+function renderMenuManage(){
+  document.getElementById("menuCount").textContent=cacheMenu.length;
+  const el=document.getElementById("menuManageList"); if(!el) return;
+  if(!cacheMenu.length){ el.innerHTML="<div class='empty'>目前沒有種類</div>"; return; }
+  el.innerHTML=cacheMenu.map((m,i)=>`<label class="menu-item"><input type="checkbox" class="menu-check" data-index="${i}"><b>${escapeHtml(m.name)}</b><span>${m.price} 元</span></label>`).join("");
+}
+function toggleAllMenu(c){ if(!requireLogin()) return; document.querySelectorAll(".menu-check").forEach(x=>x.checked=c); }
+function parseBulkText(text){ const ok=[],fail=[]; text.split(/\r?\n/).forEach(raw=>{ const line=raw.trim(); if(!line) return; let cleaned=line.replace(/元$/,"").trim(); let parts=/[,，:：、\t]/.test(cleaned)?cleaned.split(/[,，:：、\t]+/).map(s=>s.trim()).filter(Boolean):cleaned.split(/\s+/).map(s=>s.trim()).filter(Boolean); if(parts.length<2){fail.push(line);return;} const price=Number(parts[parts.length-1].replace(/[^0-9]/g,"")); const name=parts.slice(0,-1).join(" ").trim(); if(!name||!price){fail.push(line);return;} ok.push({name,price}); }); return {ok,fail}; }
+async function bulkImport(mode){
+  if(!requireLogin()) return; const text=document.getElementById("bulkMenuInput").value; if(!text.trim()){alert("請先貼上種類");return;} const {ok,fail}=parseBulkText(text); if(!ok.length){alert("沒有解析到");return;}
+  if(USE_SB){
+    if(mode==="replace"){ await sb.from("lunch_menu_types").delete().neq("id","__none__"); }
+    for(let i=0;i<ok.length;i++){ const item=ok[i]; await sb.from("lunch_menu_types").upsert({name:item.name,price:item.price,sort:Date.now()+i},{onConflict:"name"}); }
+  } else {
+    let menu=mode==="replace"?[]:[...cacheMenu]; ok.forEach(item=>{ const idx=menu.findIndex(x=>x.name===item.name); if(idx>=0) menu[idx].price=item.price; else menu.push(item); }); localStorage.setItem(MENU_KEY,JSON.stringify(menu));
+  }
+  document.getElementById("bulkMenuInput").value=""; await refreshAll(); alert(`已匯入 ${ok.length} 筆`+(fail.length?`\n失敗 ${fail.length} 行`:""));
+}
+async function deleteSelectedMenu(){ if(!requireLogin()) return; const checked=[...document.querySelectorAll(".menu-check:checked")].map(c=>Number(c.dataset.index)); if(!checked.length){alert("請先勾選");return;} if(!confirm(`刪除 ${checked.length} 個種類？`)) return; const names=checked.map(i=>cacheMenu[i].name); if(USE_SB){ for(const n of names) await sb.from("lunch_menu_types").delete().eq("name",n); } else { let menu=cacheMenu.filter((_,i)=>!checked.includes(i)); localStorage.setItem(MENU_KEY,JSON.stringify(menu)); } await refreshAll(); }
+async function clearAllMenu(){ if(!requireLogin()) return; if(!confirm("清空全部種類？")) return; if(USE_SB) await sb.from("lunch_menu_types").delete().neq("id","__none__"); else localStorage.setItem(MENU_KEY,JSON.stringify([])); await refreshAll(); }
+async function resetDefaultMenu(){ if(!requireLogin()) return; if(!confirm("還原預設種類？")) return; if(USE_SB){ await sb.from("lunch_menu_types").delete().neq("id","__none__"); for(let i=0;i<MENU_DEFAULT.length;i++) await sb.from("lunch_menu_types").insert({name:MENU_DEFAULT[i].name,price:MENU_DEFAULT[i].price,sort:i}); } else localStorage.setItem(MENU_KEY,JSON.stringify([...MENU_DEFAULT])); await refreshAll(); }
+
+// --- 訂單 render ---
+async function render(){
+  try{ await Promise.all([fetchOrders(),fetchMenu(),fetchStatus(),fetchImages()]); updateCloudUI(true); }
+  catch(e){ console.error(e); updateCloudUI(false, e.message); if(USE_SB){ /* Supabase 失敗時退回本機顯示 */ } }
+  document.getElementById("dateLabel").textContent=getDate()+" 訂單"; updateOrderStatusUI(); renderMenuImages(); renderAdminMenuImages(); renderQuick();
+  const q=(document.getElementById("searchInput").value||"").trim(); let list=cacheOrders; if(q) list=list.filter(x=>(x.name+x.type).includes(q));
+  const body=document.getElementById("listBody"); body.innerHTML=""; let tq=0,ta=0; const persons=new Set(); cacheOrders.forEach(x=>{ tq+=Number(x.qty); ta+=Number(x.price)*Number(x.qty); persons.add(x.name); });
+  document.getElementById("totalQty").textContent=fmt(tq); document.getElementById("totalAmt").textContent=fmt(ta); document.getElementById("totalPeople").textContent=persons.size;
+  document.getElementById("empty").style.display=list.length?"none":"block";
+  list.forEach(x=>{ const tr=document.createElement("tr"); tr.innerHTML=`<td><b>${escapeHtml(x.name)}</b></td><td><span class="badge">${escapeHtml(x.type)}</span></td><td class="num">${fmt(x.price)}</td><td class="num">${x.qty}</td><td class="num"><b>${fmt(x.price*x.qty)}</b></td><td>${escapeHtml(x.note||"")}</td><td style="white-space:nowrap"><button class="btn btn-ghost btn-small" onclick="startEdit('${x.id}')">編輯</button> <button class="btn btn-danger btn-small" onclick="delOne('${x.id}')">刪除</button></td>`; body.appendChild(tr); });
+  const byType={}; cacheOrders.forEach(x=>{ if(!byType[x.type]) byType[x.type]={qty:0,amt:0}; byType[x.type].qty+=Number(x.qty); byType[x.type].amt+=Number(x.price)*Number(x.qty); });
+  document.getElementById("byType").innerHTML=Object.keys(byType).length?Object.entries(byType).map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9"><span><b>${escapeHtml(k)}</b></span><span>${v.qty} 份 ・ ${fmt(v.amt)} 元</span></div>`).join(""):"<div class='empty'>尚無統計</div>";
+  const byPerson={}; cacheOrders.forEach(x=>{ if(!byPerson[x.name]) byPerson[x.name]={qty:0,amt:0}; byPerson[x.name].qty+=Number(x.qty); byPerson[x.name].amt+=Number(x.price)*Number(x.qty); });
+  document.getElementById("byPerson").innerHTML=Object.keys(byPerson).length?Object.entries(byPerson).map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9"><span><b>${escapeHtml(k)}</b></span><span>${v.qty} 份 ・ ${fmt(v.amt)} 元</span></div>`).join(""):"<div class='empty'>尚無統計</div>";
+}
+async function refreshAll(){ await render(); }
+async function addOrUpdate(){
+  if(editingId && !requireLogin()) return; if(!isOrderOpen()){ alert("今日訂購已關閉"); return; }
+  const name=document.getElementById("nameInput").value.trim(), type=document.getElementById("typeInput").value.trim(), price=Number(document.getElementById("priceInput").value), qty=Number(document.getElementById("qtyInput").value), note=document.getElementById("noteInput").value.trim(), date=getDate();
+  if(!name){alert("請填姓名");return;} if(!type){alert("請填種類");return;} if(!price||price<=0){alert("請填單價");return;} if(!qty||qty<=0){alert("請填數量");return;}
+  if(USE_SB){
+    if(editingId){ const {error}=await sb.from("lunch_orders").update({name,type,price,qty,note}).eq("id",editingId); if(error){alert(error.message);return;} }
+    else { const id=Date.now().toString()+"_"+Math.random().toString(36).slice(2); const {error}=await sb.from("lunch_orders").insert({id,order_date:date,name,type,price,qty,note}); if(error){alert(error.message);return;} }
+  } else {
+    let all=loadAll(); let list=all[date]||[];
+    if(editingId) list=list.map(x=>x.id===editingId?{...x,name,type,price,qty,note}:x); else list.push({id:Date.now().toString()+Math.random().toString(36).slice(2),name,type,price,qty,note});
+    all[date]=list; saveAll(all);
+  }
+  editingId=null; document.getElementById("addBtn").textContent="＋ 加入訂購"; document.getElementById("editHint").style.display="none";
+  document.getElementById("nameInput").value=""; document.getElementById("noteInput").value=""; document.getElementById("qtyInput").value=1; await refreshAll();
+}
+async function startEdit(id){ if(!requireLogin()) return; if(!isOrderOpen()){alert("已關閉");return;} const item=cacheOrders.find(x=>x.id===id); if(!item) return; editingId=id; document.getElementById("nameInput").value=item.name; document.getElementById("typeInput").value=item.type; document.getElementById("priceInput").value=item.price; document.getElementById("qtyInput").value=item.qty; document.getElementById("noteInput").value=item.note||""; document.getElementById("addBtn").textContent="✓ 儲存修改"; document.getElementById("editHint").style.display="block"; window.scrollTo({top:0,behavior:"smooth"}); updateOrderStatusUI(); }
+function cancelEdit(){ editingId=null; document.getElementById("addBtn").textContent="＋ 加入訂購"; document.getElementById("editHint").style.display="none"; updateOrderStatusUI(); }
+async function delOne(id){ if(!requireLogin()) return; if(!confirm("確定刪除這筆？")) return; if(USE_SB){ const {error}=await sb.from("lunch_orders").delete().eq("id",id); if(error){alert(error.message);return;} } else { let all=loadAll(); all[getDate()]=(all[getDate()]||[]).filter(x=>x.id!==id); saveAll(all); } await refreshAll(); }
+async function clearDay(){ if(!requireLogin()) return; if(!confirm("確定清空 "+getDate()+" 全部訂單？")) return; if(USE_SB){ const {error}=await sb.from("lunch_orders").delete().eq("order_date",getDate()); if(error){alert(error.message);return;} } else { let all=loadAll(); all[getDate()]=[]; saveAll(all); } await refreshAll(); }
+function exportCSV(){ const list=cacheOrders; if(!list.length){alert("今天還沒有訂單");return;} let csv="\uFEFF訂購日期,訂購人,種類,單價,數量,小計,備註\n"; list.forEach(x=>{ csv+=[getDate(),x.name,x.type,x.price,x.qty,x.price*x.qty,(x.note||"").replace(/,/g," ")].join(",")+"\n"; }); const tq=list.reduce((s,x)=>s+Number(x.qty),0), ta=list.reduce((s,x)=>s+Number(x.price)*Number(x.qty),0); csv+=`\n總計,, , ,${tq},${ta},\n`; const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`訂購統計_${getDate()}.csv`; a.click(); URL.revokeObjectURL(a.href); }
+document.getElementById("addBtn").addEventListener("click", addOrUpdate);
+document.getElementById("searchInput").addEventListener("input", render);
+document.getElementById("dateInput").addEventListener("change", ()=>{ cancelEdit(); render(); });
+document.getElementById("loginPw").addEventListener("keydown", e=>{ if(e.key==="Enter") doLogin(); });
+document.getElementById("menuImageInput").addEventListener("change", onMenuImageFilesSelected);
+document.getElementById("dateInput").value=todayStr();
+updateLoginUI(); render();
+if(USE_SB) setInterval(()=>{ if(!document.getElementById("imgModal").classList.contains("open")) render(); }, 15000);
+</script>
+</body>
+</html>
