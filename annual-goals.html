@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>學生年度目標設定</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans TC",sans-serif;background:#f3f6fb;color:#172033}
+header{background:linear-gradient(135deg,#14532d,#0f766e);color:#fff;padding:28px 18px;text-align:center}
+main{max-width:920px;margin:auto;padding:18px}.card{background:#fff;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 4px 18px #0001}
+label{display:block;font-weight:700;margin:12px 0 6px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
+textarea{min-height:76px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+button{border:0;border-radius:10px;padding:12px 18px;background:#0f766e;color:#fff;font-weight:800;cursor:pointer}
+button.secondary{background:#e2e8f0;color:#172033}.tabs{display:flex;gap:8px}.hint{color:#64748b;font-size:14px}
+.goal{border-left:6px solid #14b8a6}.hidden{display:none}.msg{padding:12px;border-radius:10px;background:#ecfdf5}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #e2e8f0;padding:8px;text-align:left;vertical-align:top}
+@media print{header,.tabs,#studentView,#teacherLogin{display:none}main{max-width:none}.card{box-shadow:none}}
+</style></head><body>
+<header><h1>🎯 學生年度目標設定</h1><p>把想做到的事寫清楚：目標、衡量方式、每週行動、完成日期。</p></header>
+<main>
+<div class="tabs"><button onclick="show('student')">學生填寫</button><button class="secondary" onclick="show('teacher')">老師查看</button></div>
+
+<section id="studentView">
+<form id="goalForm">
+<div class="card"><h2>基本資料</h2><div class="grid">
+<div><label>班級</label><input name="class_name" value="資處三忠" required></div>
+<div><label>座號</label><input name="seat_no" type="number" min="1" max="60" required></div>
+<div><label>姓名</label><input name="student_name" required></div>
+<div><label>年度</label><input name="goal_year" type="number" value="2027" required></div>
+</div><label>我的年度一句話</label><input name="motto" placeholder="例如：穩定累積，考上理想學校">
+<label>目前信心（1–10）</label><input name="confidence" type="range" min="1" max="10" value="7" oninput="conf.textContent=this.value"><span id="conf">7</span>
+</div>
+<div class="card"><h2>回顧檢討去年</h2>
+<label>2026年最後悔的一件事</label><textarea name="regret" placeholder="發生了什麼？如果重來一次，我會怎麼做？"></textarea>
+<label>2026年最有成就感的一件事</label><textarea name="achievement"></textarea>
+<label>去年學到最重要的一課</label><textarea name="lesson"></textarea>
+<label>想感謝的人與原因</label><textarea name="gratitude"></textarea>
+<label>想放下或改掉的習慣</label><textarea name="let_go"></textarea>
+<label>給2026年的自己評分（1–10）</label><input name="last_year_score" type="range" min="1" max="10" value="7" oninput="lys.textContent=this.value"><span id="lys">7</span></div>
+<div class="card"><h2>2027年目標規劃</h2>
+<label>2027年度主題</label><input name="theme_2027" placeholder="例如：升學衝刺年／自律成長年">
+<label>今年最重要的三件事（依優先順序）</label><textarea name="top3_2027" placeholder="1.&#10;2.&#10;3."></textarea>
+<div class="grid"><div><label>第一季里程碑（1–3月）</label><textarea name="q1"></textarea></div>
+<div><label>第二季里程碑（4–6月）</label><textarea name="q2"></textarea></div>
+<div><label>第三季里程碑（7–9月）</label><textarea name="q3"></textarea></div>
+<div><label>第四季里程碑（10–12月）</label><textarea name="q4"></textarea></div></div>
+<label>每月固定習慣</label><textarea name="monthly_habits" placeholder="例如：每月複習一次、運動12次、存錢500元"></textarea>
+<label>檢核方式與日期</label><input name="check_plan" placeholder="例如：每月最後一天自我檢核，期中考後與老師討論">
+<label>達成後給自己的獎勵</label><input name="reward"></div>
+<div id="goals"></div>
+<div class="card"><label>最可能遇到的困難</label><textarea name="obstacle" placeholder="例如：容易滑手機、時間不夠"></textarea>
+<label>我需要的協助</label><textarea name="support_needed" placeholder="例如：老師提醒、同學一起讀書、家長支持"></textarea>
+<p class="hint">送出後資料會存入 Supabase，老師可在任何地點登入查看。請確認座號與姓名正確。</p>
+<button type="submit">送出年度目標</button><p id="result" class="msg hidden"></p></div>
+</form></section>
+
+<section id="teacherView" class="hidden">
+<div class="card" id="teacherLogin"><h2>老師登入</h2><p class="hint">使用 Supabase Auth 建立的老師帳號；學生不需要帳號。</p>
+<label>Email</label><input id="email" type="email"><label>密碼</label><input id="password" type="password">
+<p><button onclick="login()">登入查看</button></p><p id="loginMsg"></p></div>
+<div class="card hidden" id="teacherPanel"><h2>學生年度目標</h2>
+<div class="grid"><input id="keyword" placeholder="搜尋班級、座號、姓名或目標" oninput="renderRows()">
+<button class="secondary" onclick="loadRows()">重新整理</button><button class="secondary" onclick="exportCsv()">匯出 CSV</button>
+<button class="secondary" onclick="window.print()">列印</button></div><div id="rows" style="overflow:auto;margin-top:14px"></div></div>
+</section>
+</main>
+<script>
+// 部署前填入 Supabase Project Settings > API 的 anon public key（可公開，受 RLS 保護）
+const SUPABASE_URL='https://ethxjdihoqysmugygdta.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0aHhqZGlob3F5c211Z3lnZHRhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQxMzUzNTEsImV4cCI6MjEwOTcxMTM1MX0.PJpQ74Mq52A6D4oLzdnNJXZY1MY-8bTOmfDJPIqWLWs';
+const configured=!SUPABASE_ANON_KEY.includes('PASTE_');
+const db=configured?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+const cats=['學業','證照檢定','升學進路','健康運動','生活習慣','人際品格','興趣專長','其他'];
+const goalBox=document.getElementById('goals');
+for(let i=1;i<=3;i++){goalBox.insertAdjacentHTML('beforeend',`<div class="card goal"><h2>目標 ${i}${i===1?'（必填）':'（選填）'}</h2>
+<div class="grid"><div><label>類別</label><select name="cat${i}">${cats.map(c=>`<option>${c}</option>`).join('')}</select></div>
+<div><label>完成日期</label><input name="deadline${i}" type="date"></div></div>
+<label>具體目標</label><input name="title${i}" ${i===1?'required':''} placeholder="例如：乙級檢定通過、數學平均80分">
+<label>為什麼重要</label><textarea name="why${i}"></textarea>
+<label>如何衡量完成</label><input name="measure${i}" placeholder="例如：取得證照／完成12次練習／成績達80分">
+<label>每週行動</label><textarea name="actions${i}" placeholder="例如：每週二、四各練習1小時"></textarea></div>`)}
+function show(v){studentView.classList.toggle('hidden',v!=='student');teacherView.classList.toggle('hidden',v!=='teacher')}
+goalForm.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(goalForm);const goals=[];
+for(let i=1;i<=3;i++){if(f.get('title'+i).trim())goals.push({category:f.get('cat'+i),title:f.get('title'+i).trim(),why:f.get('why'+i),measure:f.get('measure'+i),weekly_actions:f.get('actions'+i),deadline:f.get('deadline'+i)||null})}
+const payload={class_name:f.get('class_name'),seat_no:+f.get('seat_no'),student_name:f.get('student_name'),goal_year:+f.get('goal_year'),motto:f.get('motto'),confidence:+f.get('confidence'),goals,obstacle:f.get('obstacle'),support_needed:f.get('support_needed'),planning:{theme:f.get('theme_2027'),top3:f.get('top3_2027'),q1:f.get('q1'),q2:f.get('q2'),q3:f.get('q3'),q4:f.get('q4'),monthly_habits:f.get('monthly_habits'),check_plan:f.get('check_plan'),reward:f.get('reward')},reflection:{regret:f.get('regret'),achievement:f.get('achievement'),lesson:f.get('lesson'),gratitude:f.get('gratitude'),let_go:f.get('let_go'),last_year_score:+f.get('last_year_score')}};
+result.classList.remove('hidden');
+if(!configured){const old=JSON.parse(localStorage.getItem('annualGoalsDemo')||'[]');old.push({...payload,created_at:new Date().toISOString()});localStorage.setItem('annualGoalsDemo',JSON.stringify(old));result.textContent='目前是示範模式，資料只存在這台裝置。填入 Supabase anon key 後即可異地存取。';return}
+const {error}=await db.from('annual_goals').insert(payload);
+result.textContent=error?'送出失敗：'+error.message:'✅ 已送出，老師已可查看。';if(!error)goalForm.reset();});
+let allRows=[];
+async function login(){if(!configured){loginMsg.textContent='尚未填入 Supabase anon key。';return}
+const {error}=await db.auth.signInWithPassword({email:email.value,password:password.value});
+if(error){loginMsg.textContent='登入失敗：'+error.message;return}teacherLogin.classList.add('hidden');teacherPanel.classList.remove('hidden');loadRows()}
+async function loadRows(){const {data,error}=await db.from('annual_goals').select('*').order('class_name').order('seat_no').order('created_at',{ascending:false});
+if(error){rows.textContent=error.message;return}allRows=data;renderRows()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderRows(){const k=keyword.value.trim();const list=allRows.filter(r=>!k||JSON.stringify(r).includes(k));
+rows.innerHTML=`<p>共 ${list.length} 筆</p><table><tr><th>班級座號姓名</th><th>年度一句話</th><th>目標</th><th>2027規劃</th><th>去年檢討</th><th>困難／協助</th><th>送出時間</th></tr>${list.map(r=>`<tr><td>${esc(r.class_name)}<br>${r.seat_no}號 ${esc(r.student_name)}</td><td>${esc(r.motto)}<br>信心 ${r.confidence}/10</td><td>${r.goals.map(g=>`<b>${esc(g.category)}：${esc(g.title)}</b><br>衡量：${esc(g.measure)}<br>每週：${esc(g.weekly_actions)}<br>期限：${esc(g.deadline||'')}`).join('<hr>')}</td><td>主題：${esc(r.planning?.theme)}<hr>最重要的三件事：${esc(r.planning?.top3)}<hr>Q1：${esc(r.planning?.q1)}<br>Q2：${esc(r.planning?.q2)}<br>Q3：${esc(r.planning?.q3)}<br>Q4：${esc(r.planning?.q4)}<hr>每月習慣：${esc(r.planning?.monthly_habits)}<hr>檢核：${esc(r.planning?.check_plan)}<hr>獎勵：${esc(r.planning?.reward)}</td><td>最後悔：${esc(r.planning?.theme,r.planning?.top3,r.planning?.q1,r.planning?.q2,r.planning?.q3,r.planning?.q4,r.planning?.monthly_habits,r.planning?.check_plan,r.planning?.reward,r.reflection?.regret)}<hr>成就感：${esc(r.reflection?.achievement)}<hr>學到：${esc(r.reflection?.lesson)}<hr>感謝：${esc(r.reflection?.gratitude)}<hr>想放下：${esc(r.reflection?.let_go)}<hr>2026評分：${esc(r.reflection?.last_year_score)}/10</td><td>${esc(r.obstacle)}<hr>${esc(r.support_needed)}</td><td>${new Date(r.created_at).toLocaleString('zh-TW')}</td></tr>`).join('')}</table>`}
+function exportCsv(){const lines=[['班級','座號','姓名','年度','一句話','信心','目標','2027主題','最重要的三件事','Q1','Q2','Q3','Q4','每月習慣','檢核方式','獎勵','去年最後悔','去年成就感','學到的一課','感謝','想放下','2026評分','困難','需要協助','送出時間']];
+allRows.forEach(r=>lines.push([r.class_name,r.seat_no,r.student_name,r.goal_year,r.motto,r.confidence,r.goals.map(g=>`${g.category}:${g.title}`).join('；'),r.reflection?.regret,r.reflection?.achievement,r.reflection?.lesson,r.reflection?.gratitude,r.reflection?.let_go,r.reflection?.last_year_score,r.obstacle,r.support_needed,r.created_at]));
+const csv='\ufeff'+lines.map(a=>a.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='student-annual-goals.csv';a.click()}
+</script></body></html>
