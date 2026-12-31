@@ -168,7 +168,9 @@ function setSem(k){curSem=k;renderSemTabs();renderQuestions();$('result').classN
 function renderQuestions(){const s=SEMESTERS[curSem];
 $('questions').innerHTML=s.questions.map((item,i)=>`<div class="card q"><h3>${i+1}. ${esc(item.q)}（${s.per}分）</h3>${
 item.options.map((op,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}" onchange="updateProgress()"><span>${'ABCD'[j]}. ${esc(op)}</span></label>`).join('')}</div>`).join('');
-$('shorts').innerHTML=s.shorts.map((t,i)=>`<div class="card"><h3>簡答 ${i+1}（老師審閱，不計分）</h3><label>${esc(t)}</label><textarea name="short${i}" required placeholder="請用自己的話回答"></textarea></div>`).join('');
+$('shorts').innerHTML=s.shorts.map((t,i)=>i===s.shorts.length-1?`<div class="card"><h3>反思心得（必寫，60字以內，老師審閱，不計分）</h3><label>${esc(t)}</label><textarea name="short${i}" required maxlength="60" placeholder="請寫60字以內心得"></textarea><div class="hint" id="reflectCount">0 / 60 字</div></div>`:`<div class="card"><h3>簡答 ${i+1}（必寫，老師審閱，不計分）</h3><label>${esc(t)}</label><textarea name="short${i}" required placeholder="請用自己的話回答"></textarea></div>`).join('');
+const reflectEl=document.querySelector('textarea[name="short'+(s.shorts.length-1)+'"]');
+if(reflectEl){reflectEl.addEventListener('input',()=>{const c=$('reflectCount');if(c)c.textContent=reflectEl.value.length+' / 60 字'});}
 updateProgress()}
 function updateProgress(){const s=SEMESTERS[curSem];let done=0;
 s.questions.forEach((_,i)=>{if(document.querySelector(`input[name=q${i}]:checked`))done++});
@@ -186,6 +188,7 @@ if(!className||!name||!(seatNo>=1&&seatNo<=60)){result.innerHTML='<p class="msg 
 if(missing.length){result.innerHTML=`<p class="msg err">還有第 ${missing.join('、')} 題未作答，請完成後再送出。</p>`;result.scrollIntoView({behavior:'smooth'});return}
 const shortAnswers=s.shorts.map((t,i)=>({q:t,a:String(f.get('short'+i)||'').trim()}));
 if(shortAnswers.some(x=>!x.a)){result.innerHTML='<p class="msg err">簡答題請全部填寫後再送出。</p>';result.scrollIntoView({behavior:'smooth'});return}
+if(shortAnswers[shortAnswers.length-1].a.length>60){result.innerHTML='<p class="msg err">反思心得請控制在60字以內。</p>';result.scrollIntoView({behavior:'smooth'});return}
 let score=0;const answers=s.questions.map((item,i)=>{const ok=chosen[i]===item.a;if(ok)score+=s.per;
 return{q:item.q,chosen:'ABCD'[chosen[i]],correct:'ABCD'[item.a],is_correct:ok}});
 const maxScore=s.questions.length*s.per;
