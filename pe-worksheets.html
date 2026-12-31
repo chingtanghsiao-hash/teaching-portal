@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>體育學期學習單</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans TC",sans-serif;background:#f3f6fb;color:#172033}
+header{background:linear-gradient(135deg,#14532d,#0f766e);color:#fff;padding:28px 18px;text-align:center}
+header h1{margin:0 0 8px}header p{margin:0;opacity:.92}
+main{max-width:920px;margin:auto;padding:18px}.card{background:#fff;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 4px 18px #0001}
+label{display:block;font-weight:700;margin:12px 0 6px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
+textarea{min-height:76px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+button{border:0;border-radius:10px;padding:12px 18px;background:#0f766e;color:#fff;font-weight:800;cursor:pointer;font:inherit}
+button.secondary{background:#e2e8f0;color:#172033}button.danger{background:#fee2e2;color:#991b1b}
+button:disabled{opacity:.55;cursor:not-allowed}
+.tabs,.semTabs{display:flex;gap:8px;flex-wrap:wrap}.semTabs button{background:#e2e8f0;color:#172033;padding:10px 14px}
+.semTabs button.active{background:#0f766e;color:#fff}
+.hint{color:#64748b;font-size:14px}.hidden{display:none}
+.q{border-left:6px solid #14b8a6}.q h3{margin:0 0 10px;line-height:1.5}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:8px 0;border:1px solid #e2e8f0;border-radius:10px;cursor:pointer;font-weight:400}
+.opt input{width:auto;margin-top:4px}.opt:has(input:checked){border-color:#0f766e;background:#ecfdf5}
+.msg{padding:12px;border-radius:10px;background:#ecfdf5;line-height:1.6}.msg.err{background:#fef2f2;color:#991b1b}
+.score{font-size:34px;font-weight:900;color:#0f766e}
+.review{border-top:1px solid #e2e8f0;padding:12px 0;line-height:1.6}.ok{color:#15803d;font-weight:800}.bad{color:#b91c1c;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #e2e8f0;padding:8px;text-align:left;vertical-align:top}
+.detail{background:#f8fafc;border-radius:12px;padding:14px;margin-top:10px;line-height:1.65;white-space:normal}
+@media print{header,.tabs,#studentView,#teacherLogin,.noPrint{display:none}main{max-width:none}.card{box-shadow:none}}
+</style></head><body>
+<header><h1>🏐 體育學期學習單</h1><p>選學期、填基本資料、完成作答後送出；客觀題立即批改，簡答由老師審閱。</p></header>
+<main>
+<div class="tabs"><button onclick="show('student')">學生作答</button><button class="secondary" onclick="show('teacher')">老師查看</button></div>
+
+<section id="studentView">
+<form id="wsForm">
+<div class="card"><h2>基本資料</h2>
+<label>學期學習單</label><div class="semTabs" id="semTabs"></div>
+<p class="hint" id="semHint"></p>
+<div class="grid">
+<div><label>班級</label><input name="class_name" placeholder="例如：資處三忠" required></div>
+<div><label>座號</label><input name="seat_no" type="number" min="1" max="60" required></div>
+<div><label>姓名</label><input name="student_name" required></div>
+</div></div>
+<div id="questions"></div>
+<div id="shorts"></div>
+<div class="card">
+<p class="hint" id="progress">已作答 0 題</p>
+<p class="hint">送出後答案會存入 Supabase，老師可在任何地點登入查看。請確認班級、座號與姓名正確；送出後不能修改。</p>
+<button type="submit" id="submitBtn">送出學習單</button>
+<div id="result" class="hidden" style="margin-top:14px"></div>
+</div>
+</form></section>
+
+<section id="teacherView" class="hidden">
+<div class="card" id="teacherLogin"><h2>老師登入</h2><p class="hint">使用 Supabase Auth 老師帳號登入；學生不需要帳號。</p>
+<label>Email</label><input id="email" type="email" value="chingtang.hsiao@gmail.com" autocomplete="username">
+<label>密碼</label><input id="password" type="password" autocomplete="current-password">
+<p><button onclick="login()">登入查看</button></p><p id="loginMsg"></p></div>
+<div class="card hidden" id="teacherPanel"><h2>學習單繳交紀錄</h2>
+<div class="grid">
+<div><label>學期篩選</label><select id="filterSem" onchange="renderRows()"><option value="">全部學期</option></select></div>
+<div><label>班級篩選</label><select id="filterClass" onchange="renderRows()"><option value="">全部班級</option></select></div>
+<div><label>搜尋座號／姓名</label><input id="keyword" placeholder="例如：12 或姓名" oninput="renderRows()"></div>
+</div>
+<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="loadRows()">重新整理</button>
+<button class="secondary" onclick="exportCsv()">匯出 CSV（目前篩選）</button>
+<button class="secondary" onclick="logout()">登出</button></p>
+<div id="rows" style="overflow:auto;margin-top:14px"></div></div>
+</section>
+</main>
+<script>
+// anon public key 可公開，受 RLS 保護；切勿放入 service_role key
+const SUPABASE_URL='https://ethxjdihoqysmugygdta.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0aHhqZGlob3F5c211Z3lnZHRhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQxMzUzNTEsImV4cCI6MjEwOTcxMTM1MX0.PJpQ74Mq52A6D4oLzdnNJXZY1MY-8bTOmfDJPIqWLWs';
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const Q=(q,options,a,exp)=>({q,options,a,exp});
+const SEMESTERS={
+g1s1:{label:'高一上',topic:'排球低手／高手接球、發球與體適能',per:10,questions:[
+Q('排球低手接球（上手托球以外的下手傳球）擊球時，主要接觸球的部位是？',['手指指尖','前臂手腕上方約10公分處','手掌心','肩膀'],1,'低手接球以併攏雙臂的前臂平面擊球，控制方向與力道。'),
+Q('低手接球準備姿勢，下列何者正確？',['雙腳併攏、膝蓋打直','雙手十指交扣握緊','雙腳與肩同寬、膝微彎、雙臂併攏伸直','身體後仰、眼睛看天花板'],2,'低重心、雙臂併攏形成平面，才能穩定把球送向目標。'),
+Q('排球高手托球（上手傳球）擊球時，手指應如何？',['十指自然張開，以指腹彈送球','雙手握拳擊球','用手掌拍球','十指交扣用手背托球'],0,'高手托球靠指腹的彈性與手腕、手臂伸展把球托出。'),
+Q('高手托球時，球應落在頭部的哪個位置附近？',['下巴正前方','額頭上方前方','後腦勺','胸口正前方'],1,'在額頭上方前方托球，視線與手臂動作最容易配合。'),
+Q('排球發球時，下列哪一項是合法且穩定的基本要領？',['拋球後等球落地再打','拋球高度適中，以手掌或拳面擊球後部','發球時踩進場內一步','用腳踢球過網'],1,'穩定拋球、擊球後部，球才能向前越網；發球不得踩線或進場。'),
+Q('下手發球較適合初學者，主要原因是？',['球速最快','動作簡單、成功率較高','可以跳發','不需要拋球'],1,'下手發球動作幅度小、容易控制方向與過網。'),
+Q('坐姿體前彎主要測量哪一項體適能？',['心肺耐力','肌力','柔軟度','瞬發力'],2,'坐姿體前彎測量下背與腿後肌群的柔軟度。'),
+Q('立定跳遠主要測量哪一項能力？',['下肢瞬發力（爆發力）','柔軟度','平衡感','心肺耐力'],0,'立定跳遠反映下肢爆發力與全身協調。'),
+Q('捲腹（仰臥捲腹）主要訓練與測量哪個肌群？',['小腿肌群','腹肌（核心肌群）','前臂肌群','頸部肌群'],1,'捲腹以腹直肌等核心肌群收縮完成，測量肌耐力。'),
+Q('800／1600公尺跑走主要測量哪一項體適能？',['柔軟度','心肺耐力','瞬發力','反應時間'],1,'長距離跑走反映心肺耐力，是健康體適能的重要指標。')],
+shorts:['本學期低手或高手接球，哪一個動作你最容易失誤？你打算如何練習改善？','寫下你本學期一項體適能測驗的成績與感受，並訂一個下學期想進步的目標。']},
+g1s2:{label:'高一下',topic:'雙人接球、100公尺、籃球定點投籃與體適能',per:10,questions:[
+Q('雙人低手接球練習時，接球者最重要的是？',['站在原地等球','提前移動到球的落點下方再擊球','用單手撈球','擊球後立刻轉身'],1,'先移動到位、身體正對來球，低手接球才穩定。'),
+Q('雙人高手接球時，托球高度太低最可能造成？',['球速變快','夥伴來不及移動與準備','得分增加','球自動過網'],1,'托球要有適當高度，給夥伴判斷落點與移動的時間。'),
+Q('雙人高低手交替接球時，判斷用高手或低手的原則是？',['看心情','球高用高手托球、球低用低手接球','一律用低手','一律用高手'],1,'依來球高度選擇動作，是接球的基本判斷。'),
+Q('100公尺短跑起跑後，前段加速時身體姿勢應？',['立刻完全直立','由前傾逐漸挺起','後仰大步跑','低頭看腳'],1,'加速期身體由前傾漸漸挺直，步頻與步幅逐步增加。'),
+Q('100公尺測驗中，下列何者會影響成績判讀或犯規？',['穿運動鞋','搶跑（鳴槍前起跑）','擺臂','衝過終點後減速'],1,'搶跑是犯規；衝線後應順勢減速，不要在終點前煞車。'),
+Q('籃球定點投籃時，持球手的正確位置是？',['手掌托在球下方，手指自然張開','雙手平均用力推球','用拳頭頂球','球放在頭後方'],0,'投籃手在球下後方，輔助手輕扶側邊，出手靠手指撥球。'),
+Q('投籃出手後，手腕下壓、手指指向籃框的動作稱為？',['跟隨動作（follow-through）','運球','卡位','傳球'],0,'跟隨動作能穩定出手方向與後旋，提高命中率。'),
+Q('定點投籃瞄準時，視線應注視？',['地板','籃框後緣或目標點','自己的手','觀眾席'],1,'注視籃框目標點，有助於判斷距離與方向。'),
+Q('運動前熱身的主要目的不包括下列何者？',['提高肌肉溫度與彈性','降低受傷風險','讓身體進入運動狀態','直接取代正式訓練'],3,'熱身是準備活動，不能取代正式訓練或測驗。'),
+Q('長跑測驗配速的正確觀念是？',['一開始全力衝刺','全程保持可控制的穩定速度，末段再加速','走走停停最快','憋氣跑完全程'],1,'均速配速、保留末段加速體力，總成績通常最好。')],
+shorts:['雙人接球練習中，你和夥伴如何配合才能連續不掉球？舉一個實際做法。','100公尺或定點投籃，哪一項你覺得最需要加強？你的練習計畫是什麼？']},
+g2s1:{label:'高二上',topic:'排球六人接球、籃球籃下擦板與體適能',per:10,questions:[
+Q('排球六人接球（團隊接球）時，球落在兩人之間，最重要的是？',['兩人同時搶球','大聲喊「我來」並由一人負責','兩人都退開','等球落地'],1,'出聲溝通、明確分工，避免相撞或漏接。'),
+Q('排球比賽中，每隊每回合最多可擊球幾次（攔網觸球不計）？',['2次','3次','4次','不限次數'],1,'排球每隊每回合最多三次擊球，第三次必須送過網。'),
+Q('排球輪轉（換位）的時機是？',['每得一分就輪轉','接發球隊贏得發球權時順時針輪轉一位','每局結束才輪轉','自由球員上場時'],1,'接發球方得分並取得發球權時，全隊順時針輪轉一位。'),
+Q('六人接球練習中，一傳（第一次擊球）的目標通常是？',['直接打過網得分','把球穩穩送到舉球員位置附近','把球打到場外','把球托得越高越好'],1,'一傳到位，舉球員才能組織進攻。'),
+Q('籃球籃下擦板投籃，球應瞄準籃板的哪個位置？',['籃板最上方','籃框上方小方框的角落附近','籃板邊緣','籃柱'],1,'瞄準小方框角落，球反彈入框的機率最高。'),
+Q('60秒籃下擦板測驗，提高成績的關鍵是？',['每次投完慢慢走回','投籃後迅速搶籃板、就近再出手，節奏穩定','只投三分球','閉眼投籃'],1,'快速撿球與穩定節奏，能在時間內完成更多次出手。'),
+Q('擦板投籃出手時，球的力道應？',['越大越好','柔和，讓球輕碰籃板後落入框','完全不用力','用力砸向籃板'],1,'力道柔和、角度正確，球才會反彈入框。'),
+Q('體適能測驗前一晚與當天，下列何者最恰當？',['熬夜打電動','充足睡眠、正常飲食、穿著運動服裝','空腹不吃不喝','測驗前大量喝含糖飲料'],1,'睡眠、飲食與服裝都會影響測驗表現與安全。'),
+Q('運動中出現胸痛、頭暈或呼吸困難時，應？',['忍耐繼續','立刻停止並告知老師，必要時就醫','加快速度','喝冰水就好'],1,'出現警訊症狀應立即停止運動並求助，安全第一。'),
+Q('規律運動對健康的主要益處不包括？',['提升心肺功能','幫助體重控制','改善睡眠品質','保證永遠不會生病'],3,'規律運動有益健康，但不能保證永遠不生病。')],
+shorts:['六人接球時，你負責的位置最常遇到什麼狀況？你如何與隊友溝通配合？','籃下擦板60秒測驗，你的策略是什麼（站位、節奏、撿球）？效果如何？']},
+g2s2:{label:'高二下',topic:'排球分組競賽與體適能',per:10,questions:[
+Q('排球比賽一局（決勝局除外）通常先得幾分且領先2分者勝？',['15分','21分','25分','30分'],2,'一般局25分、決勝局15分，都需領先對手2分。'),
+Q('排球發球時，球觸網後落入對方場區，判定為？',['發球犯規，重發','有效，繼續比賽','對方得分','裁判球'],1,'現行規則發球觸網過網仍為有效球（let serve）。'),
+Q('下列何者是排球比賽中的犯規？',['一傳用低手接球','同一球員連續擊球兩次（攔網後除外）','舉球用高手托球','扣球落地得分'],1,'同一球員不得連續擊球兩次，攔網觸球後除外。'),
+Q('排球後排球員在前區高於球網處扣球攻擊，判定為？',['合法','犯規','裁判球','得分加倍'],1,'後排球員不得在前區完成高於網的攻擊擊球。'),
+Q('分組競賽中，隊友連續失誤時，最好的團隊做法是？',['責怪隊友','鼓勵並調整站位與分工','要求換人下場','自己搶所有球'],1,'鼓勵與調整策略，才能維持團隊士氣與表現。'),
+Q('排球防守站位的基本原則是？',['所有人擠在網前','依位置分散站位，涵蓋場區並準備移動','背對球網','站在場外'],1,'分散站位、保持準備姿勢，才能接起不同落點的球。'),
+Q('扣球攻擊時，助跑與起跳的時機應配合？',['舉球的高度與落點','裁判哨音','觀眾掌聲','對手站位完全無關'],0,'看舉球高度與位置決定助跑起跳時機，才能在最高點擊球。'),
+Q('比賽中球落在邊線上，判定為？',['界外','界內，有效','重打','看裁判心情'],1,'球壓線視為界內。'),
+Q('運動傷害的急性處理原則（PEACE／RICE）中，下列何者正確？',['立刻熱敷推拿','停止活動、冰敷、壓迫、抬高患部','繼續比賽觀察','用力拉扯患部'],1,'急性扭傷先保護、冰敷、壓迫、抬高，嚴重時就醫。'),
+Q('團隊競賽中「運動家精神」指的是？',['只在乎輸贏','尊重對手、裁判與規則，勝不驕敗不餒','故意犯規爭取勝利','輸球就抗議'],1,'尊重與公平競爭是運動家精神的核心。')],
+shorts:['排球分組競賽中，你們隊伍用過什麼戰術或分工？效果如何？','比賽中你印象最深的一球是什麼？你從中學到什麼？']},
+g3s1:{label:'高三上',topic:'籃球運球上籃、分組競賽與體適能',per:10,questions:[
+Q('籃球運球上籃的基本步法（右手上籃）是？',['右腳、左腳起跳','左腳、右腳起跳','雙腳同時起跳','不需要腳步'],0,'右手上籃：右腳跨步接球、左腳起跳，右膝上提。'),
+Q('運球時，眼睛應主要看向？',['球','前方場上狀況','地板','自己的鞋子'],1,'運球不看球，才能觀察隊友、對手與籃框。'),
+Q('運球上籃繞三角錐練習，主要訓練？',['投籃準度','運球控制與變向能力','彈跳力','柔軟度'],1,'繞錐運球訓練控球、變向與身體協調。'),
+Q('上籃出手時，球應如何處理較容易進？',['用力砸向籃板','柔和出手，輕碰籃板或直接放進籃框','閉眼出手','把球往上拋得越高越好'],1,'柔和出手、利用籃板，命中率最高。'),
+Q('籃球比賽中，運球後雙手抱球再運球，稱為？',['走步','二次運球（違例）','犯規','合法'],1,'停球後再運球是二次運球違例，球權交換。'),
+Q('持球移動時，未運球就移動超過允許步數，稱為？',['二次運球','走步違例','技術犯規','合法進攻'],1,'走步是常見違例，進攻前必須先運球。'),
+Q('籃球防守的基本姿勢是？',['站直雙手下垂','膝微彎、重心放低、雙手張開滑步移動','背對進攻者','跳起來撲球'],1,'低重心滑步、不交叉腳，才能跟上進攻者。'),
+Q('分組競賽中，傳球給空檔隊友的觀念稱為？',['單打','團隊合作、創造最佳出手機會','拖延時間','犯規戰術'],1,'傳導球找空檔，是團隊進攻的基本觀念。'),
+Q('運動後收操（緩和運動）的主要目的是？',['增加肌肉痠痛','幫助心跳呼吸逐漸恢復、放鬆肌肉','取代熱身','消耗更多熱量'],1,'緩和運動讓身體由高強度逐漸回到休息狀態。'),
+Q('畢業後維持運動習慣，下列何者最可行？',['一次練到受傷','選擇喜歡的運動、固定時間、循序漸進','完全不運動','只靠節食'],1,'喜歡、固定、漸進，是長期運動習慣的關鍵。')],
+shorts:['運球上籃哪個環節（運球、腳步、出手）你最需要加強？你如何練習？','籃球分組競賽中，你在隊上扮演什麼角色？你對團隊有什麼貢獻？']},
+g3s2:{label:'高三下畢業',topic:'六學期總複習：排球、籃球與體適能',per:5,questions:[
+Q('排球低手接球擊球部位是？',['指尖','前臂平面','手掌心','肩膀'],1,'低手接球以前臂平面擊球。'),
+Q('排球高手托球主要靠什麼部位彈送球？',['指腹','拳頭','手背','手肘'],0,'高手托球以指腹彈送。'),
+Q('排球每隊每回合最多擊球幾次（攔網不計）？',['2次','3次','4次','不限'],1,'最多三次，第三次須過網。'),
+Q('排球一般局先得幾分且領先2分獲勝？',['15分','21分','25分','30分'],2,'一般局25分、決勝局15分。'),
+Q('排球接發球隊得分取得發球權時，全隊如何輪轉？',['逆時針一位','順時針一位','不輪轉','自由換位'],1,'順時針輪轉一位。'),
+Q('雙人接球時，判斷高手或低手的原則是？',['球高用高手、球低用低手','一律低手','一律高手','看心情'],1,'依來球高度選擇動作。'),
+Q('六人接球球落在兩人之間，應？',['兩人搶球','喊「我來」由一人負責','兩人退開','等落地'],1,'出聲溝通、明確分工。'),
+Q('排球發球觸網後落入對方場區，判定？',['犯規','有效繼續比賽','重發','對方得分'],1,'觸網過網仍有效。'),
+Q('100公尺起跑搶跑的判定是？',['合法','犯規','加秒','重跑不計'],1,'搶跑犯規。'),
+Q('籃球定點投籃出手後手腕下壓稱為？',['跟隨動作','運球','卡位','傳球'],0,'跟隨動作穩定方向與後旋。'),
+Q('籃下擦板應瞄準？',['籃板最上方','小方框角落附近','籃板邊緣','籃柱'],1,'瞄準小方框角落反彈入框。'),
+Q('右手運球上籃的步法是？',['右腳、左腳起跳','左腳、右腳起跳','雙腳起跳','無步法'],0,'右手上籃右腳跨、左腳跳。'),
+Q('停球後再運球稱為？',['走步','二次運球違例','技術犯規','合法'],1,'二次運球違例。'),
+Q('籃球防守正確姿勢是？',['站直','低重心滑步、雙手張開','背對對手','撲球'],1,'低重心滑步跟防。'),
+Q('坐姿體前彎測量？',['心肺耐力','柔軟度','瞬發力','平衡'],1,'測量柔軟度。'),
+Q('立定跳遠測量？',['柔軟度','下肢瞬發力','心肺耐力','反應'],1,'測量下肢爆發力。'),
+Q('捲腹主要測量哪個肌群的肌耐力？',['小腿','腹肌核心','前臂','頸部'],1,'腹肌核心肌群。'),
+Q('800／1600公尺跑走測量？',['柔軟度','心肺耐力','瞬發力','肌力'],1,'測量心肺耐力。'),
+Q('運動中胸痛頭暈時應？',['忍耐','停止並告知老師','加速','喝冰水'],1,'立即停止並求助。'),
+Q('畢業後維持運動習慣的關鍵是？',['練到受傷','喜歡的運動、固定時間、循序漸進','不運動','只節食'],1,'喜歡、固定、漸進。')],
+shorts:['回顧高中三年體育課，你進步最多的是什麼？請舉具體例子。','畢業後你打算如何維持運動習慣？寫下運動項目、每週次數與時間安排。']}
+};
+let curSem='g1s1',allRows=[],lastResultText='';
+const $=id=>document.getElementById(id);
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function show(v){$('studentView').classList.toggle('hidden',v!=='student');$('teacherView').classList.toggle('hidden',v!=='teacher')}
+function renderSemTabs(){$('semTabs').innerHTML=Object.entries(SEMESTERS).map(([k,s])=>
+`<button type="button" class="${k===curSem?'active':''}" onclick="setSem('${k}')">${s.label}</button>`).join('');
+const s=SEMESTERS[curSem];
+$('semHint').textContent=`${s.label}學習單：${s.topic}。單選 ${s.questions.length} 題，每題 ${s.per} 分，共 ${s.questions.length*s.per} 分；另有簡答 ${s.shorts.length} 題（老師審閱，不計分）。`}
+function setSem(k){curSem=k;renderSemTabs();renderQuestions();$('result').className='hidden';$('result').innerHTML=''}
+function renderQuestions(){const s=SEMESTERS[curSem];
+$('questions').innerHTML=s.questions.map((item,i)=>`<div class="card q"><h3>${i+1}. ${esc(item.q)}（${s.per}分）</h3>${
+item.options.map((op,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}" onchange="updateProgress()"><span>${'ABCD'[j]}. ${esc(op)}</span></label>`).join('')}</div>`).join('');
+$('shorts').innerHTML=s.shorts.map((t,i)=>`<div class="card"><h3>簡答 ${i+1}（老師審閱，不計分）</h3><label>${esc(t)}</label><textarea name="short${i}" required placeholder="請用自己的話回答"></textarea></div>`).join('');
+updateProgress()}
+function updateProgress(){const s=SEMESTERS[curSem];let done=0;
+s.questions.forEach((_,i)=>{if(document.querySelector(`input[name=q${i}]:checked`))done++});
+$('progress').textContent=`已作答 ${done} / ${s.questions.length} 題`}
+async function copyText(t){try{await navigator.clipboard.writeText(t);alert('已複製，請貼到 LINE 傳給老師。')}
+catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();
+try{document.execCommand('copy');alert('已複製，請貼到 LINE 傳給老師。')}catch(_){alert('複製失敗，請長按選取結果文字手動複製。')}ta.remove()}}
+$('wsForm').addEventListener('submit',async e=>{e.preventDefault();
+const s=SEMESTERS[curSem],f=new FormData($('wsForm'));
+const className=String(f.get('class_name')||'').trim(),seatNo=+f.get('seat_no'),name=String(f.get('student_name')||'').trim();
+const chosen=s.questions.map((_,i)=>{const el=document.querySelector(`input[name=q${i}]:checked`);return el?+el.value:null});
+const missing=chosen.map((c,i)=>c===null?i+1:null).filter(Boolean);
+const result=$('result');result.classList.remove('hidden');
+if(!className||!name||!(seatNo>=1&&seatNo<=60)){result.innerHTML='<p class="msg err">請填寫班級、座號（1–60）與姓名。</p>';result.scrollIntoView({behavior:'smooth'});return}
+if(missing.length){result.innerHTML=`<p class="msg err">還有第 ${missing.join('、')} 題未作答，請完成後再送出。</p>`;result.scrollIntoView({behavior:'smooth'});return}
+const shortAnswers=s.shorts.map((t,i)=>({q:t,a:String(f.get('short'+i)||'').trim()}));
+if(shortAnswers.some(x=>!x.a)){result.innerHTML='<p class="msg err">簡答題請全部填寫後再送出。</p>';result.scrollIntoView({behavior:'smooth'});return}
+let score=0;const answers=s.questions.map((item,i)=>{const ok=chosen[i]===item.a;if(ok)score+=s.per;
+return{q:item.q,chosen:'ABCD'[chosen[i]],correct:'ABCD'[item.a],is_correct:ok}});
+const maxScore=s.questions.length*s.per;
+const payload={semester:s.label,class_name:className,seat_no:seatNo,student_name:name,score,max_score:maxScore,answers,short_answers:shortAnswers};
+lastResultText=`體育學習單完成證明\n學期：${s.label}\n班級：${className}　座號：${seatNo}　姓名：${name}\n客觀題得分：${score} / ${maxScore}\n簡答：\n${shortAnswers.map((x,i)=>`${i+1}. ${x.q}\n答：${x.a}`).join('\n')}`;
+const btn=$('submitBtn');btn.disabled=true;btn.textContent='送出中…';
+const {error}=await db.from('pe_worksheet_submissions').insert(payload);
+btn.disabled=false;btn.textContent='送出學習單';
+const now=new Date().toLocaleString('zh-TW');
+const review=s.questions.map((item,i)=>`<div class="review"><b>${i+1}. ${esc(item.q)}</b><br>
+你的答案：${'ABCD'[chosen[i]]}. ${esc(item.options[chosen[i]])}　<span class="${chosen[i]===item.a?'ok':'bad'}">${chosen[i]===item.a?'✓ 答對':'✗ 答錯'}</span><br>
+正確答案：${'ABCD'[item.a]}. ${esc(item.options[item.a])}<br><span class="hint">解析：${esc(item.exp)}</span></div>`).join('');
+result.innerHTML=(error
+?`<p class="msg err">送出失敗：${esc(error.message)}<br>請先按下方「複製結果貼 LINE」把完成證明傳給老師，並告知老師送出失敗。</p>`
+:`<p class="msg">✅ 已送出，老師已可查看。<br>完成證明：${esc(s.label)}學習單｜${esc(className)} ${seatNo}號 ${esc(name)}｜${esc(now)}</p>`)
++`<p class="score">${score} / ${maxScore} 分</p><p><button type="button" class="secondary" onclick="copyText(lastResultText)">複製結果貼 LINE</button></p>${review}`;
+result.scrollIntoView({behavior:'smooth'})});
+async function login(){const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+if(error){$('loginMsg').textContent='登入失敗：'+error.message;return}
+$('teacherLogin').classList.add('hidden');$('teacherPanel').classList.remove('hidden');loadRows()}
+async function logout(){await db.auth.signOut();$('teacherPanel').classList.add('hidden');$('teacherLogin').classList.remove('hidden')}
+async function loadRows(){const {data,error}=await db.from('pe_worksheet_submissions').select('*')
+.order('created_at',{ascending:false}).limit(2000);
+if(error){$('rows').textContent='讀取失敗：'+error.message;return}allRows=data||[];
+const classes=[...new Set(allRows.map(r=>r.class_name))].sort();
+$('filterClass').innerHTML='<option value="">全部班級</option>'+classes.map(c=>`<option>${esc(c)}</option>`).join('');
+renderRows()}
+function filteredRows(){const sem=$('filterSem').value,cls=$('filterClass').value,k=$('keyword').value.trim();
+return allRows.filter(r=>(!sem||r.semester===sem)&&(!cls||r.class_name===cls)
+&&(!k||String(r.seat_no)===k||r.student_name.includes(k)||String(r.seat_no).includes(k)))}
+function renderRows(){const list=filteredRows();
+$('rows').innerHTML=`<p>共 ${list.length} 筆</p><table><tr><th>學期</th><th>班級座號姓名</th><th>得分</th><th>送出時間</th><th>操作</th></tr>${
+list.map(r=>`<tr><td>${esc(r.semester)}</td><td>${esc(r.class_name)}<br>${r.seat_no}號 ${esc(r.student_name)}</td>
+<td><b>${r.score} / ${r.max_score}</b></td><td>${new Date(r.created_at).toLocaleString('zh-TW')}</td>
+<td><button class="secondary" onclick="toggleDetail(${r.id})">查看</button>
+<button class="danger" onclick="deleteRow(${r.id})">刪除</button>
+<div class="detail hidden" id="detail-${r.id}">${detailHtml(r)}</div></td></tr>`).join('')}</table>`}
+function detailHtml(r){const ans=Array.isArray(r.answers)?r.answers:[],sh=Array.isArray(r.short_answers)?r.short_answers:[];
+return `<b>客觀題作答</b><br>${ans.map((a,i)=>`${i+1}. ${esc(a.q)}<br>作答 ${esc(a.chosen)}／正確 ${esc(a.correct)} <span class="${a.is_correct?'ok':'bad'}">${a.is_correct?'✓':'✗'}</span>`).join('<hr>')}
+<hr><b>簡答</b><br>${sh.map((x,i)=>`${i+1}. ${esc(x.q)}<br>答：${esc(x.a)}`).join('<hr>')}`}
+function toggleDetail(id){$('detail-'+id).classList.toggle('hidden')}
+async function deleteRow(id){const r=allRows.find(x=>x.id===id);
+if(!confirm(`確定刪除 ${r?r.class_name+' '+r.seat_no+'號 '+r.student_name:''} 的學習單紀錄？刪除後無法復原。`))return;
+const {error}=await db.from('pe_worksheet_submissions').delete().eq('id',id);
+if(error){alert('刪除失敗：'+error.message);return}allRows=allRows.filter(x=>x.id!==id);renderRows();alert('已刪除')}
+function exportCsv(){const lines=[['學期','班級','座號','姓名','得分','滿分','簡答1','簡答2','送出時間']];
+filteredRows().forEach(r=>{const sh=Array.isArray(r.short_answers)?r.short_answers:[];
+lines.push([r.semester,r.class_name,r.seat_no,r.student_name,r.score,r.max_score,sh[0]?.a||'',sh[1]?.a||'',r.created_at])});
+const csv='\ufeff'+lines.map(a=>a.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+a.download='pe-worksheets.csv';a.click()}
+$('filterSem').innerHTML='<option value="">全部學期</option>'+Object.values(SEMESTERS).map(s=>`<option>${s.label}</option>`).join('');
+renderSemTabs();renderQuestions();
+db.auth.getSession().then(({data})=>{if(data.session){$('teacherLogin').classList.add('hidden');$('teacherPanel').classList.remove('hidden');loadRows()}});
+</script></body></html>
